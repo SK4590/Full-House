@@ -46,7 +46,8 @@ interface SettingsModalProps {
   showRelegation: boolean;
   relegationCount: number;
   onUpdateRelegationConfig: (show: boolean, count: number) => Promise<void>;
-  isLightTheme: boolean;
+  isFeltTheme?: boolean;
+  isLightTheme?: boolean;
   onToggleTheme: () => void;
 }
 
@@ -72,7 +73,7 @@ export function SettingsModal({
   showRelegation,
   relegationCount,
   onUpdateRelegationConfig,
-  isLightTheme,
+  isFeltTheme,
   onToggleTheme,
 }: SettingsModalProps) {
   const [activeTab, setActiveTab] = useState<
@@ -332,10 +333,10 @@ export function SettingsModal({
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-200 block">
-                    Appearance Mode
+                    Casino Atmosphere
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    Currently: {isLightTheme ? "Luxury Light" : "Casino Dark Lounge"}
+                    Currently: {isFeltTheme ? "♣️ Monte Carlo Casino Felt" : "♠️ Obsidian VIP Lounge"}
                   </span>
                 </div>
                 <button
@@ -343,7 +344,7 @@ export function SettingsModal({
                   onClick={onToggleTheme}
                   className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400 border border-slate-700 cursor-pointer"
                 >
-                  Switch to {isLightTheme ? "Dark Theme" : "Light Theme"}
+                  Switch to {isFeltTheme ? "Obsidian VIP Lounge" : "Monte Carlo Felt"}
                 </button>
               </div>
             </div>

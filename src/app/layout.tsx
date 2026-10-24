@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${outfit.variable} ${inter.variable} dark`}>
-      <body className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-main)] antialiased font-sans flex flex-col selection:bg-amber-500/20 selection:text-amber-300">
+      <body className="min-h-screen bg-[#070a13] text-slate-100 antialiased font-sans flex flex-col selection:bg-amber-500/20 selection:text-amber-300">
         {children}
       </body>
     </html>

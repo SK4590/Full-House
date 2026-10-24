@@ -12,7 +12,8 @@ interface NavigationProps {
   onOpenAddSession: () => void;
   isAdminUnlocked: boolean;
   onToggleAdminModal: () => void;
-  isLightTheme: boolean;
+  isFeltTheme?: boolean;
+  isLightTheme?: boolean;
   onToggleTheme: () => void;
   activeSeasonName?: string;
 }
@@ -23,7 +24,7 @@ export function Navigation({
   onOpenAddSession,
   isAdminUnlocked,
   onToggleAdminModal,
-  isLightTheme,
+  isFeltTheme,
   onToggleTheme,
   activeSeasonName,
 }: NavigationProps) {
@@ -158,10 +159,15 @@ export function Navigation({
             <button
               onClick={onToggleTheme}
               id="btn-theme-toggle"
-              className="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-amber-400 hover:border-slate-700 transition cursor-pointer"
-              title="Toggle Light/Dark Theme"
+              className={cn(
+                "p-2 rounded-lg border transition cursor-pointer flex items-center justify-center",
+                isFeltTheme
+                  ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-400"
+                  : "bg-slate-900/80 border-slate-800 text-amber-400 hover:border-slate-700"
+              )}
+              title={isFeltTheme ? "Switch to Obsidian Black Lounge" : "Switch to Monte Carlo Casino Felt"}
             >
-              {isLightTheme ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              <span className="text-sm select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
             </button>
           </div>
 
@@ -206,9 +212,15 @@ export function Navigation({
           {/* Theme toggle mobile */}
           <button
             onClick={onToggleTheme}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400"
+            className={cn(
+              "p-2 rounded-lg border transition",
+              isFeltTheme
+                ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-400"
+                : "bg-slate-900 border-slate-800 text-amber-400"
+            )}
+            title={isFeltTheme ? "Switch to Obsidian Black Lounge" : "Switch to Monte Carlo Casino Felt"}
           >
-            {isLightTheme ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            <span className="text-sm">{isFeltTheme ? "♣️" : "♠️"}</span>
           </button>
         </div>
       </header>

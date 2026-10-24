@@ -55,7 +55,15 @@ export default function HomePage() {
 
   // Admin & Theme State
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
-  const [isLightTheme, setIsLightTheme] = useState(false);
+  const [isFeltTheme, setIsFeltTheme] = useState(false);
+
+  useEffect(() => {
+    // Purge any stale light-theme class from document
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.remove("light-theme");
+      document.documentElement.classList.add("dark");
+    }
+  }, []);
 
   // Fetch League Data
   const fetchLeagueData = useCallback(async () => {
@@ -96,15 +104,15 @@ export default function HomePage() {
     fetchLeagueData();
   }, [fetchLeagueData]);
 
-  // Theme toggle
+  // Theme toggle (Obsidian Black Lounge vs Monte Carlo Casino Felt)
   const handleToggleTheme = () => {
-    setIsLightTheme((prev) => {
+    setIsFeltTheme((prev) => {
       const next = !prev;
       if (next) {
-        document.documentElement.classList.remove("dark");
-        document.documentElement.classList.add("light-theme");
+        document.documentElement.classList.add("theme-felt");
+        document.documentElement.classList.remove("light-theme");
       } else {
-        document.documentElement.classList.add("dark");
+        document.documentElement.classList.remove("theme-felt");
         document.documentElement.classList.remove("light-theme");
       }
       return next;
@@ -331,7 +339,7 @@ export default function HomePage() {
   const selectedPlayerStanding = standings.find((s) => s.player.id === selectedPlayerId) || null;
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-primary)] suit-pattern">
+    <div className={cn("flex min-h-screen bg-[#070a13] text-slate-100 suit-pattern", isFeltTheme && "theme-felt")}>
       {/* Navigation (Sidebar on desktop, bottom bar on mobile) */}
       <Navigation
         currentTab={currentTab}
@@ -348,13 +356,13 @@ export default function HomePage() {
         }}
         isAdminUnlocked={isAdminUnlocked}
         onToggleAdminModal={() => setIsSettingsOpen(true)}
-        isLightTheme={isLightTheme}
+        isFeltTheme={isFeltTheme}
         onToggleTheme={handleToggleTheme}
         activeSeasonName={activeSeason?.name}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-12 space-y-6">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-12 space-y-6 text-slate-100">
         {/* Top Header Row on Desktop */}
         <div className="hidden lg:flex items-center justify-between border-b border-slate-800/80 pb-4">
           <div>
@@ -390,6 +398,47 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        {/* Welcome / Quick-Start Banner if 0 matches */}
+        {sessions.length === 0 && (
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-emerald-500/15 border border-amber-500/35 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+            <div className="flex items-center space-x-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/30 text-slate-950 shrink-0">
+                🏆
+              </div>
+              <div>
+                <h3 className="font-display font-black text-base text-white flex items-center gap-2">
+                  <span>Welcome to Full House League</span>
+                  <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
+                    Ready to Play
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Your league has {players.length} players and {gameTypes.length} card games ready. Record your first match or load 40 demo matches to experience the complete standings, podium animations, and dynamic trophies!
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
+              <button
+                onClick={handleLoadDemoData}
+                className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>🎲 Load 40 Demo Matches</span>
+              </button>
+              <button
+                onClick={() => {
+                  setEditingSession(null);
+                  setIsAddSessionOpen(true);
+                }}
+                className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5 text-amber-400" />
+                <span>+ Record Match</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* TAB 1: OVERALL LEAGUE HERO VIEW */}
         {currentTab === "league" && (
@@ -480,6 +529,11 @@ export default function HomePage() {
             gameTypes={gameTypes}
             sessions={sessions}
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
+            onLoadDemoData={handleLoadDemoData}
+            onOpenAddSession={() => {
+              setEditingSession(null);
+              setIsAddSessionOpen(true);
+            }}
           />
         )}
       </main>
@@ -534,7 +588,7 @@ export default function HomePage() {
         showRelegation={config.showRelegation}
         relegationCount={config.relegationCount}
         onUpdateRelegationConfig={handleUpdateRelegation}
-        isLightTheme={isLightTheme}
+        isFeltTheme={isFeltTheme}
         onToggleTheme={handleToggleTheme}
       />
     </div>
