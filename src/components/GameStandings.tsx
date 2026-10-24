@@ -165,8 +165,8 @@ export function GameStandings({
   return (
     <div className="space-y-6">
       {/* Game Selector Tabs & Add Game Button */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center space-x-2 overflow-x-auto pb-1 max-w-full">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center space-x-2 overflow-x-auto pb-1 max-w-full no-scrollbar touch-pan-x">
           {activeGames.map((game) => {
             const isSelected = game.id === currentGame.id;
             return (
@@ -174,7 +174,7 @@ export function GameStandings({
                 key={game.id}
                 onClick={() => setSelectedGameId(game.id)}
                 className={cn(
-                  "flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer",
+                  "flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer active:scale-95 shrink-0",
                   isSelected
                     ? "bg-slate-800 text-white border-2 shadow-md"
                     : "bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800"
@@ -192,7 +192,7 @@ export function GameStandings({
 
         <button
           onClick={() => setIsAddGameOpen(true)}
-          className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5 transition cursor-pointer self-end sm:self-auto"
+          className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center space-x-1.5 transition cursor-pointer self-stretch sm:self-auto shrink-0 min-h-[38px] active:scale-95"
         >
           <Plus className="w-4 h-4 text-amber-400" />
           <span>Add Game Type</span>
@@ -257,17 +257,17 @@ export function GameStandings({
           </div>
 
           {/* Key Game Stats Quick Ticker */}
-          <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
-            <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 text-center min-w-[90px]">
+          <div className="grid grid-cols-3 gap-2 w-full md:w-auto">
+            <div className="bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-center min-w-0">
               <span className="text-[10px] font-bold uppercase text-slate-500 block">
                 Matches
               </span>
-              <span className="text-lg font-black font-display text-white tabular-nums">
+              <span className="text-base sm:text-lg font-black font-display text-white tabular-nums">
                 {gameSessions.length}
               </span>
             </div>
 
-            <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 text-center min-w-[100px]">
+            <div className="bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-center min-w-0">
               <span className="text-[10px] font-bold uppercase text-amber-400 block flex items-center justify-center gap-0.5">
                 <Crown className="w-2.5 h-2.5" />
                 <span>Leader</span>
@@ -277,12 +277,12 @@ export function GameStandings({
               </span>
             </div>
 
-            <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 text-center min-w-[90px]">
+            <div className="bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-center min-w-0">
               <span className="text-[10px] font-bold uppercase text-red-400 block flex items-center justify-center gap-0.5">
                 <Flame className="w-2.5 h-2.5" />
                 <span>Streak</span>
               </span>
-              <span className="text-lg font-black font-display text-red-400 tabular-nums">
+              <span className="text-base sm:text-lg font-black font-display text-red-400 tabular-nums">
                 {longestStreakPlayer ? `${longestStreakPlayer.longestStreak}W` : "-"}
               </span>
             </div>
@@ -348,7 +348,69 @@ export function GameStandings({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Cards (< md screens) */}
+        <div className="md:hidden p-3 space-y-2.5">
+          {gameStandings.length === 0 ? (
+            <div className="py-8 text-center text-slate-500 text-xs">
+              No matches played for this game yet.
+            </div>
+          ) : (
+            gameStandings.map((item, index) => (
+              <div
+                key={item.player.id}
+                onClick={() => onSelectPlayer(item.player.id)}
+                className={cn(
+                  "p-3.5 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer flex items-center justify-between",
+                  index === 0
+                    ? "bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border-amber-500/50 shadow-md shadow-amber-500/5"
+                    : index === 1
+                    ? "bg-slate-900/80 border-slate-700/80"
+                    : index === 2
+                    ? "bg-slate-900/80 border-amber-800/60"
+                    : "bg-slate-900/60 border-slate-800/80 hover:border-slate-700"
+                )}
+              >
+                <div className="flex items-center space-x-3 min-w-0 flex-1 mr-2">
+                  <span
+                    className={cn(
+                      "w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-black font-display shrink-0",
+                      index === 0 && "bg-amber-400 text-slate-950",
+                      index === 1 && "bg-slate-300 text-slate-950",
+                      index === 2 && "bg-amber-700 text-amber-100",
+                      index > 2 && "bg-slate-800 text-slate-400"
+                    )}
+                  >
+                    {item.rank}
+                  </span>
+                  <span className="text-xl shrink-0">{item.player.avatar}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-sm text-slate-100 flex items-center gap-1.5 truncate">
+                      <span className="truncate">{item.player.name}</span>
+                      {item.currentStreak >= 2 && (
+                        <span className="text-[9px] bg-red-950 text-red-400 px-1 py-0.5 rounded font-bold shrink-0">
+                          🔥 {item.currentStreak}W
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-slate-400 block truncate">
+                      {item.won}W - {item.second}S - {item.lost}L ({formatWinRate(item.winRate)})
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <span className="text-lg font-black font-display text-amber-400 tabular-nums">
+                    {item.points}
+                  </span>
+                  <span className="text-[9px] text-slate-500 block font-bold uppercase">PTS</span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop & Tablet Table (>= md screens) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-slate-950/90 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
               <tr>

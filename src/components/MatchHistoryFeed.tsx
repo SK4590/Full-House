@@ -86,15 +86,15 @@ export function MatchHistoryFeed({
   return (
     <div className="space-y-5">
       {/* Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900/60 p-3 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/60 p-3 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           {/* Game filter */}
-          <div className="flex items-center space-x-1.5">
-            <Filter className="w-3.5 h-3.5 text-amber-400" />
+          <div className="flex items-center space-x-2 flex-1 sm:flex-none">
+            <Filter className="w-4 h-4 text-amber-400 shrink-0" />
             <select
               value={selectedGameFilter}
               onChange={(e) => setSelectedGameFilter(e.target.value)}
-              className="bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-amber-500 font-medium"
+              className="w-full sm:w-auto min-h-[40px] bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-1 focus:ring-amber-500 font-medium"
             >
               <option value="all">All Card Games</option>
               {gameTypes.map((g) => (
@@ -106,11 +106,11 @@ export function MatchHistoryFeed({
           </div>
 
           {/* Player filter */}
-          <div className="flex items-center space-x-1.5">
+          <div className="flex items-center space-x-2 flex-1 sm:flex-none">
             <select
               value={selectedPlayerFilter}
               onChange={(e) => setSelectedPlayerFilter(e.target.value)}
-              className="bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-amber-500 font-medium"
+              className="w-full sm:w-auto min-h-[40px] bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-1 focus:ring-amber-500 font-medium"
             >
               <option value="all">All Players</option>
               {players.map((p) => (
@@ -122,7 +122,7 @@ export function MatchHistoryFeed({
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 text-xs text-slate-400 self-end sm:self-auto">
+        <div className="flex items-center space-x-2 text-xs text-slate-400 self-end sm:self-auto pt-1 sm:pt-0">
           <span className="font-semibold text-slate-200 tabular-nums">
             {filteredSessions.length}
           </span>
@@ -132,9 +132,9 @@ export function MatchHistoryFeed({
 
       {/* Empty State */}
       {filteredSessions.length === 0 && (
-        <div className="text-center py-16 bg-slate-900/40 rounded-3xl border border-dashed border-slate-800 space-y-3">
+        <div className="text-center py-12 sm:py-16 bg-slate-900/40 rounded-3xl border border-dashed border-slate-800 space-y-3 p-4">
           <History className="w-12 h-12 text-slate-500 mx-auto" />
-          <h3 className="text-lg font-bold text-white">No Matches Found</h3>
+          <h3 className="text-base sm:text-lg font-bold text-white">No Matches Found</h3>
           <p className="text-xs text-slate-400">
             {sessions.length === 0
               ? "No game nights have been recorded yet."
@@ -142,7 +142,7 @@ export function MatchHistoryFeed({
           </p>
           <button
             onClick={onOpenAddSession}
-            className="bg-amber-500 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl"
+            className="min-h-[44px] bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition cursor-pointer shadow-md"
           >
             + Record New Match
           </button>
@@ -195,14 +195,14 @@ export function MatchHistoryFeed({
                 <div className="flex items-center space-x-1.5">
                   <button
                     onClick={() => onEditSession(session)}
-                    className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-300 transition cursor-pointer"
                     title="Edit session"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => onDeleteSession(session.id)}
-                    className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-400 hover:text-rose-400 transition cursor-pointer"
                     title="Delete session"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ export function MatchHistoryFeed({
                 {winner && (
                   <div
                     onClick={() => onSelectPlayer(winner.playerId)}
-                    className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-slate-900 border border-amber-400/50 flex items-center justify-between cursor-pointer hover:scale-[1.02] transition"
+                    className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-slate-900 border border-amber-400/50 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
                   >
                     <div className="flex items-center space-x-2 truncate">
                       <Crown className="w-4 h-4 text-amber-400 shrink-0" />
@@ -249,7 +249,7 @@ export function MatchHistoryFeed({
                 {second && (
                   <div
                     onClick={() => onSelectPlayer(second.playerId)}
-                    className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-between cursor-pointer hover:scale-[1.02] transition"
+                    className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
                   >
                     <div className="flex items-center space-x-2 truncate">
                       <Medal className="w-4 h-4 text-slate-300 shrink-0" />
@@ -275,7 +275,7 @@ export function MatchHistoryFeed({
                 {third && (
                   <div
                     onClick={() => onSelectPlayer(third.playerId)}
-                    className="p-2.5 rounded-xl bg-slate-950/80 border border-amber-900/40 flex items-center justify-between cursor-pointer hover:scale-[1.02] transition"
+                    className="p-2.5 rounded-xl bg-slate-950/80 border border-amber-900/40 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
                   >
                     <div className="flex items-center space-x-2 truncate">
                       <Medal className="w-4 h-4 text-amber-700 shrink-0" />
@@ -305,7 +305,7 @@ export function MatchHistoryFeed({
                     onClick={() =>
                       setExpandedSessionId(isExpanded ? null : session.id)
                     }
-                    className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center space-x-1 cursor-pointer"
+                    className="w-full min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800/80 active:scale-[0.99] text-xs text-slate-300 hover:text-white flex items-center justify-between cursor-pointer transition"
                   >
                     <span>
                       {isExpanded
@@ -313,20 +313,20 @@ export function MatchHistoryFeed({
                         : `View all ${sortedResults.length} finishing positions`}
                     </span>
                     {isExpanded ? (
-                      <ChevronUp className="w-3.5 h-3.5" />
+                      <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
                     ) : (
-                      <ChevronDown className="w-3.5 h-3.5" />
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                     )}
                   </button>
 
                   {/* Expanded participant table */}
                   {isExpanded && (
-                    <div className="mt-2.5 rounded-xl border border-slate-800 bg-slate-950 p-2.5 space-y-1.5 text-xs">
+                    <div className="mt-2.5 rounded-xl border border-slate-800 bg-slate-950 p-2 space-y-1 text-xs">
                       {sortedResults.map((res) => (
                         <div
                           key={res.id}
                           onClick={() => onSelectPlayer(res.playerId)}
-                          className="flex items-center justify-between p-1.5 rounded-lg hover:bg-slate-900 cursor-pointer"
+                          className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-900 active:bg-slate-800 cursor-pointer"
                         >
                           <div className="flex items-center space-x-2">
                             <span className="w-5 text-center font-bold text-slate-500">

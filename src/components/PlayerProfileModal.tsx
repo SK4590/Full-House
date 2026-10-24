@@ -144,26 +144,26 @@ export function PlayerProfileModal({
   const recentMatches = [...playerSessions].reverse();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
         {/* Header Hero Banner */}
         <div
-          className="p-6 relative overflow-hidden border-b border-slate-800"
+          className="p-4 sm:p-6 relative overflow-hidden border-b border-slate-800 shrink-0"
           style={{
             background: `linear-gradient(135deg, ${player.color}25 0%, rgba(15, 23, 42, 0.95) 75%)`,
           }}
         >
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition cursor-pointer z-10"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 active:scale-90 transition cursor-pointer z-10"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-5 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-3 sm:space-y-0 sm:space-x-5 text-center sm:text-left">
             {/* Player Avatar */}
             <div
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex items-center justify-center text-4xl sm:text-5xl border-2 shadow-2xl"
+              className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl flex items-center justify-center text-3xl sm:text-5xl border-2 shadow-2xl shrink-0"
               style={{
                 backgroundColor: `${player.color}35`,
                 borderColor: player.color,
@@ -251,7 +251,7 @@ export function PlayerProfileModal({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-5 sm:p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 no-scrollbar">
           {/* 1. Form Guide Badges */}
           {standing && (
             <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">

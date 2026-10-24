@@ -122,3 +122,25 @@ body.theme-felt,
 .rose-glow {
   box-shadow: 0 0 30px -4px rgba(244, 63, 94, 0.45);
 }
+
+/* Mobile Optimizations */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide scrollbar for clean touch swipe tabs on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent unwanted bounce on fixed bottom bars */
+.touch-pan-x {
+  touch-action: pan-x;
+}
+

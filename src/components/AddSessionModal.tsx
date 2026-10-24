@@ -364,33 +364,33 @@ export function AddSessionModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
+        <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
-              <Trophy className="w-5 h-5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold font-display text-white">
+              <h2 className="text-base sm:text-lg font-bold font-display text-white">
                 {editingSession ? "Edit Game Match" : "Record Match Result"}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-400">
                 Log finishing positions and calculate league points
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 active:scale-90 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="p-3.5 sm:p-5 space-y-5 overflow-y-auto flex-1 no-scrollbar">
           {errorMessage && (
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
               {errorMessage}
@@ -722,30 +722,30 @@ export function AddSessionModal({
                             onChange={(e) =>
                               handleRawScoreChange(rp.playerId, e.target.value)
                             }
-                            className="w-24 bg-slate-950 border border-slate-800 text-xs text-slate-200 px-2 py-1 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-amber-500"
+                            className="w-20 sm:w-24 bg-slate-950 border border-slate-800 text-xs text-slate-200 px-2 py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-amber-500"
                             title="Optional raw score / chips won"
                           />
                         </div>
 
-                        {/* Up/Down buttons */}
+                        {/* Up/Down buttons with larger touch targets */}
                         <div className="flex items-center space-x-1">
                           <button
                             type="button"
                             onClick={() => handleMoveRank(index, "up")}
                             disabled={index === 0}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer"
+                            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer flex items-center justify-center active:scale-90"
                             title="Move up"
                           >
-                            <ArrowUp className="w-3.5 h-3.5" />
+                            <ArrowUp className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleMoveRank(index, "down")}
                             disabled={index === rankedPlayers.length - 1}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer"
+                            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer flex items-center justify-center active:scale-90"
                             title="Move down"
                           >
-                            <ArrowDown className="w-3.5 h-3.5" />
+                            <ArrowDown className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
@@ -772,11 +772,11 @@ export function AddSessionModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
+        <div className="px-4 py-3 sm:px-5 sm:py-4 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 active:scale-95 transition cursor-pointer"
           >
             Cancel
           </button>
@@ -786,10 +786,10 @@ export function AddSessionModal({
             id="btn-confirm-record-match"
             onClick={handleSubmit}
             disabled={isSaving || rankedPlayers.length < 2 || !selectedGameId}
-            className="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+            className="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 stroke-[2.5]" />
-            <span>{isSaving ? "Saving..." : editingSession ? "Update Match" : "Record Match & Celebrate 🎉"}</span>
+            <span>{isSaving ? "Saving..." : editingSession ? "Update Match" : "Record Match 🎉"}</span>
           </button>
         </div>
       </div>

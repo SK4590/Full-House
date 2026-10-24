@@ -81,14 +81,14 @@ export function LeagueTable({
         </div>
 
         {/* Action Pills & Toggles */}
-        <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-end">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           {/* Relegation Toggle Pill */}
           {onToggleRelegation && (
             <button
               type="button"
               onClick={onToggleRelegation}
               className={cn(
-                "px-3 py-1 rounded-xl text-xs font-bold transition-all border flex items-center space-x-1.5 cursor-pointer shadow-sm",
+                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm active:scale-95 min-h-[36px]",
                 showRelegation
                   ? "bg-rose-950/70 border-rose-500/60 text-rose-300 shadow-rose-950/30"
                   : "bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300"
@@ -101,13 +101,13 @@ export function LeagueTable({
           )}
 
           {/* Date Scope Filter Tabs */}
-          <div className="flex items-center space-x-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center space-x-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
             <button
               onClick={() => onChangeDateFilter("all")}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer text-center min-h-[34px] flex items-center justify-center active:scale-95",
                 dateFilter === "all"
-                  ? "bg-amber-500 text-slate-950 shadow-sm"
+                  ? "bg-amber-500 text-slate-950 shadow-sm font-bold"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
@@ -116,9 +116,9 @@ export function LeagueTable({
             <button
               onClick={() => onChangeDateFilter("season")}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer text-center min-h-[34px] flex items-center justify-center active:scale-95",
                 dateFilter === "season"
-                  ? "bg-amber-500 text-slate-950 shadow-sm"
+                  ? "bg-amber-500 text-slate-950 shadow-sm font-bold"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
@@ -127,9 +127,9 @@ export function LeagueTable({
             <button
               onClick={() => onChangeDateFilter("month")}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer text-center min-h-[34px] flex items-center justify-center active:scale-95",
                 dateFilter === "month"
-                  ? "bg-amber-500 text-slate-950 shadow-sm"
+                  ? "bg-amber-500 text-slate-950 shadow-sm font-bold"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >

@@ -362,7 +362,7 @@ export default function HomePage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-12 space-y-6 text-slate-100">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-28 lg:pb-12 space-y-4 sm:space-y-6 text-slate-100">
         {/* Top Header Row on Desktop */}
         <div className="hidden lg:flex items-center justify-between border-b border-slate-800/80 pb-4">
           <div>
@@ -382,13 +382,13 @@ export default function HomePage() {
             <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 flex items-center space-x-2">
               <Users className="w-4 h-4 text-emerald-400" />
               <span className="text-slate-400 font-medium">Players:</span>
-              <span className="font-bold text-white tabular-nums">{players.filter(p => p.active).length}</span>
+              <span className="font-bold text-white tabular-nums">{players.filter((p) => p.active).length}</span>
             </div>
 
             <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 flex items-center space-x-2">
               <Dices className="w-4 h-4 text-indigo-400" />
               <span className="text-slate-400 font-medium">Games:</span>
-              <span className="font-bold text-white tabular-nums">{gameTypes.filter(g => !g.archived).length}</span>
+              <span className="font-bold text-white tabular-nums">{gameTypes.filter((g) => !g.archived).length}</span>
             </div>
 
             <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 flex items-center space-x-2">
@@ -399,29 +399,50 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Mobile Quick Metrics Ticker */}
+        <div className="lg:hidden flex items-center justify-between bg-slate-900/80 border border-slate-800/90 rounded-2xl p-2.5 px-3.5 text-xs backdrop-blur-md shadow-md">
+          <div className="flex items-center space-x-1.5">
+            <Users className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-slate-400">Players:</span>
+            <span className="font-bold text-white tabular-nums">{players.filter((p) => p.active).length}</span>
+          </div>
+          <div className="h-3 w-px bg-slate-800" />
+          <div className="flex items-center space-x-1.5">
+            <Dices className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="text-slate-400">Games:</span>
+            <span className="font-bold text-white tabular-nums">{gameTypes.filter((g) => !g.archived).length}</span>
+          </div>
+          <div className="h-3 w-px bg-slate-800" />
+          <div className="flex items-center space-x-1.5">
+            <History className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-slate-400">Matches:</span>
+            <span className="font-bold text-amber-400 tabular-nums">{sessions.length}</span>
+          </div>
+        </div>
+
         {/* Welcome / Quick-Start Banner if 0 matches */}
         {sessions.length === 0 && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-emerald-500/15 border border-amber-500/35 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+          <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-emerald-500/15 border border-amber-500/35 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
             <div className="flex items-center space-x-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/30 text-slate-950 shrink-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-amber-500/30 text-slate-950 shrink-0">
                 🏆
               </div>
               <div>
-                <h3 className="font-display font-black text-base text-white flex items-center gap-2">
+                <h3 className="font-display font-black text-sm sm:text-base text-white flex items-center gap-2">
                   <span>Welcome to Full House League</span>
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
-                    Ready to Play
+                    Ready
                   </span>
                 </h3>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  Your league has {players.length} players and {gameTypes.length} card games ready. Record your first match or load 40 demo matches to experience the complete standings, podium animations, and dynamic trophies!
+                  Your league has {players.length} players and {gameTypes.length} card games ready. Record your first match or load 40 demo matches to experience full standings!
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
               <button
                 onClick={handleLoadDemoData}
-                className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-95 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>🎲 Load 40 Demo Matches</span>
@@ -431,7 +452,7 @@ export default function HomePage() {
                   setEditingSession(null);
                   setIsAddSessionOpen(true);
                 }}
-                className="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5 text-amber-400" />
                 <span>+ Record Match</span>

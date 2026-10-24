@@ -196,11 +196,11 @@ export function AvatarPicker({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-1.5 p-1.5 px-2.5 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-amber-400 hover:bg-slate-800 transition-all cursor-pointer shadow-sm group"
+        className="min-h-[38px] flex items-center space-x-1.5 p-1.5 px-2.5 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-amber-400 hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shadow-sm group"
         title="Choose Card Game Avatar"
       >
         <span
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-base shadow-inner border border-slate-700/80 group-hover:scale-110 transition-transform"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-base shadow-inner border border-slate-700/80 group-hover:scale-110 transition-transform shrink-0"
           style={{ backgroundColor: `${playerColor}25` }}
         >
           {currentAvatar || "♠️"}
@@ -208,17 +208,17 @@ export function AvatarPicker({
         <span className="text-[11px] font-bold text-slate-300 max-w-[90px] truncate hidden sm:inline">
           {matchingPersona ? matchingPersona.label : "Persona"}
         </span>
-        <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-400 transition-colors" />
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-400 transition-colors shrink-0" />
       </button>
 
       {/* Floating Creative Persona Selector Popover */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md">
+          <div className="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-4 sm:p-5 shadow-2xl max-h-[92vh] flex flex-col space-y-3.5 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
               <div className="flex items-center space-x-2">
-                <Crown className="w-5 h-5 text-amber-400" />
+                <Crown className="w-5 h-5 text-amber-400 shrink-0" />
                 <div>
                   <h3 className="font-display font-black text-sm text-white">
                     Choose Card Persona & Avatar
@@ -231,19 +231,19 @@ export function AvatarPicker({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 active:scale-90 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Sub-tabs */}
-            <div className="flex space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+            <div className="flex space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveTab("personas")}
                 className={cn(
-                  "flex-1 py-1.5 rounded-lg font-bold transition",
+                  "flex-1 min-h-[38px] py-1.5 rounded-lg font-bold transition active:scale-95 cursor-pointer",
                   activeTab === "personas"
                     ? "bg-amber-500 text-slate-950 shadow"
                     : "text-slate-400 hover:text-white"
@@ -255,7 +255,7 @@ export function AvatarPicker({
                 type="button"
                 onClick={() => setActiveTab("monogram")}
                 className={cn(
-                  "flex-1 py-1.5 rounded-lg font-bold transition",
+                  "flex-1 min-h-[38px] py-1.5 rounded-lg font-bold transition active:scale-95 cursor-pointer",
                   activeTab === "monogram"
                     ? "bg-amber-500 text-slate-950 shadow"
                     : "text-slate-400 hover:text-white"
@@ -267,7 +267,7 @@ export function AvatarPicker({
 
             {/* TAB 1: PERSONAS GRID */}
             {activeTab === "personas" && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-[50vh] overflow-y-auto p-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto no-scrollbar flex-1 p-1">
                 {CARD_PERSONAS.map((persona) => {
                   const isSelected = currentAvatar === persona.icon;
                   return (
@@ -279,7 +279,7 @@ export function AvatarPicker({
                         setIsOpen(false);
                       }}
                       className={cn(
-                        "p-2.5 rounded-2xl border text-left flex flex-col items-center justify-center space-y-1.5 transition-all cursor-pointer relative overflow-hidden group hover:scale-105",
+                        "p-2.5 rounded-2xl border text-left flex flex-col items-center justify-center space-y-1.5 transition-all cursor-pointer relative overflow-hidden group active:scale-95",
                         isSelected
                           ? "bg-slate-800 border-amber-400 ring-2 ring-amber-500/40 shadow-lg shadow-amber-500/10"
                           : "bg-slate-950 border-slate-800 hover:border-slate-700"

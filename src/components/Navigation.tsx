@@ -180,9 +180,9 @@ export function Navigation({
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-slate-950/90 border-b border-slate-800/80 backdrop-blur-md px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center space-x-2.5" onClick={() => onSelectTab("league")}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center text-lg shadow-md shadow-amber-500/20">
+      <header className="lg:hidden sticky top-0 z-30 bg-slate-950/95 border-b border-slate-800/80 backdrop-blur-xl px-4 py-3 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] flex items-center justify-between select-none">
+        <div className="flex items-center space-x-2.5 cursor-pointer active:opacity-80 transition-opacity" onClick={() => onSelectTab("league")}>
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center text-lg shadow-md shadow-amber-500/20 shrink-0">
             ♠️
           </div>
           <div>
@@ -200,27 +200,28 @@ export function Navigation({
           <button
             onClick={onToggleAdminModal}
             className={cn(
-              "p-2 rounded-lg border text-xs flex items-center space-x-1",
+              "min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs flex items-center space-x-1.5 active:scale-90 transition-transform cursor-pointer",
               isAdminUnlocked
-                ? "bg-emerald-950/40 border-emerald-500/40 text-emerald-400"
+                ? "bg-emerald-950/50 border-emerald-500/50 text-emerald-400"
                 : "bg-slate-900 border-slate-800 text-slate-400"
             )}
           >
             {isAdminUnlocked ? <ShieldCheck className="w-4 h-4 text-emerald-400" /> : <Shield className="w-4 h-4" />}
+            <span className="text-[11px] font-semibold">{isAdminUnlocked ? "Admin" : "Unlock"}</span>
           </button>
 
           {/* Theme toggle mobile */}
           <button
             onClick={onToggleTheme}
             className={cn(
-              "p-2 rounded-lg border transition",
+              "w-9 h-9 rounded-xl border flex items-center justify-center active:scale-90 transition-transform cursor-pointer",
               isFeltTheme
                 ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-400"
                 : "bg-slate-900 border-slate-800 text-amber-400"
             )}
             title={isFeltTheme ? "Switch to Obsidian Black Lounge" : "Switch to Monte Carlo Casino Felt"}
           >
-            <span className="text-sm">{isFeltTheme ? "♣️" : "♠️"}</span>
+            <span className="text-sm select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
           </button>
         </div>
       </header>
@@ -229,14 +230,14 @@ export function Navigation({
       <button
         onClick={onOpenAddSession}
         id="btn-floating-add-session"
-        className="fixed right-5 bottom-20 lg:bottom-8 lg:right-8 z-50 w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-300 text-slate-950 shadow-2xl shadow-amber-500/50 flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-150 cursor-pointer group"
+        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] lg:bottom-8 lg:right-8 z-50 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-300 text-slate-950 shadow-2xl shadow-amber-500/50 flex items-center justify-center hover:scale-110 active:scale-90 transition-all duration-150 cursor-pointer group"
         title="Record New Game Match (+)"
       >
         <Plus className="w-7 h-7 stroke-[3] group-hover:rotate-90 transition-transform duration-200" />
       </button>
 
-      {/* Mobile Sticky Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800/90 backdrop-blur-xl px-2 py-1.5 flex items-center justify-around">
+      {/* Mobile Sticky Bottom Navigation Bar with Safe Area */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800/90 backdrop-blur-xl px-1 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+0.35rem)] flex items-center justify-around shadow-2xl">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -245,7 +246,7 @@ export function Navigation({
               key={item.id}
               onClick={() => onSelectTab(item.id)}
               className={cn(
-                "flex flex-col items-center justify-center py-1.5 px-3 rounded-lg text-xs transition-colors",
+                "flex-1 min-w-[50px] min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-xs transition-all active:scale-90 select-none relative",
                 isActive
                   ? "text-amber-400 font-bold"
                   : "text-slate-400 hover:text-slate-200"
@@ -253,11 +254,14 @@ export function Navigation({
             >
               <Icon
                 className={cn(
-                  "w-5 h-5 mb-0.5",
-                  isActive ? "text-amber-400 stroke-[2.5]" : "text-slate-400"
+                  "w-5 h-5 mb-0.5 transition-transform",
+                  isActive ? "text-amber-400 stroke-[2.5] scale-110" : "text-slate-400"
                 )}
               />
               <span className="text-[10px] tracking-tight">{item.label}</span>
+              {isActive && (
+                <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-amber-400 shadow-xs shadow-amber-400" />
+              )}
             </button>
           );
         })}
