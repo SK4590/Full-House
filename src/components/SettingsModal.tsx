@@ -22,6 +22,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AvatarPicker } from "@/components/AvatarPicker";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -388,16 +389,14 @@ export function SettingsModal({
                     />
                   </div>
 
-                  <div>
+                  <div className="flex flex-col justify-end">
                     <label className="text-[10px] text-slate-400 uppercase block mb-1">
-                      Avatar / Emoji
+                      Card Persona / Avatar
                     </label>
-                    <input
-                      type="text"
-                      placeholder="🃏"
-                      value={playerAvatar}
-                      onChange={(e) => setPlayerAvatar(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-xs text-center"
+                    <AvatarPicker
+                      currentAvatar={playerAvatar}
+                      onSelectAvatar={setPlayerAvatar}
+                      playerColor={playerColor}
                     />
                   </div>
                 </div>

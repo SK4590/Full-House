@@ -37,6 +37,76 @@ export async function GET(request: Request) {
       }),
     ]);
 
+    // Ensure default card games exist if empty
+    let currentGames = gameTypes;
+    if (currentGames.length === 0) {
+      const defaultGames = [
+        {
+          name: "Texas Hold'em Poker",
+          icon: "♠️",
+          description: "No-Limit Texas Hold'em with chip buy-ins and deep stacks",
+          accentColor: "#059669",
+          scoringRule: JSON.stringify({
+            pointsByPosition: { "1": 5, "2": 3, "3": 1 },
+            isWinLossOnly: false,
+            useRawScoreTiebreaker: true,
+          }),
+        },
+        {
+          name: "Bluff / Cheat",
+          icon: "🃏",
+          description: "Fast-paced bluffing game where only the winner takes points",
+          accentColor: "#7c3aed",
+          scoringRule: JSON.stringify({
+            pointsByPosition: { "1": 3 },
+            isWinLossOnly: true,
+            useRawScoreTiebreaker: false,
+          }),
+        },
+        {
+          name: "Uno",
+          icon: "🌈",
+          description: "High-octane party card game with reverse cards and +4 rivalries",
+          accentColor: "#dc2626",
+          scoringRule: JSON.stringify({
+            pointsByPosition: { "1": 3, "2": 2, "3": 1 },
+            isWinLossOnly: false,
+            useRawScoreTiebreaker: false,
+          }),
+        },
+        {
+          name: "Teen Patti / Flash",
+          icon: "🪙",
+          description: "Classic 3-card Indian poker game with pot and boot",
+          accentColor: "#d97706",
+          scoringRule: JSON.stringify({
+            pointsByPosition: { "1": 4, "2": 2, "3": 1 },
+            isWinLossOnly: false,
+            useRawScoreTiebreaker: true,
+          }),
+        },
+      ];
+      currentGames = [];
+      for (const g of defaultGames) {
+        const created = await prisma.gameType.create({ data: g });
+        currentGames.push(created);
+      }
+    }
+
+    // Ensure config exists
+    let activeConfig = appConfig;
+    if (!activeConfig) {
+      activeConfig = await prisma.appConfig.upsert({
+        where: { id: "global" },
+        create: {
+          id: "global",
+          showRelegation: true,
+          relegationCount: 2,
+        },
+        update: {},
+      });
+    }
+
     // Format sessions for standings engine
     const formattedSessions = sessions.map((s) => ({
       id: s.id,
@@ -62,7 +132,7 @@ export async function GET(request: Request) {
         active: p.active,
         createdAt: p.createdAt,
       })),
-      gameTypes.map((g) => ({
+      currentGames.map((g) => ({
         id: g.id,
         name: g.name,
         icon: g.icon,
@@ -83,7 +153,7 @@ export async function GET(request: Request) {
     const badges = computeLeagueBadges(
       standings,
       formattedSessions,
-      gameTypes.map((g) => ({
+      currentGames.map((g) => ({
         id: g.id,
         name: g.name,
         icon: g.icon,
@@ -96,15 +166,9 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       players,
-      gameTypes,
+      gameTypes: currentGames,
       seasons,
-      config: appConfig || {
-        id: "global",
-        adminPin: null,
-        activeSeasonId: seasons[0]?.id || null,
-        showRelegation: true,
-        relegationCount: 2,
-      },
+      config: activeConfig,
       sessions,
       standings,
       badges,

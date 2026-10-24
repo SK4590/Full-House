@@ -228,18 +228,19 @@ export default function HomePage() {
   };
 
   // Add Game Type
-  const handleAddNewGameType = async (gameData: any): Promise<boolean> => {
+  const handleAddNewGameType = async (gameData: any): Promise<any> => {
     try {
       const res = await fetch("/api/games", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(gameData),
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
+      const created = await res.json();
       await fetchLeagueData();
-      return true;
+      return created;
     } catch {
-      return false;
+      return null;
     }
   };
 
@@ -407,6 +408,9 @@ export default function HomePage() {
               onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
               showRelegation={config.showRelegation}
               relegationCount={config.relegationCount}
+              onToggleRelegation={() =>
+                handleUpdateRelegation(!config.showRelegation, config.relegationCount)
+              }
               seasons={seasons}
               selectedSeasonId={selectedSeasonId}
               onSelectSeason={(sId) => setSelectedSeasonId(sId)}
@@ -492,6 +496,7 @@ export default function HomePage() {
         gameTypes={gameTypes}
         seasons={seasons}
         onAddNewPlayerInline={handleAddNewPlayerInline}
+        onAddNewGameType={handleAddNewGameType}
         editingSession={editingSession}
       />
 

@@ -14,8 +14,11 @@ import {
   Search,
   UserPlus,
   Trash2,
+  Dices,
+  ChevronDown,
 } from "lucide-react";
 import { parseScoringRule, calculatePointsForPosition } from "@/lib/standings";
+import { AvatarPicker } from "@/components/AvatarPicker";
 import { cn } from "@/lib/utils";
 
 interface Player {
@@ -62,8 +65,67 @@ interface AddSessionModalProps {
   gameTypes: GameType[];
   seasons: Season[];
   onAddNewPlayerInline: (name: string, avatar?: string) => Promise<Player | null>;
+  onAddNewGameType?: (gameData: any) => Promise<any>;
   editingSession?: EditableSession | null;
 }
+
+const PRESET_GAMES = [
+  {
+    name: "Texas Hold'em Poker",
+    icon: "♠️",
+    accentColor: "#059669",
+    description: "No-Limit Texas Hold'em with chip buy-ins",
+    scoringRule: JSON.stringify({
+      pointsByPosition: { "1": 5, "2": 3, "3": 1 },
+      isWinLossOnly: false,
+      useRawScoreTiebreaker: true,
+    }),
+  },
+  {
+    name: "Bluff / Cheat",
+    icon: "🃏",
+    accentColor: "#7c3aed",
+    description: "Fast-paced bluffing game where winner takes points",
+    scoringRule: JSON.stringify({
+      pointsByPosition: { "1": 3 },
+      isWinLossOnly: true,
+      useRawScoreTiebreaker: false,
+    }),
+  },
+  {
+    name: "Uno",
+    icon: "🌈",
+    accentColor: "#dc2626",
+    description: "High-octane party card game with reverse & draw 4",
+    scoringRule: JSON.stringify({
+      pointsByPosition: { "1": 3, "2": 2, "3": 1 },
+      isWinLossOnly: false,
+      useRawScoreTiebreaker: false,
+    }),
+  },
+  {
+    name: "Teen Patti / Flash",
+    icon: "🪙",
+    accentColor: "#d97706",
+    description: "Classic 3-card game with pot and boot",
+    scoringRule: JSON.stringify({
+      pointsByPosition: { "1": 4, "2": 2, "3": 1 },
+      isWinLossOnly: false,
+      useRawScoreTiebreaker: true,
+    }),
+  },
+  {
+    name: "Rummy",
+    icon: "🎴",
+    accentColor: "#2563eb",
+    description: "Classic sets and runs card game",
+    scoringRule: JSON.stringify({
+      pointsByPosition: { "1": 3, "2": 2, "3": 1 },
+      isWinLossOnly: false,
+      useRawScoreTiebreaker: false,
+    }),
+  },
+];
 
 export function AddSessionModal({
   isOpen,
@@ -73,6 +135,7 @@ export function AddSessionModal({
   gameTypes,
   seasons,
   onAddNewPlayerInline,
+  onAddNewGameType,
   editingSession,
 }: AddSessionModalProps) {
   const activeGames = gameTypes.filter((g) => !g.archived);
@@ -84,7 +147,6 @@ export function AddSessionModal({
   const [notes, setNotes] = useState<string>("");
 
   // Participant selection & ranking
-  // orderedParticipants: array of { player: Player, rawScore: string }
   const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([]);
   const [rankedPlayers, setRankedPlayers] = useState<
     { playerId: string; rawScore: string }[]
@@ -93,10 +155,25 @@ export function AddSessionModal({
   // Search & Inline Player Creation
   const [searchQuery, setSearchQuery] = useState("");
   const [newPlayerName, setNewPlayerName] = useState("");
-  const [newPlayerAvatar, setNewPlayerAvatar] = useState("🃏");
+  const [newPlayerAvatar, setNewPlayerAvatar] = useState("♠️");
   const [isCreatingInline, setIsCreatingInline] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Inline Game Creator state
+  const [showInlineGameCreator, setShowInlineGameCreator] = useState(false);
+  const [inlineGameName, setInlineGameName] = useState("");
+  const [inlineGameIcon, setInlineGameIcon] = useState("♠️");
+  const [inlineGameColor, setInlineGameColor] = useState("#059669");
+  const [isInlineWinLoss, setIsInlineWinLoss] = useState(false);
+  const [isCreatingGame, setIsCreatingGame] = useState(false);
+
+  // Auto-select first game when games become available
+  useEffect(() => {
+    if (!selectedGameId && activeGames.length > 0) {
+      setSelectedGameId(activeGames[0].id);
+    }
+  }, [activeGames, selectedGameId]);
 
   // Initialize form state when opened or editing
   useEffect(() => {
@@ -116,7 +193,7 @@ export function AddSessionModal({
         }))
       );
     } else {
-      if (activeGames.length > 0 && !selectedGameId) {
+      if (activeGames.length > 0) {
         setSelectedGameId(activeGames[0].id);
       }
       const activeSeason = seasons.find((s) => s.isActive);
@@ -127,6 +204,7 @@ export function AddSessionModal({
       setNotes("");
       setSelectedPlayerIds([]);
       setRankedPlayers([]);
+      setShowInlineGameCreator(false);
     }
     setErrorMessage(null);
   }, [isOpen, editingSession]);
@@ -135,6 +213,55 @@ export function AddSessionModal({
 
   const currentGame = gameTypes.find((g) => g.id === selectedGameId);
   const scoringRule = parseScoringRule(currentGame?.scoringRule);
+
+  // Quick preset game addition
+  const handleAddPresetGame = async (preset: typeof PRESET_GAMES[0]) => {
+    if (!onAddNewGameType) return;
+    setIsCreatingGame(true);
+    try {
+      const created = await onAddNewGameType(preset);
+      if (created && created.id) {
+        setSelectedGameId(created.id);
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to create game");
+    } finally {
+      setIsCreatingGame(false);
+    }
+  };
+
+  // Custom inline game creation
+  const handleCreateCustomGame = async () => {
+    if (!inlineGameName.trim() || !onAddNewGameType) return;
+    setIsCreatingGame(true);
+    try {
+      const scoringRuleObj = {
+        pointsByPosition: isInlineWinLoss
+          ? { "1": 3 }
+          : { "1": 3, "2": 2, "3": 1 },
+        isWinLossOnly: isInlineWinLoss,
+        useRawScoreTiebreaker: false,
+      };
+
+      const created = await onAddNewGameType({
+        name: inlineGameName.trim(),
+        icon: inlineGameIcon,
+        accentColor: inlineGameColor,
+        description: isInlineWinLoss ? "Win/Loss only match" : "Standard podium match",
+        scoringRule: JSON.stringify(scoringRuleObj),
+      });
+
+      if (created && created.id) {
+        setSelectedGameId(created.id);
+        setShowInlineGameCreator(false);
+        setInlineGameName("");
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to create game");
+    } finally {
+      setIsCreatingGame(false);
+    }
+  };
 
   // Toggle player selection
   const handleTogglePlayer = (playerId: string) => {
@@ -192,7 +319,7 @@ export function AddSessionModal({
   // Submit session
   const handleSubmit = async () => {
     if (!selectedGameId) {
-      setErrorMessage("Please select a game type.");
+      setErrorMessage("Please select or create a game type first.");
       return;
     }
     if (rankedPlayers.length < 2) {
@@ -207,7 +334,7 @@ export function AddSessionModal({
       id: editingSession?.id,
       gameTypeId: selectedGameId,
       seasonId: selectedSeasonId || null,
-      date: new Date(sessionDate).toISOString(),
+      date: sessionDate ? new Date(sessionDate).toISOString() : new Date().toISOString(),
       notes: notes.trim() || null,
       results: rankedPlayers.map((rp, index) => ({
         playerId: rp.playerId,
@@ -220,10 +347,9 @@ export function AddSessionModal({
     setIsSaving(false);
 
     if (success) {
-      // Trigger festive celebratory confetti
       confetti({
-        particleCount: 90,
-        spread: 70,
+        particleCount: 100,
+        spread: 75,
         origin: { y: 0.65 },
         colors: ["#f59e0b", "#10b981", "#3b82f6", "#ec4899"],
       });
@@ -238,7 +364,7 @@ export function AddSessionModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
@@ -271,41 +397,151 @@ export function AddSessionModal({
             </div>
           )}
 
-          {/* 1. Choose Game Type */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              1. Select Game Type
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {activeGames.map((game) => {
-                const isSelected = selectedGameId === game.id;
-                return (
-                  <button
-                    key={game.id}
-                    type="button"
-                    onClick={() => setSelectedGameId(game.id)}
-                    className={cn(
-                      "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2",
-                      isSelected
-                        ? "bg-slate-800 border-amber-400/80 ring-2 ring-amber-500/30 shadow-md"
-                        : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
-                    )}
-                  >
-                    <span className="text-2xl">{game.icon}</span>
-                    <div>
-                      <span className="text-xs font-bold font-display block text-slate-200 truncate">
-                        {game.name}
-                      </span>
-                      <span className="text-[10px] text-slate-400 block">
-                        {parseScoringRule(game.scoringRule).isWinLossOnly
-                          ? "Win/Loss (3pt)"
-                          : "1st: 3pt, 2nd: 2pt..."}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+          {/* 1. Choose Game Type (With Preset Suggestions & Quick Creator) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <Dices className="w-3.5 h-3.5 text-amber-400" />
+                <span>1. Select Game Type</span>
+              </label>
+
+              {onAddNewGameType && (
+                <button
+                  type="button"
+                  onClick={() => setShowInlineGameCreator(!showInlineGameCreator)}
+                  className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center space-x-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{showInlineGameCreator ? "Close Form" : "+ New Game"}</span>
+                </button>
+              )}
             </div>
+
+            {/* Inline Custom Game Creator Form */}
+            {showInlineGameCreator && (
+              <div className="p-3.5 rounded-2xl bg-slate-950 border border-amber-500/40 space-y-3">
+                <span className="text-xs font-bold text-amber-300 uppercase block">
+                  Quick Create Custom Game
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="sm:col-span-2">
+                    <input
+                      type="text"
+                      placeholder="e.g. Rummy, Spades, Teen Patti"
+                      value={inlineGameName}
+                      onChange={(e) => setInlineGameName(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <select
+                      value={inlineGameIcon}
+                      onChange={(e) => setInlineGameIcon(e.target.value)}
+                      className="bg-slate-900 border border-slate-800 rounded-xl px-2 py-2 text-white text-xs"
+                    >
+                      <option value="♠️">♠️ Spade</option>
+                      <option value="♥️">♥️ Heart</option>
+                      <option value="♦️">♦️ Diamond</option>
+                      <option value="♣️">♣️ Club</option>
+                      <option value="🃏">🃏 Joker</option>
+                      <option value="👑">👑 Crown</option>
+                      <option value="🪙">🪙 Coin</option>
+                      <option value="🌈">🌈 Uno</option>
+                      <option value="🎲">🎲 Dice</option>
+                    </select>
+                    <input
+                      type="color"
+                      value={inlineGameColor}
+                      onChange={(e) => setInlineGameColor(e.target.value)}
+                      className="w-8 h-8 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <label className="flex items-center space-x-1.5 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isInlineWinLoss}
+                      onChange={(e) => setIsInlineWinLoss(e.target.checked)}
+                      className="accent-amber-500"
+                    />
+                    <span className="text-slate-300">Win/Loss Only (Winner gets 3pts)</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleCreateCustomGame}
+                    disabled={isCreatingGame || !inlineGameName.trim()}
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs transition"
+                  >
+                    {isCreatingGame ? "Saving..." : "Add & Select"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* When NO games exist: Show 1-Click Instant Presets */}
+            {activeGames.length === 0 ? (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+                <span className="text-xs font-bold text-amber-300 block">
+                  No card games in your league yet! Choose a preset to start instantly:
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {PRESET_GAMES.map((preset) => (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      onClick={() => handleAddPresetGame(preset)}
+                      disabled={isCreatingGame}
+                      className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-amber-400 hover:bg-slate-900 text-left transition cursor-pointer flex flex-col justify-between space-y-1.5"
+                    >
+                      <span className="text-2xl">{preset.icon}</span>
+                      <div>
+                        <span className="text-xs font-bold text-slate-200 block truncate">
+                          {preset.name}
+                        </span>
+                        <span className="text-[10px] text-amber-400 font-semibold block">
+                          + 1-Click Setup
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* When games DO exist: Show Selectable Game Cards Grid */
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {activeGames.map((game) => {
+                  const isSelected = selectedGameId === game.id;
+                  return (
+                    <button
+                      key={game.id}
+                      type="button"
+                      onClick={() => setSelectedGameId(game.id)}
+                      className={cn(
+                        "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2",
+                        isSelected
+                          ? "bg-slate-800 border-amber-400/80 ring-2 ring-amber-500/30 shadow-md"
+                          : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
+                      )}
+                    >
+                      <span className="text-2xl">{game.icon}</span>
+                      <div>
+                        <span className="text-xs font-bold font-display block text-slate-200 truncate">
+                          {game.name}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block">
+                          {parseScoringRule(game.scoringRule).isWinLossOnly
+                            ? "Win/Loss (3pt)"
+                            : "1st: 3pt, 2nd: 2pt..."}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* 2. Date & Season Selection */}
@@ -342,7 +578,7 @@ export function AddSessionModal({
             </div>
           </div>
 
-          {/* 3. Participant Selection (Search + Multi-select + Quick Add) */}
+          {/* 3. Participant Selection (Search + Multi-select + Creative Avatar Quick Add) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -387,40 +623,31 @@ export function AddSessionModal({
               })}
             </div>
 
-            {/* Inline Quick Add Player */}
-            <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 flex items-center space-x-2">
+            {/* Inline Quick Add Player with Creative Avatar Picker */}
+            <div className="bg-slate-950/80 p-2.5 rounded-2xl border border-slate-800 flex items-center space-x-2">
               <input
                 type="text"
-                placeholder="Quick add new friend (e.g. Liam)"
+                placeholder="Add new player (e.g. Liam, Maya)"
                 value={newPlayerName}
                 onChange={(e) => setNewPlayerName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreatePlayer()}
-                className="flex-1 bg-transparent text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none"
+                className="flex-1 bg-transparent text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none px-2"
               />
-              <select
-                value={newPlayerAvatar}
-                onChange={(e) => setNewPlayerAvatar(e.target.value)}
-                className="bg-slate-900 border border-slate-800 text-sm rounded-lg px-2 py-1"
-              >
-                <option value="🃏">🃏</option>
-                <option value="♠️">♠️</option>
-                <option value="♥️">♥️</option>
-                <option value="♦️">♦️</option>
-                <option value="♣️">♣️</option>
-                <option value="👑">👑</option>
-                <option value="🎲">🎲</option>
-                <option value="🏆">🏆</option>
-                <option value="🦁">🦁</option>
-                <option value="⚡">⚡</option>
-              </select>
+
+              {/* Creative Avatar Persona Selector */}
+              <AvatarPicker
+                currentAvatar={newPlayerAvatar}
+                onSelectAvatar={setNewPlayerAvatar}
+              />
+
               <button
                 type="button"
                 onClick={handleCreatePlayer}
                 disabled={isCreatingInline || !newPlayerName.trim()}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs px-3 py-1.5 rounded-lg font-bold flex items-center space-x-1 transition"
+                className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs px-3.5 py-2 rounded-xl font-bold flex items-center space-x-1 transition cursor-pointer shadow-sm"
               >
-                <UserPlus className="w-3 h-3" />
-                <span>Add</span>
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Add Friend</span>
               </button>
             </div>
           </div>
@@ -506,7 +733,7 @@ export function AddSessionModal({
                             type="button"
                             onClick={() => handleMoveRank(index, "up")}
                             disabled={index === 0}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition"
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer"
                             title="Move up"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
@@ -515,7 +742,7 @@ export function AddSessionModal({
                             type="button"
                             onClick={() => handleMoveRank(index, "down")}
                             disabled={index === rankedPlayers.length - 1}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition"
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer"
                             title="Move down"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
@@ -558,7 +785,7 @@ export function AddSessionModal({
             type="button"
             id="btn-confirm-record-match"
             onClick={handleSubmit}
-            disabled={isSaving || rankedPlayers.length < 2}
+            disabled={isSaving || rankedPlayers.length < 2 || !selectedGameId}
             className="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 stroke-[2.5]" />
