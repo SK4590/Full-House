@@ -43,9 +43,9 @@ interface SettingsModalProps {
   onArchiveGameType: (gameId: string) => Promise<boolean>;
   onCreateSeason: (name: string, makeActive: boolean) => Promise<boolean>;
   onSetActiveSeason: (seasonId: string) => Promise<boolean>;
-  showRelegation: boolean;
-  relegationCount: number;
-  onUpdateRelegationConfig: (show: boolean, count: number) => Promise<void>;
+  showRelegation?: boolean;
+  relegationCount?: number;
+  onUpdateRelegationConfig?: (show: boolean, count: number) => Promise<void>;
   isFeltTheme?: boolean;
   isLightTheme?: boolean;
   onToggleTheme: () => void;
@@ -292,42 +292,6 @@ export function SettingsModal({
                 </div>
               </div>
 
-              {/* Relegation Zone Settings */}
-              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
-                  Relegation Zone Styling
-                </span>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-semibold text-slate-200 block">
-                      Highlight Bottom Players
-                    </span>
-                    <span className="text-[11px] text-slate-400">
-                      Gives subtle red tint to the bottom tier on the table
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={showRelegation}
-                    onChange={(e) => onUpdateRelegationConfig(e.target.checked, relegationCount)}
-                    className="w-4 h-4 accent-amber-500 cursor-pointer"
-                  />
-                </div>
-
-                {showRelegation && (
-                  <div className="flex items-center space-x-3 pt-2 border-t border-slate-800/80 text-xs">
-                    <span className="text-slate-400">Bottom spots in relegation zone:</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="5"
-                      value={relegationCount}
-                      onChange={(e) => onUpdateRelegationConfig(showRelegation, Number(e.target.value))}
-                      className="w-16 bg-slate-900 border border-slate-700 rounded-lg p-1 text-center font-bold text-amber-400"
-                    />
-                  </div>
-                )}
-              </div>
 
               {/* Theme Toggle in Settings */}
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">

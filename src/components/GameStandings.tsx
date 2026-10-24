@@ -360,49 +360,42 @@ export function GameStandings({
                 key={item.player.id}
                 onClick={() => onSelectPlayer(item.player.id)}
                 className={cn(
-                  "p-3.5 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer flex items-center justify-between",
-                  index === 0
-                    ? "bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border-amber-500/50 shadow-md shadow-amber-500/5"
-                    : index === 1
-                    ? "bg-slate-900/80 border-slate-700/80"
-                    : index === 2
-                    ? "bg-slate-900/80 border-amber-800/60"
-                    : "bg-slate-900/60 border-slate-800/80 hover:border-slate-700"
+                  "p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between",
+                  index < 3
+                    ? "border-l-[3px] border-l-blue-500"
+                    : "border-l-[3px] border-l-transparent"
                 )}
               >
-                <div className="flex items-center space-x-3 min-w-0 flex-1 mr-2">
-                  <span
-                    className={cn(
-                      "w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-black font-display shrink-0",
-                      index === 0 && "bg-amber-400 text-slate-950",
-                      index === 1 && "bg-slate-300 text-slate-950",
-                      index === 2 && "bg-amber-700 text-amber-100",
-                      index > 2 && "bg-slate-800 text-slate-400"
-                    )}
-                  >
+                <div className="flex items-center space-x-2.5 min-w-0 flex-1 mr-2">
+                  <span className="font-semibold text-slate-400 text-xs w-4 text-center tabular-nums shrink-0">
                     {item.rank}
                   </span>
-                  <span className="text-xl shrink-0">{item.player.avatar}</span>
+                  <div
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-sm border border-slate-700 shrink-0"
+                    style={{ backgroundColor: `${item.player.color}25` }}
+                  >
+                    {item.player.avatar || "🃏"}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-sm text-slate-100 flex items-center gap-1.5 truncate">
+                    <div className="font-semibold text-xs text-slate-100 flex items-center gap-1.5 truncate">
                       <span className="truncate">{item.player.name}</span>
                       {item.currentStreak >= 2 && (
-                        <span className="text-[9px] bg-red-950 text-red-400 px-1 py-0.5 rounded font-bold shrink-0">
-                          🔥 {item.currentStreak}W
+                        <span className="text-[9px] text-amber-400 font-bold shrink-0">
+                          🔥{item.currentStreak}W
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-slate-400 block truncate">
-                      {item.won}W - {item.second}S - {item.lost}L ({formatWinRate(item.winRate)})
+                    <span className="text-[10px] text-slate-400 block truncate">
+                      {item.played} MP • {item.won} W • {formatWinRate(item.winRate)}
                     </span>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-lg font-black font-display text-amber-400 tabular-nums">
+                  <span className="text-sm font-bold text-white tabular-nums">
                     {item.points}
                   </span>
-                  <span className="text-[9px] text-slate-500 block font-bold uppercase">PTS</span>
+                  <span className="text-[9px] text-slate-500 block">pts</span>
                 </div>
               </div>
             ))
@@ -412,18 +405,18 @@ export function GameStandings({
         {/* Desktop & Tablet Table (>= md screens) */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-slate-950/90 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+            <thead className="bg-[#0e1017] text-xs font-semibold text-slate-400 border-b border-slate-800/80">
               <tr>
-                <th className="py-3 px-4 w-14 text-center">Pos</th>
+                <th className="py-3 px-3 w-12 text-center">#</th>
                 <th className="py-3 px-4">Player</th>
-                <th className="py-3 px-3 text-center w-14">P</th>
-                <th className="py-3 px-3 text-center w-14 text-emerald-400">W</th>
-                <th className="py-3 px-3 text-center w-14 text-slate-300">2nd</th>
-                <th className="py-3 px-3 text-center w-14 text-amber-600">3rd</th>
-                <th className="py-3 px-3 text-center w-14 text-slate-500">L</th>
-                <th className="py-3 px-4 text-center w-20 text-amber-400 font-bold">Pts</th>
-                <th className="py-3 px-4 text-center w-20">Win %</th>
-                <th className="py-3 px-4 text-center w-28">Streak</th>
+                <th className="py-3 px-3 text-center w-14">MP</th>
+                <th className="py-3 px-3 text-center w-14">W</th>
+                <th className="py-3 px-3 text-center w-14">2nd</th>
+                <th className="py-3 px-3 text-center w-14">3rd</th>
+                <th className="py-3 px-3 text-center w-14">L</th>
+                <th className="py-3 px-4 text-center w-20 text-slate-100 font-bold">Pts</th>
+                <th className="py-3 px-3 text-center w-18">Win %</th>
+                <th className="py-3 px-4 text-center w-24">Streak</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50 text-sm">
@@ -438,45 +431,47 @@ export function GameStandings({
                   <tr
                     key={item.player.id}
                     onClick={() => onSelectPlayer(item.player.id)}
-                    className="hover:bg-slate-800/50 transition cursor-pointer"
+                    className={cn(
+                      "group hover:bg-slate-800/40 transition-colors cursor-pointer",
+                      index < 3
+                        ? "border-l-[3px] border-l-blue-500"
+                        : "border-l-[3px] border-l-transparent"
+                    )}
                   >
-                    <td className="py-3 px-4 text-center font-display font-bold">
-                      <span
-                        className={cn(
-                          "w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-black",
-                          index === 0 && "bg-amber-400 text-slate-950",
-                          index === 1 && "bg-slate-300 text-slate-950",
-                          index === 2 && "bg-amber-700 text-amber-100",
-                          index > 2 && "text-slate-400"
-                        )}
-                      >
+                    <td className="py-3 px-3 text-center">
+                      <span className="font-semibold text-slate-300 tabular-nums text-sm">
                         {item.rank}
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="flex items-center space-x-2.5">
-                        <span className="text-lg">{item.player.avatar}</span>
-                        <span className="font-bold text-slate-100 hover:text-amber-400">
+                      <div className="flex items-center space-x-3">
+                        <div
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shrink-0"
+                          style={{ backgroundColor: `${item.player.color}25` }}
+                        >
+                          {item.player.avatar || "🃏"}
+                        </div>
+                        <span className="font-semibold text-slate-100 group-hover:text-blue-400 transition-colors">
                           {item.player.name}
                         </span>
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-center text-slate-400 tabular-nums">
+                    <td className="py-3 px-3 text-center text-slate-300 font-medium tabular-nums">
                       {item.played}
                     </td>
-                    <td className="py-3 px-3 text-center font-bold text-emerald-400 tabular-nums">
+                    <td className="py-3 px-3 text-center text-slate-300 font-medium tabular-nums">
                       {item.won}
                     </td>
-                    <td className="py-3 px-3 text-center text-slate-300 tabular-nums">
+                    <td className="py-3 px-3 text-center text-slate-400 tabular-nums">
                       {item.second}
                     </td>
-                    <td className="py-3 px-3 text-center text-amber-600 tabular-nums">
+                    <td className="py-3 px-3 text-center text-slate-400 tabular-nums">
                       {item.third}
                     </td>
-                    <td className="py-3 px-3 text-center text-slate-500 tabular-nums">
+                    <td className="py-3 px-3 text-center text-slate-400 tabular-nums">
                       {item.lost}
                     </td>
-                    <td className="py-3 px-4 text-center font-display font-black text-amber-400 tabular-nums">
+                    <td className="py-3 px-4 text-center font-bold text-white text-base tabular-nums">
                       {item.points}
                     </td>
                     <td className="py-3 px-4 text-center text-xs font-semibold text-slate-300 tabular-nums">

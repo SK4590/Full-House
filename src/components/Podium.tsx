@@ -71,8 +71,8 @@ export function Podium({ topThree, onSelectPlayer }: PodiumProps) {
             onClick={() => onSelectPlayer(first.player.id)}
             className="flex-1 flex flex-col items-center cursor-pointer group transition-transform duration-200 hover:-translate-y-2 active:scale-95 z-10"
           >
-            {/* Crown animation */}
-            <Crown className="w-5 h-5 sm:w-8 sm:h-8 text-amber-400 animate-bounce mb-1 drop-shadow-[0_0_10px_rgba(245,158,11,0.6)]" />
+            {/* Crown icon */}
+            <Crown className="w-5 h-5 sm:w-7 sm:h-7 text-amber-400 mb-1" />
 
             {/* Avatar & Rank badge */}
             <div className="relative mb-1.5 sm:mb-2">

@@ -38,8 +38,8 @@ export default function HomePage() {
   const [badges, setBadges] = useState<LeagueBadge[]>([]);
   const [config, setConfig] = useState<any>({
     adminPin: null,
-    showRelegation: true,
-    relegationCount: 2,
+    showRelegation: false,
+    relegationCount: 0,
     activeSeasonId: null,
   });
 
@@ -476,11 +476,6 @@ export default function HomePage() {
             <LeagueTable
               standings={standings}
               onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
-              showRelegation={config.showRelegation}
-              relegationCount={config.relegationCount}
-              onToggleRelegation={() =>
-                handleUpdateRelegation(!config.showRelegation, config.relegationCount)
-              }
               seasons={seasons}
               selectedSeasonId={selectedSeasonId}
               onSelectSeason={(sId) => setSelectedSeasonId(sId)}
