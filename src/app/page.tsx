@@ -349,7 +349,7 @@ export default function HomePage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 lg:pb-12 text-slate-100">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] lg:pb-12 text-slate-100 overflow-x-hidden">
         {/* TAB 1: OVERALL LEAGUE VIEW */}
         {currentTab === "league" && (
           <LeagueTable

@@ -87,14 +87,14 @@ export function MatchHistoryFeed({
     <div className="space-y-5">
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/60 p-3 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full sm:w-auto flex-1">
           {/* Game filter */}
-          <div className="flex items-center space-x-2 flex-1 sm:flex-none">
-            <Filter className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="flex items-center space-x-2 w-full">
+            <Filter className="w-4 h-4 text-blue-400 shrink-0" />
             <select
               value={selectedGameFilter}
               onChange={(e) => setSelectedGameFilter(e.target.value)}
-              className="w-full sm:w-auto min-h-[40px] bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-1 focus:ring-amber-500 font-medium"
+              className="w-full min-h-[40px] bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-1 focus:ring-blue-500 font-medium"
             >
               <option value="all">All Card Games</option>
               {gameTypes.map((g) => (
@@ -106,11 +106,11 @@ export function MatchHistoryFeed({
           </div>
 
           {/* Player filter */}
-          <div className="flex items-center space-x-2 flex-1 sm:flex-none">
+          <div className="flex items-center space-x-2 w-full">
             <select
               value={selectedPlayerFilter}
               onChange={(e) => setSelectedPlayerFilter(e.target.value)}
-              className="w-full sm:w-auto min-h-[40px] bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-1 focus:ring-amber-500 font-medium"
+              className="w-full min-h-[40px] bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-1 focus:ring-blue-500 font-medium"
             >
               <option value="all">All Players</option>
               {players.map((p) => (
@@ -142,7 +142,7 @@ export function MatchHistoryFeed({
           </p>
           <button
             onClick={onOpenAddSession}
-            className="min-h-[44px] bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition cursor-pointer shadow-md"
+            className="min-h-[44px] bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer shadow-md"
           >
             + Record New Match
           </button>
@@ -195,14 +195,14 @@ export function MatchHistoryFeed({
                 <div className="flex items-center space-x-1.5">
                   <button
                     onClick={() => onEditSession(session)}
-                    className="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-300 transition cursor-pointer"
+                    className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-300 transition cursor-pointer"
                     title="Edit session"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => onDeleteSession(session.id)}
-                    className="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                    className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-800/80 hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-400 hover:text-rose-400 transition cursor-pointer"
                     title="Delete session"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

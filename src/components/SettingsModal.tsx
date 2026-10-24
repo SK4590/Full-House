@@ -188,12 +188,12 @@ export function SettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 text-amber-400 border border-slate-700 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600/15 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
               <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
@@ -214,7 +214,7 @@ export function SettingsModal({
         </div>
 
         {/* Tab switcher with smooth swipe on phone */}
-        <div className="flex border-b border-slate-800/80 bg-slate-950/40 px-2 sm:px-3 overflow-x-auto no-scrollbar touch-pan-x shrink-0">
+        <div className="flex border-b border-slate-800/80 bg-slate-950/40 px-2 sm:px-3 overflow-x-auto no-scrollbar touch-scroll-x shrink-0">
           {[
             { id: "general", label: "General & Demo", icon: RefreshCw },
             { id: "players", label: "Players", icon: Users },
@@ -232,7 +232,7 @@ export function SettingsModal({
                 className={cn(
                   "flex items-center space-x-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap transition cursor-pointer active:scale-95 shrink-0 min-h-[42px]",
                   isActive
-                    ? "border-amber-400 text-amber-400 font-bold"
+                    ? "border-blue-500 text-blue-400 font-bold"
                     : "border-transparent text-slate-400 hover:text-slate-200"
                 )}
               >
@@ -268,7 +268,7 @@ export function SettingsModal({
                       }
                     }}
                     disabled={isBusy}
-                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer"
+                    className="min-h-[40px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer active:scale-95 shadow-sm"
                   >
                     <RefreshCw className={cn("w-3.5 h-3.5", isBusy && "animate-spin")} />
                     <span>Load Demo Data (8 Players, ~40 Matches)</span>
@@ -284,7 +284,7 @@ export function SettingsModal({
                       }
                     }}
                     disabled={isBusy}
-                    className="bg-rose-950/80 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition cursor-pointer"
+                    className="min-h-[40px] bg-rose-950/80 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition cursor-pointer active:scale-95"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Clear All Data</span>
@@ -379,7 +379,7 @@ export function SettingsModal({
 
                   <button
                     type="submit"
-                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer"
+                    className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
                   >
                     {editingPlayer ? "Save Changes" : "+ Add Player"}
                   </button>
@@ -517,13 +517,13 @@ export function SettingsModal({
                       type="checkbox"
                       checked={isSeasonActive}
                       onChange={(e) => setIsSeasonActive(e.target.checked)}
-                      className="accent-amber-500"
+                      className="accent-blue-500"
                     />
                     <span className="text-slate-300">Make this the active season</span>
                   </label>
                   <button
                     type="submit"
-                    className="bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl"
+                    className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
                   >
                     + Create Season
                   </button>
@@ -620,7 +620,7 @@ export function SettingsModal({
                       type="button"
                       onClick={handleUnlock}
                       disabled={isVerifyingPin || !pinInput}
-                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition"
+                      className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm disabled:opacity-40"
                     >
                       Unlock
                     </button>

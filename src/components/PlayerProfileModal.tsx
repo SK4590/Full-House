@@ -144,8 +144,8 @@ export function PlayerProfileModal({
   const recentMatches = [...playerSessions].reverse();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col">
         {/* Header Hero Banner */}
         <div
           className="p-4 sm:p-6 relative overflow-hidden border-b border-slate-800 shrink-0"
@@ -300,7 +300,7 @@ export function PlayerProfileModal({
                 </span>
               </div>
 
-              <div className="h-44 w-full">
+              <div className="h-36 sm:h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={progressionData}>
                     <XAxis dataKey="match" stroke="#64748b" fontSize={10} tickLine={false} />
@@ -344,7 +344,7 @@ export function PlayerProfileModal({
                 <select
                   value={rivalId}
                   onChange={(e) => setRivalId(e.target.value)}
-                  className="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-amber-500"
+                  className="min-h-[38px] bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-blue-500 font-medium"
                 >
                   {otherPlayers.map((op) => (
                     <option key={op.id} value={op.id}>
@@ -409,7 +409,7 @@ export function PlayerProfileModal({
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Stats Per Game Type
             </h4>
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
+            <div className="overflow-x-auto no-scrollbar touch-scroll-x rounded-xl border border-slate-800">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
                   <tr>

@@ -364,8 +364,8 @@ export function AddSessionModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2.5">
@@ -609,7 +609,7 @@ export function AddSessionModal({
                     type="button"
                     onClick={() => handleTogglePlayer(player.id)}
                     className={cn(
-                      "flex items-center space-x-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer active:scale-95",
+                      "flex items-center space-x-2 min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer active:scale-95",
                       isSelected
                         ? "bg-blue-600/15 border-blue-500/70 text-blue-100 shadow-sm font-semibold"
                         : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
@@ -732,7 +732,7 @@ export function AddSessionModal({
                             type="button"
                             onClick={() => handleMoveRank(index, "up")}
                             disabled={index === 0}
-                            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer flex items-center justify-center active:scale-90"
+                            className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer flex items-center justify-center active:scale-90 min-w-[36px] min-h-[36px]"
                             title="Move up"
                           >
                             <ArrowUp className="w-4 h-4" />
@@ -741,7 +741,7 @@ export function AddSessionModal({
                             type="button"
                             onClick={() => handleMoveRank(index, "down")}
                             disabled={index === rankedPlayers.length - 1}
-                            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer flex items-center justify-center active:scale-90"
+                            className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition cursor-pointer flex items-center justify-center active:scale-90 min-w-[36px] min-h-[36px]"
                             title="Move down"
                           >
                             <ArrowDown className="w-4 h-4" />
@@ -771,11 +771,11 @@ export function AddSessionModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-4 py-3 sm:px-5 sm:py-4 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 sm:px-5 sm:py-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] sm:pb-4 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 active:scale-95 transition cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 active:scale-95 transition cursor-pointer"
           >
             Cancel
           </button>
@@ -785,7 +785,7 @@ export function AddSessionModal({
             id="btn-confirm-record-match"
             onClick={handleSubmit}
             disabled={isSaving || rankedPlayers.length < 2 || !selectedGameId}
-            className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2 shadow-md shadow-blue-600/20 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
+            className="min-h-[44px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2 shadow-md shadow-blue-600/20 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 stroke-[2.5]" />
             <span>{isSaving ? "Saving..." : editingSession ? "Update Match" : "Record Match"}</span>
