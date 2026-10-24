@@ -53,6 +53,17 @@ export async function GET(request: Request) {
           }),
         },
         {
+          name: "Omaha Hold 'em",
+          icon: "♦️",
+          description: "Pot-Limit Omaha with 4 hole cards and pot buy-ins",
+          accentColor: "#0284c7",
+          scoringRule: JSON.stringify({
+            pointsByPosition: { "1": 5, "2": 3, "3": 1 },
+            isWinLossOnly: false,
+            useRawScoreTiebreaker: true,
+          }),
+        },
+        {
           name: "Bluff",
           icon: "🃏",
           description: "Fast-paced bluffing game where only the winner takes points",

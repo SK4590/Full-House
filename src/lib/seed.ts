@@ -71,6 +71,17 @@ export async function seedDemoData() {
       }),
     },
     {
+      name: "Omaha Hold 'em",
+      icon: "♦️",
+      description: "Pot-Limit Omaha with 4 hole cards and pot buy-ins",
+      accentColor: "#0284c7",
+      scoringRule: JSON.stringify({
+        pointsByPosition: { "1": 5, "2": 3, "3": 1 },
+        isWinLossOnly: false,
+        useRawScoreTiebreaker: true,
+      }),
+    },
+    {
       name: "Bluff",
       icon: "🃏",
       description: "Fast-paced bluffing game where only the first player to empty their hand wins",
@@ -122,12 +133,13 @@ export async function seedDemoData() {
   const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
 
   for (let i = 0; i < 40; i++) {
-    // Pick game type: Poker (45%), Bluff (30%), Uno (25%)
+    // Pick game type: Texas Hold'em (35%), Omaha (25%), Bluff (20%), Uno (20%)
     const rand = Math.random();
     let gameIndex = 0;
-    if (rand < 0.45) gameIndex = 0; // Poker
-    else if (rand < 0.75) gameIndex = 1; // Bluff
-    else gameIndex = 2; // Uno
+    if (rand < 0.35) gameIndex = 0; // Texas Hold'em
+    else if (rand < 0.60) gameIndex = 1; // Omaha Hold 'em
+    else if (rand < 0.80) gameIndex = 2; // Bluff
+    else gameIndex = 3; // Uno
 
     const game = gameTypes[gameIndex];
 
@@ -152,12 +164,12 @@ export async function seedDemoData() {
     });
 
     // Create results for each participant with position 1 to N
-    // Poker has chips (+350, +150, -50, -150, -300)
+    // Poker / Omaha has chips (+350, +150, -50, -150, -300)
     for (let pIndex = 0; pIndex < participants.length; pIndex++) {
       const position = pIndex + 1;
       let rawScore: number | null = null;
 
-      if (game.name.includes("Poker")) {
+      if (game.name.includes("Poker") || game.name.includes("Omaha") || game.name.includes("Hold 'em")) {
         if (position === 1) rawScore = Math.floor(Math.random() * 300) + 200;
         else if (position === 2) rawScore = Math.floor(Math.random() * 150) + 50;
         else if (position === 3) rawScore = Math.floor(Math.random() * 50) - 25;

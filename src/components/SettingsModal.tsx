@@ -254,14 +254,14 @@ export function SettingsModal({
                   Demo Data & Reset
                 </span>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Start fresh or load a realistic sample league with 8 players, 3 game types (Poker, Bluff, Uno), and 40 chronological match sessions.
+                  Start fresh or load a realistic sample league with 8 players, 4 game types (Texas Hold'em, Omaha, Bluff, Uno), and 40 chronological match sessions.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={async () => {
-                      if (confirm("Load realistic demo data? This will populate 8 players, 3 games, and 40 matches.")) {
+                      if (confirm("Load realistic demo data? This will populate 8 players, 4 games, and 40 matches.")) {
                         setIsBusy(true);
                         await onLoadDemoData();
                         setIsBusy(false);

@@ -82,6 +82,17 @@ const PRESET_GAMES = [
     }),
   },
   {
+    name: "Omaha Hold 'em",
+    icon: "♦️",
+    accentColor: "#0284c7",
+    description: "Pot-Limit Omaha with 4 hole cards and pot buy-ins",
+    scoringRule: JSON.stringify({
+      pointsByPosition: { "1": 5, "2": 3, "3": 1 },
+      isWinLossOnly: false,
+      useRawScoreTiebreaker: true,
+    }),
+  },
+  {
     name: "Bluff",
     icon: "🃏",
     accentColor: "#7c3aed",
