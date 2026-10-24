@@ -94,24 +94,13 @@ const PRESET_GAMES = [
   },
   {
     name: "Uno",
-    icon: "🌈",
+    icon: "🎴",
     accentColor: "#dc2626",
     description: "High-octane party card game with reverse & draw 4",
     scoringRule: JSON.stringify({
       pointsByPosition: { "1": 3, "2": 2, "3": 1 },
       isWinLossOnly: false,
       useRawScoreTiebreaker: false,
-    }),
-  },
-  {
-    name: "Teen Patti / Flash",
-    icon: "🪙",
-    accentColor: "#d97706",
-    description: "Classic 3-card game with pot and boot",
-    scoringRule: JSON.stringify({
-      pointsByPosition: { "1": 4, "2": 2, "3": 1 },
-      isWinLossOnly: false,
-      useRawScoreTiebreaker: true,
     }),
   },
   {
@@ -369,7 +358,7 @@ export function AddSessionModal({
         {/* Header */}
         <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600/15 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
               <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
@@ -401,7 +390,7 @@ export function AddSessionModal({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Dices className="w-3.5 h-3.5 text-amber-400" />
+                <Dices className="w-3.5 h-3.5 text-blue-400" />
                 <span>1. Select Game Type</span>
               </label>
 
@@ -409,7 +398,7 @@ export function AddSessionModal({
                 <button
                   type="button"
                   onClick={() => setShowInlineGameCreator(!showInlineGameCreator)}
-                  className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center space-x-1 cursor-pointer"
+                  className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center space-x-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{showInlineGameCreator ? "Close Form" : "+ New Game"}</span>
@@ -419,15 +408,15 @@ export function AddSessionModal({
 
             {/* Inline Custom Game Creator Form */}
             {showInlineGameCreator && (
-              <div className="p-3.5 rounded-2xl bg-slate-950 border border-amber-500/40 space-y-3">
-                <span className="text-xs font-bold text-amber-300 uppercase block">
+              <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-700 space-y-3">
+                <span className="text-xs font-semibold text-slate-300 uppercase block">
                   Quick Create Custom Game
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div className="sm:col-span-2">
                     <input
                       type="text"
-                      placeholder="e.g. Rummy, Spades, Teen Patti"
+                      placeholder="e.g. Rummy, Spades, Hearts"
                       value={inlineGameName}
                       onChange={(e) => setInlineGameName(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"
@@ -445,8 +434,8 @@ export function AddSessionModal({
                       <option value="♣️">♣️ Club</option>
                       <option value="🃏">🃏 Joker</option>
                       <option value="👑">👑 Crown</option>
+                      <option value="🎴">🎴 Cards</option>
                       <option value="🪙">🪙 Coin</option>
-                      <option value="🌈">🌈 Uno</option>
                       <option value="🎲">🎲 Dice</option>
                     </select>
                     <input
@@ -464,7 +453,7 @@ export function AddSessionModal({
                       type="checkbox"
                       checked={isInlineWinLoss}
                       onChange={(e) => setIsInlineWinLoss(e.target.checked)}
-                      className="accent-amber-500"
+                      className="accent-blue-500"
                     />
                     <span className="text-slate-300">Win/Loss Only (Winner gets 3pts)</span>
                   </label>
@@ -473,7 +462,7 @@ export function AddSessionModal({
                     type="button"
                     onClick={handleCreateCustomGame}
                     disabled={isCreatingGame || !inlineGameName.trim()}
-                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs transition"
+                    className="bg-blue-600 hover:bg-blue-500 text-white font-medium px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer"
                   >
                     {isCreatingGame ? "Saving..." : "Add & Select"}
                   </button>
@@ -522,8 +511,8 @@ export function AddSessionModal({
                       className={cn(
                         "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2",
                         isSelected
-                          ? "bg-slate-800 border-amber-400/80 ring-2 ring-amber-500/30 shadow-md"
-                          : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
+                          ? "bg-slate-800/90 border-blue-500 ring-2 ring-blue-500/20 shadow-md"
+                          : "bg-slate-950/70 border-slate-800 hover:border-slate-700 hover:bg-slate-900/60"
                       )}
                     >
                       <span className="text-2xl">{game.icon}</span>
@@ -548,14 +537,14 @@ export function AddSessionModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                <Calendar className="w-3.5 h-3.5 text-blue-400" />
                 <span>Match Date</span>
               </label>
               <input
                 type="date"
                 value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               />
             </div>
 
@@ -566,7 +555,7 @@ export function AddSessionModal({
               <select
                 value={selectedSeasonId}
                 onChange={(e) => setSelectedSeasonId(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               >
                 <option value="">No Season Attached</option>
                 {seasons.map((s) => (
@@ -595,7 +584,7 @@ export function AddSessionModal({
                 placeholder="Search players..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 text-slate-200 pl-9 pr-3 py-2 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-amber-500"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 pl-9 pr-3 py-2 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               />
             </div>
 
@@ -609,32 +598,31 @@ export function AddSessionModal({
                     type="button"
                     onClick={() => handleTogglePlayer(player.id)}
                     className={cn(
-                      "flex items-center space-x-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer",
+                      "flex items-center space-x-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer active:scale-95",
                       isSelected
-                        ? "bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm"
-                        : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                        ? "bg-blue-600/15 border-blue-500/70 text-blue-100 shadow-sm font-semibold"
+                        : "bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
                     )}
                   >
                     <span>{player.avatar}</span>
                     <span>{player.name}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-amber-400 ml-1" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-blue-400 ml-1" />}
                   </button>
                 );
               })}
             </div>
 
-            {/* Inline Quick Add Player with Creative Avatar Picker */}
-            <div className="bg-slate-950/80 p-2.5 rounded-2xl border border-slate-800 flex items-center space-x-2">
+            {/* Inline Quick Add Player */}
+            <div className="bg-slate-900/80 p-2 rounded-xl border border-slate-800 flex items-center space-x-2">
               <input
                 type="text"
                 placeholder="Add new player (e.g. Liam, Maya)"
                 value={newPlayerName}
                 onChange={(e) => setNewPlayerName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreatePlayer()}
-                className="flex-1 bg-transparent text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none px-2"
+                className="flex-1 bg-transparent text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none px-2"
               />
 
-              {/* Creative Avatar Persona Selector */}
               <AvatarPicker
                 currentAvatar={newPlayerAvatar}
                 onSelectAvatar={setNewPlayerAvatar}
@@ -644,10 +632,10 @@ export function AddSessionModal({
                 type="button"
                 onClick={handleCreatePlayer}
                 disabled={isCreatingInline || !newPlayerName.trim()}
-                className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs px-3.5 py-2 rounded-xl font-bold flex items-center space-x-1 transition cursor-pointer shadow-sm"
+                className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs px-3.5 py-2 rounded-xl font-medium flex items-center space-x-1 transition cursor-pointer shadow-sm active:scale-95"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>Add Friend</span>
+                <span>Add Player</span>
               </button>
             </div>
           </div>
@@ -681,21 +669,21 @@ export function AddSessionModal({
                       key={rp.playerId}
                       className={cn(
                         "flex items-center justify-between p-3 rounded-xl border transition-all",
-                        pos === 1 && "bg-amber-500/10 border-amber-400/50 shadow-sm",
-                        pos === 2 && "bg-slate-800/80 border-slate-500/50",
-                        pos === 3 && "bg-amber-900/20 border-amber-700/50",
-                        pos > 3 && "bg-slate-950/60 border-slate-800"
+                        pos === 1 && "bg-blue-950/20 border-blue-500/40 shadow-sm",
+                        pos === 2 && "bg-slate-900/80 border-slate-800",
+                        pos === 3 && "bg-slate-900/60 border-slate-800",
+                        pos > 3 && "bg-slate-950/60 border-slate-900"
                       )}
                     >
                       {/* Position & Player Avatar */}
                       <div className="flex items-center space-x-3">
                         <span
                           className={cn(
-                            "w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black font-display",
-                            pos === 1 && "bg-amber-400 text-slate-950",
-                            pos === 2 && "bg-slate-300 text-slate-950",
-                            pos === 3 && "bg-amber-700 text-amber-100",
-                            pos > 3 && "bg-slate-800 text-slate-400"
+                            "w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold font-display",
+                            pos === 1 && "bg-blue-600 text-white",
+                            pos === 2 && "bg-slate-700 text-slate-200",
+                            pos === 3 && "bg-slate-800 text-slate-300",
+                            pos > 3 && "bg-slate-900 text-slate-500"
                           )}
                         >
                           {pos}
@@ -703,10 +691,10 @@ export function AddSessionModal({
 
                         <span className="text-xl">{player.avatar}</span>
                         <div>
-                          <span className="text-sm font-bold text-slate-200 block">
+                          <span className="text-sm font-semibold text-slate-200 block">
                             {player.name}
                           </span>
-                          <span className="text-[10px] text-emerald-400 font-bold">
+                          <span className="text-[10px] text-emerald-400 font-semibold">
                             +{pts} pts {pos === 1 ? "🏆 Winner" : ""}
                           </span>
                         </div>
@@ -722,7 +710,7 @@ export function AddSessionModal({
                             onChange={(e) =>
                               handleRawScoreChange(rp.playerId, e.target.value)
                             }
-                            className="w-20 sm:w-24 bg-slate-950 border border-slate-800 text-xs text-slate-200 px-2 py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-amber-500"
+                            className="w-20 sm:w-24 bg-slate-950 border border-slate-800 text-xs text-slate-200 px-2 py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-blue-500"
                             title="Optional raw score / chips won"
                           />
                         </div>
@@ -766,7 +754,7 @@ export function AddSessionModal({
               placeholder="e.g. Crazy river bluff, full house over flush"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
             />
           </div>
         </div>
@@ -786,10 +774,10 @@ export function AddSessionModal({
             id="btn-confirm-record-match"
             onClick={handleSubmit}
             disabled={isSaving || rankedPlayers.length < 2 || !selectedGameId}
-            className="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+            className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2 shadow-md shadow-blue-600/20 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 stroke-[2.5]" />
-            <span>{isSaving ? "Saving..." : editingSession ? "Update Match" : "Record Match 🎉"}</span>
+            <span>{isSaving ? "Saving..." : editingSession ? "Update Match" : "Record Match"}</span>
           </button>
         </div>
       </div>

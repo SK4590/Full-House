@@ -531,7 +531,7 @@ export function GameStandings({
                     <option value="♣️">♣️ Club</option>
                     <option value="🃏">🃏 Joker</option>
                     <option value="👑">👑 Crown</option>
-                    <option value="🌈">🌈 Rainbow</option>
+                    <option value="🎴">🎴 Playing Cards</option>
                     <option value="🪙">🪙 Coin</option>
                     <option value="🎲">🎲 Dice</option>
                     <option value="🎯">🎯 Target</option>

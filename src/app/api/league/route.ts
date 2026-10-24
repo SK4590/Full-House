@@ -65,24 +65,13 @@ export async function GET(request: Request) {
         },
         {
           name: "Uno",
-          icon: "🌈",
+          icon: "🎴",
           description: "High-octane party card game with reverse cards and +4 rivalries",
           accentColor: "#dc2626",
           scoringRule: JSON.stringify({
             pointsByPosition: { "1": 3, "2": 2, "3": 1 },
             isWinLossOnly: false,
             useRawScoreTiebreaker: false,
-          }),
-        },
-        {
-          name: "Teen Patti / Flash",
-          icon: "🪙",
-          description: "Classic 3-card Indian poker game with pot and boot",
-          accentColor: "#d97706",
-          scoringRule: JSON.stringify({
-            pointsByPosition: { "1": 4, "2": 2, "3": 1 },
-            isWinLossOnly: false,
-            useRawScoreTiebreaker: true,
           }),
         },
       ];

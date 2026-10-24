@@ -83,24 +83,13 @@ export async function seedDemoData() {
     },
     {
       name: "Uno",
-      icon: "🌈",
+      icon: "🎴",
       description: "High-octane party card game with reverse cards and +4 rivalries",
       accentColor: "#dc2626",
       scoringRule: JSON.stringify({
         pointsByPosition: { "1": 3, "2": 2, "3": 1 },
         isWinLossOnly: false,
         useRawScoreTiebreaker: false,
-      }),
-    },
-    {
-      name: "Teen Patti / Flash",
-      icon: "🪙",
-      description: "Classic 3-card Indian poker game with pot limits and boot amounts",
-      accentColor: "#d97706",
-      scoringRule: JSON.stringify({
-        pointsByPosition: { "1": 4, "2": 2, "3": 1 },
-        isWinLossOnly: false,
-        useRawScoreTiebreaker: true,
       }),
     },
   ];
@@ -133,13 +122,12 @@ export async function seedDemoData() {
   const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
 
   for (let i = 0; i < 40; i++) {
-    // Pick game type: Poker (40%), Bluff (25%), Uno (20%), Teen Patti (15%)
+    // Pick game type: Poker (45%), Bluff (30%), Uno (25%)
     const rand = Math.random();
     let gameIndex = 0;
-    if (rand < 0.4) gameIndex = 0; // Poker
-    else if (rand < 0.65) gameIndex = 1; // Bluff
-    else if (rand < 0.85) gameIndex = 2; // Uno
-    else gameIndex = 3; // Teen Patti
+    if (rand < 0.45) gameIndex = 0; // Poker
+    else if (rand < 0.75) gameIndex = 1; // Bluff
+    else gameIndex = 2; // Uno
 
     const game = gameTypes[gameIndex];
 
@@ -169,7 +157,7 @@ export async function seedDemoData() {
       const position = pIndex + 1;
       let rawScore: number | null = null;
 
-      if (game.name.includes("Poker") || game.name.includes("Teen Patti")) {
+      if (game.name.includes("Poker")) {
         if (position === 1) rawScore = Math.floor(Math.random() * 300) + 200;
         else if (position === 2) rawScore = Math.floor(Math.random() * 150) + 50;
         else if (position === 3) rawScore = Math.floor(Math.random() * 50) - 25;
