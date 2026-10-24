@@ -42,40 +42,31 @@ export function Navigation({
       <aside className="hidden lg:flex flex-col w-72 bg-slate-950/90 border-r border-slate-800/80 backdrop-blur-xl h-screen sticky top-0 p-5 z-40 justify-between select-none">
         <div className="space-y-6">
           {/* Logo & Brand Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => onSelectTab("league")}>
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-2xl">
-                ♠️
-              </div>
-              <div>
-                <h1 className="text-xl font-black tracking-tight font-display text-white flex items-center gap-1.5">
-                  FULL HOUSE
-                </h1>
-                <p className="text-xs text-emerald-400 font-medium tracking-wide">
-                  Card Game League
-                </p>
-              </div>
+          <div className="flex items-center space-x-3 cursor-pointer group" onClick={() => onSelectTab("league")}>
+            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-lg text-blue-400 shadow-sm group-hover:border-blue-500/50 transition-colors shrink-0">
+              ♠️
             </div>
-
-            {/* Suit Decorator */}
-            <div className="text-xs text-slate-600 space-x-1 font-mono">
-              <span>♥️</span>
-              <span>♦️</span>
-              <span>♣️</span>
+            <div>
+              <h1 className="text-base font-bold tracking-tight text-white group-hover:text-slate-100 transition-colors">
+                FULL HOUSE
+              </h1>
+              <p className="text-[11px] text-slate-400 font-medium">
+                Card Game League
+              </p>
             </div>
           </div>
 
           {/* Current Season Capsule */}
           {activeSeasonName && (
-            <div className="bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+            <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-semibold text-emerald-200 truncate">
+                <span className="text-xs font-medium text-slate-300 truncate">
                   {activeSeasonName}
                 </span>
               </div>
-              <span className="text-[10px] uppercase font-bold text-emerald-400/80 tracking-wider bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                LIVE
+              <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                ACTIVE
               </span>
             </div>
           )}
@@ -84,16 +75,16 @@ export function Navigation({
           <button
             onClick={onOpenAddSession}
             id="btn-desktop-record-match"
-            className="w-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-950 font-bold px-4 py-3 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-pointer"
+            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium px-4 py-2.5 rounded-xl flex items-center justify-center space-x-2 shadow-md shadow-blue-600/20 active:scale-[0.98] transition-all duration-150 cursor-pointer"
           >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
-            <span className="tracking-wide text-sm font-display font-extrabold uppercase">
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span className="text-xs font-semibold tracking-wide">
               Record Match
             </span>
           </button>
 
           {/* Main Navigation Links */}
-          <nav className="space-y-1.5 pt-2">
+          <nav className="space-y-1 pt-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -103,23 +94,23 @@ export function Navigation({
                   id={`nav-link-${item.id}`}
                   onClick={() => onSelectTab(item.id)}
                   className={cn(
-                    "w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer",
+                    "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 cursor-pointer",
                     isActive
-                      ? "bg-slate-800/90 text-amber-400 font-semibold shadow-inner border border-slate-700/60"
-                      : "text-slate-400 hover:text-slate-100 hover:bg-slate-900/60"
+                      ? "bg-slate-800/80 text-white font-semibold shadow-sm border border-slate-700/70"
+                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
                   )}
                 >
                   <div className="flex items-center space-x-3">
                     <Icon
                       className={cn(
                         "w-4 h-4 transition-colors",
-                        isActive ? "text-amber-400 stroke-[2.5]" : "text-slate-500"
+                        isActive ? "text-blue-400" : "text-slate-500"
                       )}
                     />
                     <span>{item.label}</span>
                   </div>
                   {isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50" />
                   )}
                 </button>
               );
@@ -164,15 +155,15 @@ export function Navigation({
       {/* Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-30 bg-slate-950/95 border-b border-slate-800/80 backdrop-blur-xl px-4 py-3 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] flex items-center justify-between select-none">
         <div className="flex items-center space-x-2.5 cursor-pointer active:opacity-80 transition-opacity" onClick={() => onSelectTab("league")}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center text-lg shadow-md shadow-amber-500/20 shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-sm text-blue-400 shadow-sm shrink-0">
             ♠️
           </div>
           <div>
-            <h1 className="text-base font-black tracking-tight font-display text-white">
+            <h1 className="text-sm font-bold tracking-tight text-white">
               FULL HOUSE
             </h1>
-            <p className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase">
-              League Standings
+            <p className="text-[10px] text-slate-400 font-medium tracking-wide">
+              Card Game League
             </p>
           </div>
         </div>
@@ -182,13 +173,13 @@ export function Navigation({
           <button
             onClick={onToggleAdminModal}
             className={cn(
-              "min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs flex items-center space-x-1.5 active:scale-90 transition-transform cursor-pointer",
+              "min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs flex items-center space-x-1.5 active:scale-90 transition-transform cursor-pointer",
               isAdminUnlocked
                 ? "bg-emerald-950/50 border-emerald-500/50 text-emerald-400"
                 : "bg-slate-900 border-slate-800 text-slate-400"
             )}
           >
-            {isAdminUnlocked ? <ShieldCheck className="w-4 h-4 text-emerald-400" /> : <Shield className="w-4 h-4" />}
+            {isAdminUnlocked ? <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> : <Shield className="w-3.5 h-3.5" />}
             <span className="text-[11px] font-semibold">{isAdminUnlocked ? "Admin" : "Unlock"}</span>
           </button>
 
@@ -196,14 +187,14 @@ export function Navigation({
           <button
             onClick={onToggleTheme}
             className={cn(
-              "w-9 h-9 rounded-xl border flex items-center justify-center active:scale-90 transition-transform cursor-pointer",
+              "w-8 h-8 rounded-xl border flex items-center justify-center active:scale-90 transition-transform cursor-pointer",
               isFeltTheme
                 ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-400"
-                : "bg-slate-900 border-slate-800 text-amber-400"
+                : "bg-slate-900 border-slate-800 text-slate-300"
             )}
             title={isFeltTheme ? "Switch to Obsidian Black Lounge" : "Switch to Monte Carlo Casino Felt"}
           >
-            <span className="text-sm select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
+            <span className="text-xs select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
           </button>
         </div>
       </header>
@@ -212,10 +203,10 @@ export function Navigation({
       <button
         onClick={onOpenAddSession}
         id="btn-floating-add-session"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] lg:bottom-8 lg:right-8 z-50 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-300 text-slate-950 shadow-2xl shadow-amber-500/50 flex items-center justify-center hover:scale-110 active:scale-90 transition-all duration-150 cursor-pointer group"
+        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] lg:bottom-8 lg:right-8 z-50 w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
         title="Record New Game Match (+)"
       >
-        <Plus className="w-7 h-7 stroke-[3] group-hover:rotate-90 transition-transform duration-200" />
+        <Plus className="w-6 h-6 stroke-[2.5]" />
       </button>
 
       {/* Mobile Sticky Bottom Navigation Bar with Safe Area */}
@@ -230,19 +221,19 @@ export function Navigation({
               className={cn(
                 "flex-1 min-w-[50px] min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-xs transition-all active:scale-90 select-none relative",
                 isActive
-                  ? "text-amber-400 font-bold"
+                  ? "text-blue-400 font-semibold"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
               <Icon
                 className={cn(
-                  "w-5 h-5 mb-0.5 transition-transform",
-                  isActive ? "text-amber-400 stroke-[2.5] scale-110" : "text-slate-400"
+                  "w-4 h-4 mb-0.5 transition-transform",
+                  isActive ? "text-blue-400 stroke-[2.5]" : "text-slate-400"
                 )}
               />
               <span className="text-[10px] tracking-tight">{item.label}</span>
               {isActive && (
-                <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-amber-400 shadow-xs shadow-amber-400" />
+                <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-blue-400 shadow-xs shadow-blue-400/50" />
               )}
             </button>
           );
