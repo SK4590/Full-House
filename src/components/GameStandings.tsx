@@ -359,12 +359,7 @@ export function GameStandings({
               <div
                 key={item.player.id}
                 onClick={() => onSelectPlayer(item.player.id)}
-                className={cn(
-                  "p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between",
-                  index < 3
-                    ? "border-l-[3px] border-l-blue-500"
-                    : "border-l-[3px] border-l-transparent"
-                )}
+                className="p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between"
               >
                 <div className="flex items-center space-x-2.5 min-w-0 flex-1 mr-2">
                   <span className="font-semibold text-slate-400 text-xs w-4 text-center tabular-nums shrink-0">
@@ -427,16 +422,11 @@ export function GameStandings({
                   </td>
                 </tr>
               ) : (
-                gameStandings.map((item, index) => (
+                gameStandings.map((item) => (
                   <tr
                     key={item.player.id}
                     onClick={() => onSelectPlayer(item.player.id)}
-                    className={cn(
-                      "group hover:bg-slate-800/40 transition-colors cursor-pointer",
-                      index < 3
-                        ? "border-l-[3px] border-l-blue-500"
-                        : "border-l-[3px] border-l-transparent"
-                    )}
+                    className="group hover:bg-slate-800/40 transition-colors cursor-pointer"
                   >
                     <td className="py-3 px-3 text-center">
                       <span className="font-semibold text-slate-300 tabular-nums text-sm">

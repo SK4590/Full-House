@@ -43,8 +43,6 @@ export function LeagueTable({
   onLoadDemoData,
   isLoading,
 }: LeagueTableProps) {
-  const championsZoneCount = 3;
-
   return (
     <div className="space-y-3.5">
       {/* Google Sports / Premier League Style Header & Filters */}
@@ -175,23 +173,12 @@ export function LeagueTable({
 
               {/* Clean Table Body */}
               <tbody className="divide-y divide-slate-800/50 text-sm">
-                {standings.map((item, index) => {
-                  const isTop3 = index < championsZoneCount;
-                  const isTop4 = index < 4;
-
+                {standings.map((item) => {
                   return (
                     <tr
                       key={item.player.id}
                       onClick={() => onSelectPlayer(item.player.id)}
-                      className={cn(
-                        "group transition-colors duration-150 cursor-pointer hover:bg-slate-800/40",
-                        // Premier League Blue Qualification Bar on Far Left
-                        isTop4
-                          ? "border-l-[3px] border-l-blue-500"
-                          : index === 4
-                          ? "border-l-[3px] border-l-amber-500"
-                          : "border-l-[3px] border-l-transparent"
-                      )}
+                      className="group transition-colors duration-150 cursor-pointer hover:bg-slate-800/40"
                     >
                       {/* Position Number (Clean, Minimal, Professional) */}
                       <td className="py-3 px-3 text-center">
@@ -323,34 +310,26 @@ export function LeagueTable({
           </div>
 
           {/* Clean Table Legend */}
-          <div className="px-4 py-2.5 bg-[#0e1017] border-t border-slate-800/80 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center space-x-4">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-1 bg-blue-500 rounded-full" />
-                <span>Champions League / Podium Zone (Top 4)</span>
+          <div className="px-4 py-2.5 bg-[#0e1017] border-t border-slate-800/80 text-xs text-slate-400 flex items-center justify-end gap-3">
+            <span className="text-slate-500">Last 5:</span>
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-[#16a34a] flex items-center justify-center">
+                <Check className="w-2.5 h-2.5 text-white stroke-[3]" />
               </span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <span className="text-slate-500">Last 5:</span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-4 rounded-full bg-[#16a34a] flex items-center justify-center">
-                  <Check className="w-2.5 h-2.5 text-white stroke-[3]" />
-                </span>
-                <span className="text-slate-300 text-[11px]">Win</span>
+              <span className="text-slate-300 text-[11px]">Win</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-[#475569] flex items-center justify-center">
+                <Minus className="w-2.5 h-2.5 text-slate-200 stroke-[3]" />
               </span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-4 rounded-full bg-[#475569] flex items-center justify-center">
-                  <Minus className="w-2.5 h-2.5 text-slate-200 stroke-[3]" />
-                </span>
-                <span className="text-slate-300 text-[11px]">Podium</span>
+              <span className="text-slate-300 text-[11px]">Podium</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-[#dc2626] flex items-center justify-center">
+                <X className="w-2.5 h-2.5 text-white stroke-[3]" />
               </span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-4 rounded-full bg-[#dc2626] flex items-center justify-center">
-                  <X className="w-2.5 h-2.5 text-white stroke-[3]" />
-                </span>
-                <span className="text-slate-300 text-[11px]">Loss</span>
-              </span>
-            </div>
+              <span className="text-slate-300 text-[11px]">Loss</span>
+            </span>
           </div>
         </div>
       )}
@@ -358,19 +337,12 @@ export function LeagueTable({
       {/* Mobile Standings View (Clean, Professional Rows) */}
       {standings.length > 0 && (
         <div className="md:hidden space-y-2">
-          {standings.map((item, index) => {
-            const isTop4 = index < 4;
-
+          {standings.map((item) => {
             return (
               <div
                 key={item.player.id}
                 onClick={() => onSelectPlayer(item.player.id)}
-                className={cn(
-                  "p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3",
-                  isTop4
-                    ? "border-l-[3px] border-l-blue-500"
-                    : "border-l-[3px] border-l-transparent"
-                )}
+                className="p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3"
               >
                 {/* Left: Rank & Avatar & Info */}
                 <div className="flex items-center space-x-2.5 min-w-0">

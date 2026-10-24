@@ -1,16 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -35,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable} dark`}>
+    <html lang="en" className={`${inter.variable} dark`}>
       <body className="min-h-screen bg-[#070a13] text-slate-100 antialiased font-sans flex flex-col selection:bg-amber-500/20 selection:text-amber-300">
         {children}
       </body>

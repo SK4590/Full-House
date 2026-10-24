@@ -1,20 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  Trophy,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  Flame,
-  Dices,
-  History,
-  Award,
-  Settings,
-  Users,
-} from "lucide-react";
 import { Navigation, NavTab } from "@/components/Navigation";
-import { Podium } from "@/components/Podium";
 import { LeagueTable } from "@/components/LeagueTable";
 import { AddSessionModal, EditableSession } from "@/components/AddSessionModal";
 import { GameStandings } from "@/components/GameStandings";
@@ -362,122 +349,14 @@ export default function HomePage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-28 lg:pb-12 space-y-4 sm:space-y-6 text-slate-100">
-        {/* Top Header Row on Desktop */}
-        <div className="hidden lg:flex items-center justify-between border-b border-slate-800/80 pb-4">
-          <div>
-            <h2 className="text-2xl font-black font-display tracking-tight text-white flex items-center gap-2">
-              <span>Card Game League Standings</span>
-              <span className="text-sm font-semibold text-amber-400 bg-amber-950/80 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-                ♠️ ♥️ ♦️ ♣️
-              </span>
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Premier League standings, match histories, and player analytics for friends
-            </p>
-          </div>
-
-          {/* Quick Metrics Header Ticker */}
-          <div className="flex items-center space-x-3 text-xs">
-            <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 flex items-center space-x-2">
-              <Users className="w-4 h-4 text-emerald-400" />
-              <span className="text-slate-400 font-medium">Players:</span>
-              <span className="font-bold text-white tabular-nums">{players.filter((p) => p.active).length}</span>
-            </div>
-
-            <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 flex items-center space-x-2">
-              <Dices className="w-4 h-4 text-indigo-400" />
-              <span className="text-slate-400 font-medium">Games:</span>
-              <span className="font-bold text-white tabular-nums">{gameTypes.filter((g) => !g.archived).length}</span>
-            </div>
-
-            <div className="bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-800 flex items-center space-x-2">
-              <History className="w-4 h-4 text-amber-400" />
-              <span className="text-slate-400 font-medium">Total Matches:</span>
-              <span className="font-bold text-amber-400 tabular-nums">{sessions.length}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Quick Metrics Ticker */}
-        <div className="lg:hidden flex items-center justify-between bg-slate-900/80 border border-slate-800/90 rounded-2xl p-2.5 px-3.5 text-xs backdrop-blur-md shadow-md">
-          <div className="flex items-center space-x-1.5">
-            <Users className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-slate-400">Players:</span>
-            <span className="font-bold text-white tabular-nums">{players.filter((p) => p.active).length}</span>
-          </div>
-          <div className="h-3 w-px bg-slate-800" />
-          <div className="flex items-center space-x-1.5">
-            <Dices className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="text-slate-400">Games:</span>
-            <span className="font-bold text-white tabular-nums">{gameTypes.filter((g) => !g.archived).length}</span>
-          </div>
-          <div className="h-3 w-px bg-slate-800" />
-          <div className="flex items-center space-x-1.5">
-            <History className="w-3.5 h-3.5 text-amber-400" />
-            <span className="text-slate-400">Matches:</span>
-            <span className="font-bold text-amber-400 tabular-nums">{sessions.length}</span>
-          </div>
-        </div>
-
-        {/* Welcome / Quick-Start Banner if 0 matches */}
-        {sessions.length === 0 && (
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-emerald-500/15 border border-amber-500/35 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
-            <div className="flex items-center space-x-3.5">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-amber-500/30 text-slate-950 shrink-0">
-                🏆
-              </div>
-              <div>
-                <h3 className="font-display font-black text-sm sm:text-base text-white flex items-center gap-2">
-                  <span>Welcome to Full House League</span>
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
-                    Ready
-                  </span>
-                </h3>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  Your league has {players.length} players and {gameTypes.length} card games ready. Record your first match or load 40 demo matches to experience full standings!
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
-              <button
-                onClick={handleLoadDemoData}
-                className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-95 text-slate-950 shadow-md shadow-amber-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>🎲 Load 40 Demo Matches</span>
-              </button>
-              <button
-                onClick={() => {
-                  setEditingSession(null);
-                  setIsAddSessionOpen(true);
-                }}
-                className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5 text-amber-400" />
-                <span>+ Record Match</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 1: OVERALL LEAGUE HERO VIEW */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 lg:pb-12 text-slate-100">
+        {/* TAB 1: OVERALL LEAGUE VIEW */}
         {currentTab === "league" && (
-          <div className="space-y-6">
-            {/* Top 3 Podium Component */}
-            {standings.length >= 3 && (
-              <Podium
-                topThree={standings.slice(0, 3)}
-                onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
-              />
-            )}
-
-            {/* Overall Standings Table */}
-            <LeagueTable
-              standings={standings}
-              onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
-              seasons={seasons}
-              selectedSeasonId={selectedSeasonId}
+          <LeagueTable
+            standings={standings}
+            onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
+            seasons={seasons}
+            selectedSeasonId={selectedSeasonId}
               onSelectSeason={(sId) => setSelectedSeasonId(sId)}
               dateFilter={dateFilter}
               onChangeDateFilter={(df) => setDateFilter(df)}
@@ -488,7 +367,6 @@ export default function HomePage() {
               onLoadDemoData={handleLoadDemoData}
               isLoading={isLoading}
             />
-          </div>
         )}
 
         {/* TAB 2: PER-GAME STANDINGS VIEW */}
