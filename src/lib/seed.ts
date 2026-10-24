@@ -71,7 +71,7 @@ export async function seedDemoData() {
       }),
     },
     {
-      name: "Bluff / Cheat",
+      name: "Bluff",
       icon: "🃏",
       description: "Fast-paced bluffing game where only the first player to empty their hand wins",
       accentColor: "#7c3aed",

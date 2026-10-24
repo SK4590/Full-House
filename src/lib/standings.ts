@@ -523,7 +523,7 @@ export function computeLeagueBadges(
     });
   }
 
-  // 3. "Bluff Master" - Most Bluff / Cheat wins
+  // 3. "Bluff Master" - Most Bluff wins
   const bluffGame = gameTypes.find((g) =>
     g.name.toLowerCase().includes("bluff") || g.name.toLowerCase().includes("cheat")
   );

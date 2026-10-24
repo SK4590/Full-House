@@ -82,7 +82,7 @@ const PRESET_GAMES = [
     }),
   },
   {
-    name: "Bluff / Cheat",
+    name: "Bluff",
     icon: "🃏",
     accentColor: "#7c3aed",
     description: "Fast-paced bluffing game where winner takes points",

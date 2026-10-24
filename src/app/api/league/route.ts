@@ -53,7 +53,7 @@ export async function GET(request: Request) {
           }),
         },
         {
-          name: "Bluff / Cheat",
+          name: "Bluff",
           icon: "🃏",
           description: "Fast-paced bluffing game where only the winner takes points",
           accentColor: "#7c3aed",
