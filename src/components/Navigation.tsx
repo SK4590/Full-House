@@ -153,7 +153,7 @@ export function Navigation({
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-slate-950/95 border-b border-slate-800/80 backdrop-blur-xl px-4 py-3 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] flex items-center justify-between select-none">
+      <header className="lg:hidden sticky top-0 z-30 w-full bg-slate-950/95 border-b border-slate-800/80 backdrop-blur-xl px-4 py-3 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] flex items-center justify-between select-none">
         <div className="flex items-center space-x-2.5 cursor-pointer active:opacity-80 transition-opacity" onClick={() => onSelectTab("league")}>
           <div className="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-sm text-blue-400 shadow-sm shrink-0">
             ♠️

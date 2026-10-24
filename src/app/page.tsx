@@ -326,7 +326,7 @@ export default function HomePage() {
   const selectedPlayerStanding = standings.find((s) => s.player.id === selectedPlayerId) || null;
 
   return (
-    <div className={cn("flex min-h-screen bg-[#070a13] text-slate-100 suit-pattern", isFeltTheme && "theme-felt")}>
+    <div className={cn("flex flex-col lg:flex-row min-h-screen bg-[#070a13] text-slate-100 suit-pattern", isFeltTheme && "theme-felt")}>
       {/* Navigation (Sidebar on desktop, bottom bar on mobile) */}
       <Navigation
         currentTab={currentTab}

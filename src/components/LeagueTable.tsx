@@ -357,15 +357,15 @@ export function LeagueTable({
                     {item.player.avatar || "🃏"}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-semibold text-slate-100 text-xs truncate flex items-center gap-1">
-                      <span>{item.player.name}</span>
+                    <div className="font-semibold text-slate-100 text-sm truncate flex items-center gap-1.5">
+                      <span className="truncate">{item.player.name}</span>
                       {item.currentStreak >= 2 && (
-                        <span className="text-[9px] text-amber-400">
+                        <span className="text-[10px] text-amber-400 shrink-0">
                           🔥{item.currentStreak}
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-slate-400 block">
+                    <span className="text-[11px] text-slate-400 block whitespace-nowrap">
                       {item.played} MP • {item.won} W • {formatWinRate(item.winRate)}
                     </span>
                   </div>
