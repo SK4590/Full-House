@@ -1,0 +1,523 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  X,
+  Trophy,
+  Flame,
+  TrendingUp,
+  Swords,
+  History,
+  Calendar,
+  Medal,
+  Award,
+} from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  PlayerStanding,
+  PlayerData,
+  GameTypeData,
+  SessionData,
+  computeHeadToHead,
+  parseScoringRule,
+} from "@/lib/standings";
+import { cn, formatWinRate, formatDate } from "@/lib/utils";
+
+interface PlayerProfileModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  player: PlayerData | null;
+  standing: PlayerStanding | null;
+  allPlayers: PlayerData[];
+  gameTypes: GameTypeData[];
+  sessions: SessionData[];
+  onSelectOtherPlayer?: (playerId: string) => void;
+}
+
+export function PlayerProfileModal({
+  isOpen,
+  onClose,
+  player,
+  standing,
+  allPlayers,
+  gameTypes,
+  sessions,
+  onSelectOtherPlayer,
+}: PlayerProfileModalProps) {
+  if (!isOpen || !player) return null;
+
+  const gameTypesMap = new Map(gameTypes.map((g) => [g.id, g]));
+
+  // Other players for Head-to-Head selector
+  const otherPlayers = allPlayers.filter((p) => p.id !== player.id && p.active);
+  const [rivalId, setRivalId] = useState<string>(
+    otherPlayers[0]?.id || ""
+  );
+
+  const rivalPlayer = allPlayers.find((p) => p.id === rivalId) || otherPlayers[0];
+
+  // Compute Head-to-Head
+  const h2h = rivalPlayer
+    ? computeHeadToHead(player, rivalPlayer, sessions, gameTypesMap)
+    : null;
+
+  // Filter player's sessions
+  const playerSessions = sessions
+    .filter((s) => s.results.some((r) => r.playerId === player.id))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  // Points progression over time for this player
+  let cumulativePts = 0;
+  const progressionData = playerSessions.map((session, sIdx) => {
+    const res = session.results.find((r) => r.playerId === player.id);
+    const game = gameTypesMap.get(session.gameTypeId);
+    const rule = parseScoringRule(game?.scoringRule);
+    let earned = 0;
+    if (res) {
+      if (rule.isWinLossOnly) {
+        earned = res.position === 1 ? rule.pointsByPosition["1"] ?? 3 : 0;
+      } else {
+        earned = rule.pointsByPosition[String(res.position)] ?? 0;
+      }
+    }
+    cumulativePts += earned;
+
+    return {
+      match: `#${sIdx + 1}`,
+      date: formatDate(session.date),
+      points: cumulativePts,
+      earned,
+      gameName: game?.name || "Game",
+      position: res?.position,
+    };
+  });
+
+  // Per-game breakdown
+  const perGameStats = gameTypes.map((game) => {
+    const gameSess = sessions.filter(
+      (s) =>
+        s.gameTypeId === game.id &&
+        s.results.some((r) => r.playerId === player.id)
+    );
+    let won = 0;
+    let points = 0;
+    let bestFinish: number | null = null;
+    const rule = parseScoringRule(game.scoringRule);
+
+    for (const s of gameSess) {
+      const res = s.results.find((r) => r.playerId === player.id);
+      if (res) {
+        if (bestFinish === null || res.position < bestFinish) {
+          bestFinish = res.position;
+        }
+        if (res.position === 1) won++;
+
+        if (rule.isWinLossOnly) {
+          points += res.position === 1 ? rule.pointsByPosition["1"] ?? 3 : 0;
+        } else {
+          points += rule.pointsByPosition[String(res.position)] ?? 0;
+        }
+      }
+    }
+
+    const played = gameSess.length;
+    const winRate = played > 0 ? (won / played) * 100 : 0;
+
+    return {
+      game,
+      played,
+      won,
+      winRate: Number(winRate.toFixed(1)),
+      points,
+      bestFinish,
+    };
+  }).filter((pg) => pg.played > 0);
+
+  // Recent matches list (descending)
+  const recentMatches = [...playerSessions].reverse();
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
+        {/* Header Hero Banner */}
+        <div
+          className="p-6 relative overflow-hidden border-b border-slate-800"
+          style={{
+            background: `linear-gradient(135deg, ${player.color}25 0%, rgba(15, 23, 42, 0.95) 75%)`,
+          }}
+        >
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition cursor-pointer z-10"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-5 text-center sm:text-left">
+            {/* Player Avatar */}
+            <div
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex items-center justify-center text-4xl sm:text-5xl border-2 shadow-2xl"
+              style={{
+                backgroundColor: `${player.color}35`,
+                borderColor: player.color,
+                boxShadow: `0 0 30px -5px ${player.color}50`,
+              }}
+            >
+              {player.avatar || "🃏"}
+            </div>
+
+            {/* Player Identity & Highlights */}
+            <div className="space-y-1.5 flex-1">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h2 className="text-2xl sm:text-3xl font-black font-display text-white">
+                  {player.name}
+                </h2>
+                {standing && (
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider",
+                      standing.rank === 1 && "bg-amber-400 text-slate-950 shadow-md",
+                      standing.rank === 2 && "bg-slate-300 text-slate-950",
+                      standing.rank === 3 && "bg-amber-700 text-amber-100",
+                      standing.rank > 3 && "bg-slate-800 text-slate-300"
+                    )}
+                  >
+                    Rank #{standing.rank}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                {standing && standing.currentStreak >= 2 && (
+                  <span className="text-xs bg-red-950/90 text-red-400 border border-red-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center">
+                    <Flame className="w-3.5 h-3.5 mr-1 fill-red-400" />
+                    {standing.currentStreak} Game Active Streak
+                  </span>
+                )}
+                {standing && standing.longestStreak >= 3 && (
+                  <span className="text-xs bg-amber-950/80 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center">
+                    <Trophy className="w-3.5 h-3.5 mr-1" />
+                    Best Streak: {standing.longestStreak}W
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Metrics Ticker */}
+          {standing && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5">
+              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                  Total Points
+                </span>
+                <span className="text-xl font-black font-display text-amber-400 tabular-nums">
+                  {standing.points}
+                </span>
+              </div>
+              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                  Win Rate
+                </span>
+                <span className="text-xl font-black font-display text-emerald-400 tabular-nums">
+                  {formatWinRate(standing.winRate)}
+                </span>
+              </div>
+              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                  Record
+                </span>
+                <span className="text-xl font-black font-display text-slate-200 tabular-nums">
+                  {standing.won}W - {standing.lost}L
+                </span>
+              </div>
+              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                  Podium Rate
+                </span>
+                <span className="text-xl font-black font-display text-slate-300 tabular-nums">
+                  {formatWinRate(standing.podiumRate)}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modal Scrollable Body */}
+        <div className="p-5 sm:p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+          {/* 1. Form Guide Badges */}
+          {standing && (
+            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                  Recent Form (Last 5 Games)
+                </span>
+                <p className="text-[11px] text-slate-500">
+                  Chronological from left to right
+                </p>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                {standing.form.length === 0 ? (
+                  <span className="text-xs text-slate-500">No form history</span>
+                ) : (
+                  standing.form.map((f, i) => (
+                    <span
+                      key={i}
+                      title={`Finish #${f.position} on ${formatDate(f.date)}`}
+                      className={cn(
+                        "w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs uppercase shadow-sm cursor-help",
+                        f.result === "W" && "bg-emerald-500 text-slate-950",
+                        f.result === "P" && "bg-amber-500 text-slate-950",
+                        f.result === "L" && "bg-slate-800 text-slate-400 border border-slate-700"
+                      )}
+                    >
+                      {f.result}
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 2. Points Progression Chart */}
+          {progressionData.length > 1 && (
+            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                  <TrendingUp className="w-4 h-4 text-emerald-400" />
+                  <span>Cumulative Points Over Time</span>
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  {progressionData.length} Matches Logged
+                </span>
+              </div>
+
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={progressionData}>
+                    <XAxis dataKey="match" stroke="#64748b" fontSize={10} tickLine={false} />
+                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#0f172a",
+                        border: "1px solid #334155",
+                        borderRadius: "12px",
+                        fontSize: "11px",
+                      }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="points"
+                      name="Total Points"
+                      stroke={player.color || "#f59e0b"}
+                      strokeWidth={3}
+                      dot={{ r: 3 }}
+                      activeDot={{ r: 5 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Head-to-Head Comparison Tool */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-950/90 to-slate-900 border border-slate-800 space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center space-x-2">
+                <Swords className="w-4 h-4 text-amber-400" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                  Head-to-Head Comparison
+                </h4>
+              </div>
+
+              {/* Rival Dropdown */}
+              <div className="flex items-center space-x-2">
+                <span className="text-xs text-slate-400">Compare with:</span>
+                <select
+                  value={rivalId}
+                  onChange={(e) => setRivalId(e.target.value)}
+                  className="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-amber-500"
+                >
+                  {otherPlayers.map((op) => (
+                    <option key={op.id} value={op.id}>
+                      {op.avatar} {op.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {h2h && rivalPlayer && (
+              <div className="space-y-3">
+                {/* Visual score matchup bar */}
+                <div className="grid grid-cols-3 gap-2 text-center items-center bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <div>
+                    <span className="text-sm font-bold text-slate-200 block truncate">
+                      {player.name}
+                    </span>
+                    <span className="text-xl font-black text-amber-400 tabular-nums">
+                      {h2h.playerAHigherFinishes}
+                    </span>
+                    <span className="text-[10px] text-slate-500 block uppercase">
+                      Ahead
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-center">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase">
+                      Matches Together
+                    </span>
+                    <span className="text-base font-black text-slate-300 tabular-nums">
+                      {h2h.matchesTogether}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-sm font-bold text-slate-200 block truncate">
+                      {rivalPlayer.name}
+                    </span>
+                    <span className="text-xl font-black text-amber-400 tabular-nums">
+                      {h2h.playerBHigherFinishes}
+                    </span>
+                    <span className="text-[10px] text-slate-500 block uppercase">
+                      Ahead
+                    </span>
+                  </div>
+                </div>
+
+                {/* Head-to-Head Points */}
+                <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+                  <span>Points in Shared Matches:</span>
+                  <span className="font-bold text-slate-200">
+                    {h2h.playerAPointsAgainst} pts vs {h2h.playerBPointsAgainst} pts
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 4. Stats Per Game Type Table */}
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Stats Per Game Type
+            </h4>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                  <tr>
+                    <th className="py-2.5 px-3">Game</th>
+                    <th className="py-2.5 px-2 text-center">Played</th>
+                    <th className="py-2.5 px-2 text-center text-emerald-400">Won</th>
+                    <th className="py-2.5 px-2 text-center">Win %</th>
+                    <th className="py-2.5 px-2 text-center text-amber-400">Points</th>
+                    <th className="py-2.5 px-2 text-center">Best Finish</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800 bg-slate-900/50">
+                  {perGameStats.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-4 text-center text-slate-500">
+                        No matches recorded yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    perGameStats.map((stat) => (
+                      <tr key={stat.game.id}>
+                        <td className="py-2.5 px-3 font-semibold text-slate-200 flex items-center space-x-1.5">
+                          <span>{stat.game.icon}</span>
+                          <span>{stat.game.name}</span>
+                        </td>
+                        <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums">
+                          {stat.played}
+                        </td>
+                        <td className="py-2.5 px-2 text-center font-bold text-emerald-400 tabular-nums">
+                          {stat.won}
+                        </td>
+                        <td className="py-2.5 px-2 text-center tabular-nums">
+                          {formatWinRate(stat.winRate)}
+                        </td>
+                        <td className="py-2.5 px-2 text-center font-bold text-amber-400 tabular-nums">
+                          {stat.points}
+                        </td>
+                        <td className="py-2.5 px-2 text-center text-slate-300">
+                          {stat.bestFinish ? `#${stat.bestFinish}` : "-"}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 5. Match History Log for this Player */}
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <History className="w-3.5 h-3.5" />
+              <span>Match History ({recentMatches.length} Matches)</span>
+            </h4>
+
+            <div className="space-y-2">
+              {recentMatches.slice(0, 8).map((session) => {
+                const game = gameTypesMap.get(session.gameTypeId);
+                const myResult = session.results.find(
+                  (r) => r.playerId === player.id
+                );
+                const isWinner = myResult?.position === 1;
+
+                return (
+                  <div
+                    key={session.id}
+                    className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between text-xs"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <span className="text-lg">{game?.icon || "♠️"}</span>
+                      <div>
+                        <div className="font-semibold text-slate-200 flex items-center gap-2">
+                          <span>{game?.name || "Match"}</span>
+                          <span className="text-[10px] text-slate-500">
+                            {formatDate(session.date)}
+                          </span>
+                        </div>
+                        {session.notes && (
+                          <p className="text-[11px] text-slate-400 italic">
+                            "{session.notes}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-2">
+                      <span
+                        className={cn(
+                          "px-2 py-0.5 rounded-md font-bold text-[11px]",
+                          isWinner
+                            ? "bg-emerald-500 text-slate-950"
+                            : myResult?.position === 2
+                            ? "bg-slate-300 text-slate-950"
+                            : myResult?.position === 3
+                            ? "bg-amber-600 text-amber-100"
+                            : "bg-slate-800 text-slate-400"
+                        )}
+                      >
+                        Finish: #{myResult?.position}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,776 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Settings,
+  Shield,
+  ShieldCheck,
+  Download,
+  Upload,
+  RefreshCw,
+  Trash2,
+  Users,
+  Dices,
+  Calendar,
+  Lock,
+  Unlock,
+  Check,
+  X,
+  Plus,
+  Edit2,
+  Archive,
+  AlertTriangle,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface SettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  isAdminUnlocked: boolean;
+  onUnlockAdmin: (pin: string) => Promise<boolean>;
+  onLockAdmin: () => void;
+  onSetPin: (oldPin: string, newPin: string) => Promise<boolean>;
+  hasAdminPin: boolean;
+  players: any[];
+  gameTypes: any[];
+  seasons: any[];
+  onLoadDemoData: () => Promise<void>;
+  onClearAllData: () => Promise<void>;
+  onSavePlayer: (playerData: any) => Promise<boolean>;
+  onArchivePlayer: (playerId: string) => Promise<boolean>;
+  onSaveGameType: (gameData: any) => Promise<boolean>;
+  onArchiveGameType: (gameId: string) => Promise<boolean>;
+  onCreateSeason: (name: string, makeActive: boolean) => Promise<boolean>;
+  onSetActiveSeason: (seasonId: string) => Promise<boolean>;
+  showRelegation: boolean;
+  relegationCount: number;
+  onUpdateRelegationConfig: (show: boolean, count: number) => Promise<void>;
+  isLightTheme: boolean;
+  onToggleTheme: () => void;
+}
+
+export function SettingsModal({
+  isOpen,
+  onClose,
+  isAdminUnlocked,
+  onUnlockAdmin,
+  onLockAdmin,
+  onSetPin,
+  hasAdminPin,
+  players,
+  gameTypes,
+  seasons,
+  onLoadDemoData,
+  onClearAllData,
+  onSavePlayer,
+  onArchivePlayer,
+  onSaveGameType,
+  onArchiveGameType,
+  onCreateSeason,
+  onSetActiveSeason,
+  showRelegation,
+  relegationCount,
+  onUpdateRelegationConfig,
+  isLightTheme,
+  onToggleTheme,
+}: SettingsModalProps) {
+  const [activeTab, setActiveTab] = useState<
+    "general" | "players" | "games" | "seasons" | "security" | "backup"
+  >("general");
+
+  // Admin PIN Unlock State
+  const [pinInput, setPinInput] = useState("");
+  const [pinError, setPinError] = useState("");
+  const [isVerifyingPin, setIsVerifyingPin] = useState(false);
+
+  // Set PIN state
+  const [oldPinInput, setOldPinInput] = useState("");
+  const [newPinInput, setNewPinInput] = useState("");
+  const [pinSuccessMsg, setPinSuccessMsg] = useState("");
+
+  // Player editing state
+  const [editingPlayer, setEditingPlayer] = useState<any | null>(null);
+  const [playerName, setPlayerName] = useState("");
+  const [playerAvatar, setPlayerAvatar] = useState("🃏");
+  const [playerColor, setPlayerColor] = useState("#10b981");
+
+  // Season creation state
+  const [newSeasonName, setNewSeasonName] = useState("");
+  const [isSeasonActive, setIsSeasonActive] = useState(true);
+
+  // Loading indicator for bulk operations
+  const [isBusy, setIsBusy] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleUnlock = async () => {
+    setIsVerifyingPin(true);
+    setPinError("");
+    const valid = await onUnlockAdmin(pinInput);
+    setIsVerifyingPin(false);
+    if (!valid) {
+      setPinError("Incorrect PIN. Please try again.");
+    } else {
+      setPinInput("");
+    }
+  };
+
+  const handleSavePin = async () => {
+    const success = await onSetPin(oldPinInput, newPinInput);
+    if (success) {
+      setPinSuccessMsg(newPinInput ? "Admin PIN updated!" : "Admin PIN removed!");
+      setOldPinInput("");
+      setNewPinInput("");
+      setTimeout(() => setPinSuccessMsg(""), 3000);
+    } else {
+      setPinError("Failed to update PIN. Check your old PIN.");
+    }
+  };
+
+  const handlePlayerSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!playerName.trim()) return;
+
+    await onSavePlayer({
+      id: editingPlayer?.id,
+      name: playerName.trim(),
+      avatar: playerAvatar,
+      color: playerColor,
+    });
+
+    setEditingPlayer(null);
+    setPlayerName("");
+  };
+
+  const handleSeasonSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSeasonName.trim()) return;
+    await onCreateSeason(newSeasonName.trim(), isSeasonActive);
+    setNewSeasonName("");
+  };
+
+  const handleExportJSON = () => {
+    window.location.href = "/api/export?format=json";
+  };
+
+  const handleExportCSV = () => {
+    window.location.href = "/api/export?format=csv";
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsBusy(true);
+      const text = await file.text();
+      const json = JSON.parse(text);
+
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(json),
+      });
+
+      if (res.ok) {
+        alert("Backup restored successfully! The page will now reload.");
+        window.location.reload();
+      } else {
+        alert("Failed to restore backup: Invalid file format.");
+      }
+    } catch (err) {
+      alert("Error reading file: " + String(err));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-9 h-9 rounded-xl bg-slate-800 text-amber-400 border border-slate-700 flex items-center justify-center">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold font-display text-white">
+                League Settings & Admin
+              </h2>
+              <p className="text-xs text-slate-400">
+                Manage players, games, seasons, backup & access controls
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Tab switcher */}
+        <div className="flex border-b border-slate-800/80 bg-slate-950/40 px-3 overflow-x-auto">
+          {[
+            { id: "general", label: "General & Demo", icon: RefreshCw },
+            { id: "players", label: "Players", icon: Users },
+            { id: "games", label: "Games", icon: Dices },
+            { id: "seasons", label: "Seasons", icon: Calendar },
+            { id: "security", label: "Admin PIN", icon: Shield },
+            { id: "backup", label: "Export / Import", icon: Download },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={cn(
+                  "flex items-center space-x-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap transition cursor-pointer",
+                  isActive
+                    ? "border-amber-400 text-amber-400"
+                    : "border-transparent text-slate-400 hover:text-slate-200"
+                )}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Body content */}
+        <div className="p-5 max-h-[65vh] overflow-y-auto space-y-6">
+          {/* GENERAL TAB */}
+          {activeTab === "general" && (
+            <div className="space-y-5">
+              {/* Demo Data Management */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400 block">
+                  Demo Data & Reset
+                </span>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Start fresh or load a realistic sample league with 8 players, 4 game types (Poker, Bluff, Uno, Teen Patti), and 40 chronological match sessions.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (confirm("Load realistic demo data? This will populate 8 players, 4 games, and 40 matches.")) {
+                        setIsBusy(true);
+                        await onLoadDemoData();
+                        setIsBusy(false);
+                      }
+                    }}
+                    disabled={isBusy}
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer"
+                  >
+                    <RefreshCw className={cn("w-3.5 h-3.5", isBusy && "animate-spin")} />
+                    <span>Load Demo Data (8 Players, ~40 Matches)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (confirm("Are you sure you want to clear ALL league data? This will reset the app to an empty state.")) {
+                        setIsBusy(true);
+                        await onClearAllData();
+                        setIsBusy(false);
+                      }
+                    }}
+                    disabled={isBusy}
+                    className="bg-rose-950/80 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Clear All Data</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Relegation Zone Settings */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+                  Relegation Zone Styling
+                </span>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-semibold text-slate-200 block">
+                      Highlight Bottom Players
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Gives subtle red tint to the bottom tier on the table
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={showRelegation}
+                    onChange={(e) => onUpdateRelegationConfig(e.target.checked, relegationCount)}
+                    className="w-4 h-4 accent-amber-500 cursor-pointer"
+                  />
+                </div>
+
+                {showRelegation && (
+                  <div className="flex items-center space-x-3 pt-2 border-t border-slate-800/80 text-xs">
+                    <span className="text-slate-400">Bottom spots in relegation zone:</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="5"
+                      value={relegationCount}
+                      onChange={(e) => onUpdateRelegationConfig(showRelegation, Number(e.target.value))}
+                      className="w-16 bg-slate-900 border border-slate-700 rounded-lg p-1 text-center font-bold text-amber-400"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Theme Toggle in Settings */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-slate-200 block">
+                    Appearance Mode
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    Currently: {isLightTheme ? "Luxury Light" : "Casino Dark Lounge"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400 border border-slate-700 cursor-pointer"
+                >
+                  Switch to {isLightTheme ? "Dark Theme" : "Light Theme"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* PLAYERS TAB */}
+          {activeTab === "players" && (
+            <div className="space-y-4">
+              {/* Add / Edit Form */}
+              <form
+                onSubmit={handlePlayerSubmit}
+                className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    {editingPlayer ? `Edit Player: ${editingPlayer.name}` : "Add New Player"}
+                  </span>
+                  {editingPlayer && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPlayer(null);
+                        setPlayerName("");
+                      }}
+                      className="text-[10px] text-slate-400 hover:text-white"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="sm:col-span-2">
+                    <label className="text-[10px] text-slate-400 uppercase block mb-1">
+                      Player Name
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Maya Chen"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] text-slate-400 uppercase block mb-1">
+                      Avatar / Emoji
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="🃏"
+                      value={playerAvatar}
+                      onChange={(e) => setPlayerAvatar(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-xs text-center"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center space-x-2 text-xs">
+                    <span className="text-slate-400">Color:</span>
+                    <input
+                      type="color"
+                      value={playerColor}
+                      onChange={(e) => setPlayerColor(e.target.value)}
+                      className="w-8 h-8 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer"
+                  >
+                    {editingPlayer ? "Save Changes" : "+ Add Player"}
+                  </button>
+                </div>
+              </form>
+
+              {/* Players List */}
+              <div className="space-y-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                  All League Players ({players.length})
+                </span>
+                <div className="space-y-1.5">
+                  {players.map((p) => (
+                    <div
+                      key={p.id}
+                      className={cn(
+                        "flex items-center justify-between p-2.5 rounded-xl border text-xs",
+                        p.active
+                          ? "bg-slate-950/60 border-slate-800"
+                          : "bg-slate-950/30 border-slate-800/40 opacity-60"
+                      )}
+                    >
+                      <div className="flex items-center space-x-2.5">
+                        <span className="text-base">{p.avatar}</span>
+                        <div>
+                          <span className="font-bold text-slate-200 block">
+                            {p.name}
+                          </span>
+                          {!p.active && (
+                            <span className="text-[10px] text-slate-500 uppercase font-semibold">
+                              Archived (Past History Preserved)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPlayer(p);
+                            setPlayerName(p.name);
+                            setPlayerAvatar(p.avatar);
+                            setPlayerColor(p.color);
+                          }}
+                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                          title="Edit player"
+                        >
+                          <Edit2 className="w-3 h-3" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onArchivePlayer(p.id)}
+                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                          title={p.active ? "Archive player" : "Reactivate player"}
+                        >
+                          <Archive className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* GAMES TAB */}
+          {activeTab === "games" && (
+            <div className="space-y-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                Manage Card Games ({gameTypes.length})
+              </span>
+              <div className="space-y-2">
+                {gameTypes.map((game) => (
+                  <div
+                    key={game.id}
+                    className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between text-xs"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <span className="text-2xl">{game.icon}</span>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-200">{game.name}</span>
+                          {game.archived && (
+                            <span className="text-[9px] bg-slate-800 text-slate-400 px-1.5 rounded">
+                              Archived
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-slate-400 block">
+                          {game.description || "Competitive card game"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onArchiveGameType(game.id)}
+                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
+                    >
+                      {game.archived ? "Restore" : "Archive"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SEASONS TAB */}
+          {activeTab === "seasons" && (
+            <div className="space-y-4">
+              <form
+                onSubmit={handleSeasonSubmit}
+                className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3 text-xs"
+              >
+                <span className="font-bold uppercase tracking-wider text-amber-400 block">
+                  Create New Season
+                </span>
+                <div>
+                  <label className="text-[10px] text-slate-400 uppercase block mb-1">
+                    Season Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Summer League 2026"
+                    value={newSeasonName}
+                    onChange={(e) => setNewSeasonName(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200"
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isSeasonActive}
+                      onChange={(e) => setIsSeasonActive(e.target.checked)}
+                      className="accent-amber-500"
+                    />
+                    <span className="text-slate-300">Make this the active season</span>
+                  </label>
+                  <button
+                    type="submit"
+                    className="bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl"
+                  >
+                    + Create Season
+                  </button>
+                </div>
+              </form>
+
+              {/* Seasons list */}
+              <div className="space-y-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                  All Seasons
+                </span>
+                <div className="space-y-1.5">
+                  {seasons.map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between text-xs"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-200">{s.name}</span>
+                          {s.isActive && (
+                            <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2 rounded-full font-bold">
+                              ACTIVE
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-slate-500">
+                          Started {new Date(s.startDate).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      {!s.isActive && (
+                        <button
+                          type="button"
+                          onClick={() => onSetActiveSeason(s.id)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
+                        >
+                          Set Active
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SECURITY & ADMIN PIN TAB */}
+          {activeTab === "security" && (
+            <div className="space-y-5 text-xs">
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Shield className="w-4 h-4 text-amber-400" />
+                    <span className="font-bold uppercase tracking-wider text-slate-200">
+                      Admin Protection Status
+                    </span>
+                  </div>
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase",
+                      isAdminUnlocked
+                        ? "bg-emerald-950 text-emerald-400 border border-emerald-500/30"
+                        : "bg-slate-800 text-slate-400"
+                    )}
+                  >
+                    {isAdminUnlocked ? "Unlocked (Editing Enabled)" : "Locked (View Only)"}
+                  </span>
+                </div>
+                <p className="text-slate-400 leading-relaxed">
+                  Anyone can view standings and player analytics. Setting a 4-digit PIN ensures only league commissioners can record matches, edit games, or delete history.
+                </p>
+
+                {isAdminUnlocked ? (
+                  <button
+                    type="button"
+                    onClick={onLockAdmin}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-1.5 rounded-xl flex items-center space-x-1.5"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Lock Admin Mode Now</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center space-x-2 pt-1">
+                    <input
+                      type="password"
+                      placeholder="Enter 4-digit PIN"
+                      maxLength={8}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value)}
+                      className="bg-slate-900 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-xl text-center font-mono tracking-widest text-sm w-36"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleUnlock}
+                      disabled={isVerifyingPin || !pinInput}
+                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition"
+                    >
+                      Unlock
+                    </button>
+                  </div>
+                )}
+                {pinError && <p className="text-rose-400 text-[11px]">{pinError}</p>}
+              </div>
+
+              {/* Set or Change PIN */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <span className="font-bold uppercase tracking-wider text-amber-400 block">
+                  {hasAdminPin ? "Change or Remove Admin PIN" : "Setup Admin PIN"}
+                </span>
+
+                <div className="space-y-2">
+                  {hasAdminPin && (
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-0.5">
+                        Current PIN
+                      </label>
+                      <input
+                        type="password"
+                        placeholder="Current PIN"
+                        value={oldPinInput}
+                        onChange={(e) => setOldPinInput(e.target.value)}
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-slate-200 font-mono"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-0.5">
+                      New PIN (Leave blank to remove PIN protection)
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="New PIN (e.g. 1234)"
+                      value={newPinInput}
+                      onChange={(e) => setNewPinInput(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-slate-200 font-mono"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleSavePin}
+                    className="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 mt-1"
+                  >
+                    Save PIN Settings
+                  </button>
+                  {pinSuccessMsg && (
+                    <p className="text-emerald-400 text-[11px]">{pinSuccessMsg}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* BACKUP & EXPORT TAB */}
+          {activeTab === "backup" && (
+            <div className="space-y-5 text-xs">
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <span className="font-bold uppercase tracking-wider text-amber-400 block">
+                  Download Backups
+                </span>
+                <p className="text-slate-400">
+                  Export all players, games, match history, and results for safekeeping or spreadsheet analysis.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleExportJSON}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 border border-slate-700"
+                  >
+                    <Download className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Download JSON Backup</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportCSV}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 border border-slate-700"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Download CSV Spreadsheet</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Import JSON */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <span className="font-bold uppercase tracking-wider text-slate-300 block">
+                  Restore from JSON Backup
+                </span>
+                <p className="text-slate-400">
+                  Upload a previously saved `.json` backup file to restore complete league history.
+                </p>
+
+                <label className="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Choose Backup File (.json)</span>
+                  <input
+                    type="file"
+                    accept=".json"
+                    onChange={handleImportFile}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

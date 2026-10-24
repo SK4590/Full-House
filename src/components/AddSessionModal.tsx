@@ -1,0 +1,571 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import confetti from "canvas-confetti";
+import {
+  X,
+  Plus,
+  ArrowUp,
+  ArrowDown,
+  Sparkles,
+  Trophy,
+  Calendar,
+  Check,
+  Search,
+  UserPlus,
+  Trash2,
+} from "lucide-react";
+import { parseScoringRule, calculatePointsForPosition } from "@/lib/standings";
+import { cn } from "@/lib/utils";
+
+interface Player {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  active: boolean;
+}
+
+interface GameType {
+  id: string;
+  name: string;
+  icon: string;
+  scoringRule: string;
+  accentColor: string;
+  archived?: boolean;
+}
+
+interface Season {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+export interface EditableSession {
+  id: string;
+  gameTypeId: string;
+  seasonId?: string | null;
+  date: string;
+  notes?: string | null;
+  results: {
+    playerId: string;
+    position: number;
+    rawScore?: number | null;
+  }[];
+}
+
+interface AddSessionModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSaveSession: (sessionData: any) => Promise<boolean>;
+  players: Player[];
+  gameTypes: GameType[];
+  seasons: Season[];
+  onAddNewPlayerInline: (name: string, avatar?: string) => Promise<Player | null>;
+  editingSession?: EditableSession | null;
+}
+
+export function AddSessionModal({
+  isOpen,
+  onClose,
+  onSaveSession,
+  players,
+  gameTypes,
+  seasons,
+  onAddNewPlayerInline,
+  editingSession,
+}: AddSessionModalProps) {
+  const activeGames = gameTypes.filter((g) => !g.archived);
+  const activePlayers = players.filter((p) => p.active);
+
+  const [selectedGameId, setSelectedGameId] = useState<string>("");
+  const [selectedSeasonId, setSelectedSeasonId] = useState<string>("");
+  const [sessionDate, setSessionDate] = useState<string>("");
+  const [notes, setNotes] = useState<string>("");
+
+  // Participant selection & ranking
+  // orderedParticipants: array of { player: Player, rawScore: string }
+  const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([]);
+  const [rankedPlayers, setRankedPlayers] = useState<
+    { playerId: string; rawScore: string }[]
+  >([]);
+
+  // Search & Inline Player Creation
+  const [searchQuery, setSearchQuery] = useState("");
+  const [newPlayerName, setNewPlayerName] = useState("");
+  const [newPlayerAvatar, setNewPlayerAvatar] = useState("🃏");
+  const [isCreatingInline, setIsCreatingInline] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Initialize form state when opened or editing
+  useEffect(() => {
+    if (editingSession) {
+      setSelectedGameId(editingSession.gameTypeId);
+      setSelectedSeasonId(editingSession.seasonId || "");
+      setSessionDate(editingSession.date.split("T")[0]);
+      setNotes(editingSession.notes || "");
+      const sortedResults = [...editingSession.results].sort(
+        (a, b) => a.position - b.position
+      );
+      setSelectedPlayerIds(sortedResults.map((r) => r.playerId));
+      setRankedPlayers(
+        sortedResults.map((r) => ({
+          playerId: r.playerId,
+          rawScore: r.rawScore !== null && r.rawScore !== undefined ? String(r.rawScore) : "",
+        }))
+      );
+    } else {
+      if (activeGames.length > 0 && !selectedGameId) {
+        setSelectedGameId(activeGames[0].id);
+      }
+      const activeSeason = seasons.find((s) => s.isActive);
+      if (activeSeason) {
+        setSelectedSeasonId(activeSeason.id);
+      }
+      setSessionDate(new Date().toISOString().split("T")[0]);
+      setNotes("");
+      setSelectedPlayerIds([]);
+      setRankedPlayers([]);
+    }
+    setErrorMessage(null);
+  }, [isOpen, editingSession]);
+
+  if (!isOpen) return null;
+
+  const currentGame = gameTypes.find((g) => g.id === selectedGameId);
+  const scoringRule = parseScoringRule(currentGame?.scoringRule);
+
+  // Toggle player selection
+  const handleTogglePlayer = (playerId: string) => {
+    if (selectedPlayerIds.includes(playerId)) {
+      setSelectedPlayerIds(selectedPlayerIds.filter((id) => id !== playerId));
+      setRankedPlayers(rankedPlayers.filter((rp) => rp.playerId !== playerId));
+    } else {
+      setSelectedPlayerIds([...selectedPlayerIds, playerId]);
+      setRankedPlayers([...rankedPlayers, { playerId, rawScore: "" }]);
+    }
+  };
+
+  // Move participant up/down in rank
+  const handleMoveRank = (index: number, direction: "up" | "down") => {
+    const newRanked = [...rankedPlayers];
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= newRanked.length) return;
+
+    const temp = newRanked[index];
+    newRanked[index] = newRanked[targetIndex];
+    newRanked[targetIndex] = temp;
+    setRankedPlayers(newRanked);
+  };
+
+  // Update raw score
+  const handleRawScoreChange = (playerId: string, val: string) => {
+    setRankedPlayers(
+      rankedPlayers.map((rp) =>
+        rp.playerId === playerId ? { ...rp, rawScore: val } : rp
+      )
+    );
+  };
+
+  // Inline player creation
+  const handleCreatePlayer = async () => {
+    if (!newPlayerName.trim()) return;
+    setIsCreatingInline(true);
+    try {
+      const created = await onAddNewPlayerInline(
+        newPlayerName.trim(),
+        newPlayerAvatar
+      );
+      if (created) {
+        setSelectedPlayerIds([...selectedPlayerIds, created.id]);
+        setRankedPlayers([...rankedPlayers, { playerId: created.id, rawScore: "" }]);
+        setNewPlayerName("");
+      }
+    } catch (e: any) {
+      setErrorMessage(e.message || "Failed to create player");
+    } finally {
+      setIsCreatingInline(false);
+    }
+  };
+
+  // Submit session
+  const handleSubmit = async () => {
+    if (!selectedGameId) {
+      setErrorMessage("Please select a game type.");
+      return;
+    }
+    if (rankedPlayers.length < 2) {
+      setErrorMessage("Please select at least 2 participants.");
+      return;
+    }
+
+    setIsSaving(true);
+    setErrorMessage(null);
+
+    const payload = {
+      id: editingSession?.id,
+      gameTypeId: selectedGameId,
+      seasonId: selectedSeasonId || null,
+      date: new Date(sessionDate).toISOString(),
+      notes: notes.trim() || null,
+      results: rankedPlayers.map((rp, index) => ({
+        playerId: rp.playerId,
+        position: index + 1,
+        rawScore: rp.rawScore !== "" ? Number(rp.rawScore) : null,
+      })),
+    };
+
+    const success = await onSaveSession(payload);
+    setIsSaving(false);
+
+    if (success) {
+      // Trigger festive celebratory confetti
+      confetti({
+        particleCount: 90,
+        spread: 70,
+        origin: { y: 0.65 },
+        colors: ["#f59e0b", "#10b981", "#3b82f6", "#ec4899"],
+      });
+      onClose();
+    } else {
+      setErrorMessage("Failed to save session. Please try again.");
+    }
+  };
+
+  const filteredAvailablePlayers = activePlayers.filter((p) =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+              <Trophy className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold font-display text-white">
+                {editingSession ? "Edit Game Match" : "Record Match Result"}
+              </h2>
+              <p className="text-xs text-slate-400">
+                Log finishing positions and calculate league points
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-5 space-y-6 max-h-[75vh] overflow-y-auto">
+          {errorMessage && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+              {errorMessage}
+            </div>
+          )}
+
+          {/* 1. Choose Game Type */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              1. Select Game Type
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {activeGames.map((game) => {
+                const isSelected = selectedGameId === game.id;
+                return (
+                  <button
+                    key={game.id}
+                    type="button"
+                    onClick={() => setSelectedGameId(game.id)}
+                    className={cn(
+                      "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2",
+                      isSelected
+                        ? "bg-slate-800 border-amber-400/80 ring-2 ring-amber-500/30 shadow-md"
+                        : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
+                    )}
+                  >
+                    <span className="text-2xl">{game.icon}</span>
+                    <div>
+                      <span className="text-xs font-bold font-display block text-slate-200 truncate">
+                        {game.name}
+                      </span>
+                      <span className="text-[10px] text-slate-400 block">
+                        {parseScoringRule(game.scoringRule).isWinLossOnly
+                          ? "Win/Loss (3pt)"
+                          : "1st: 3pt, 2nd: 2pt..."}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Date & Season Selection */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                <span>Match Date</span>
+              </label>
+              <input
+                type="date"
+                value={sessionDate}
+                onChange={(e) => setSessionDate(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Season
+              </label>
+              <select
+                value={selectedSeasonId}
+                onChange={(e) => setSelectedSeasonId(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              >
+                <option value="">No Season Attached</option>
+                {seasons.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} {s.isActive ? " (Active)" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* 3. Participant Selection (Search + Multi-select + Quick Add) */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                2. Select Participants ({selectedPlayerIds.length} selected)
+              </label>
+              <span className="text-[11px] text-slate-500">Pick at least 2</span>
+            </div>
+
+            {/* Search filter */}
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                placeholder="Search players..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 pl-9 pr-3 py-2 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-amber-500"
+              />
+            </div>
+
+            {/* Players Badges Grid */}
+            <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1">
+              {filteredAvailablePlayers.map((player) => {
+                const isSelected = selectedPlayerIds.includes(player.id);
+                return (
+                  <button
+                    key={player.id}
+                    type="button"
+                    onClick={() => handleTogglePlayer(player.id)}
+                    className={cn(
+                      "flex items-center space-x-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer",
+                      isSelected
+                        ? "bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm"
+                        : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                    )}
+                  >
+                    <span>{player.avatar}</span>
+                    <span>{player.name}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-amber-400 ml-1" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Inline Quick Add Player */}
+            <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 flex items-center space-x-2">
+              <input
+                type="text"
+                placeholder="Quick add new friend (e.g. Liam)"
+                value={newPlayerName}
+                onChange={(e) => setNewPlayerName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleCreatePlayer()}
+                className="flex-1 bg-transparent text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none"
+              />
+              <select
+                value={newPlayerAvatar}
+                onChange={(e) => setNewPlayerAvatar(e.target.value)}
+                className="bg-slate-900 border border-slate-800 text-sm rounded-lg px-2 py-1"
+              >
+                <option value="🃏">🃏</option>
+                <option value="♠️">♠️</option>
+                <option value="♥️">♥️</option>
+                <option value="♦️">♦️</option>
+                <option value="♣️">♣️</option>
+                <option value="👑">👑</option>
+                <option value="🎲">🎲</option>
+                <option value="🏆">🏆</option>
+                <option value="🦁">🦁</option>
+                <option value="⚡">⚡</option>
+              </select>
+              <button
+                type="button"
+                onClick={handleCreatePlayer}
+                disabled={isCreatingInline || !newPlayerName.trim()}
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs px-3 py-1.5 rounded-lg font-bold flex items-center space-x-1 transition"
+              >
+                <UserPlus className="w-3 h-3" />
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 4. Finishing Position Re-ordering & Live Points Preview */}
+          {rankedPlayers.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  3. Finishing Order & Points Preview
+                </label>
+                <span className="text-[11px] text-emerald-400 font-semibold">
+                  Use arrows to adjust ranks
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {rankedPlayers.map((rp, index) => {
+                  const player = players.find((p) => p.id === rp.playerId);
+                  if (!player) return null;
+
+                  const pos = index + 1;
+                  const pts = calculatePointsForPosition(
+                    pos,
+                    scoringRule,
+                    rankedPlayers.length
+                  );
+
+                  return (
+                    <div
+                      key={rp.playerId}
+                      className={cn(
+                        "flex items-center justify-between p-3 rounded-xl border transition-all",
+                        pos === 1 && "bg-amber-500/10 border-amber-400/50 shadow-sm",
+                        pos === 2 && "bg-slate-800/80 border-slate-500/50",
+                        pos === 3 && "bg-amber-900/20 border-amber-700/50",
+                        pos > 3 && "bg-slate-950/60 border-slate-800"
+                      )}
+                    >
+                      {/* Position & Player Avatar */}
+                      <div className="flex items-center space-x-3">
+                        <span
+                          className={cn(
+                            "w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black font-display",
+                            pos === 1 && "bg-amber-400 text-slate-950",
+                            pos === 2 && "bg-slate-300 text-slate-950",
+                            pos === 3 && "bg-amber-700 text-amber-100",
+                            pos > 3 && "bg-slate-800 text-slate-400"
+                          )}
+                        >
+                          {pos}
+                        </span>
+
+                        <span className="text-xl">{player.avatar}</span>
+                        <div>
+                          <span className="text-sm font-bold text-slate-200 block">
+                            {player.name}
+                          </span>
+                          <span className="text-[10px] text-emerald-400 font-bold">
+                            +{pts} pts {pos === 1 ? "🏆 Winner" : ""}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Optional Raw Score (Chips) + Order Controls */}
+                      <div className="flex items-center space-x-2">
+                        <div className="flex flex-col items-end">
+                          <input
+                            type="number"
+                            placeholder="Chips/score"
+                            value={rp.rawScore}
+                            onChange={(e) =>
+                              handleRawScoreChange(rp.playerId, e.target.value)
+                            }
+                            className="w-24 bg-slate-950 border border-slate-800 text-xs text-slate-200 px-2 py-1 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-amber-500"
+                            title="Optional raw score / chips won"
+                          />
+                        </div>
+
+                        {/* Up/Down buttons */}
+                        <div className="flex items-center space-x-1">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveRank(index, "up")}
+                            disabled={index === 0}
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition"
+                            title="Move up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveRank(index, "down")}
+                            disabled={index === rankedPlayers.length - 1}
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-20 text-slate-300 transition"
+                            title="Move down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5. Notes */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Match Notes (Optional)
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Crazy river bluff, full house over flush"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+            />
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="px-5 py-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="btn-confirm-record-match"
+            onClick={handleSubmit}
+            disabled={isSaving || rankedPlayers.length < 2}
+            className="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 stroke-[2.5]" />
+            <span>{isSaving ? "Saving..." : editingSession ? "Update Match" : "Record Match & Celebrate 🎉"}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
