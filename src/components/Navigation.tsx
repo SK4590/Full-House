@@ -127,54 +127,36 @@ export function Navigation({
           </nav>
         </div>
 
-        {/* Footer info & Controls */}
-        <div className="space-y-3 pt-6 border-t border-slate-800/60">
-          <div className="flex items-center justify-between px-1">
-            {/* Admin PIN status badge */}
+        {/* Sleek Sidebar Footer */}
+        <div className="pt-4 pb-8 border-t border-slate-800/60">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+            {/* Admin Status / Settings shortcut */}
             <button
               onClick={onToggleAdminModal}
               id="btn-admin-status"
-              className={cn(
-                "flex items-center space-x-1.5 text-xs px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer",
-                isAdminUnlocked
-                  ? "bg-emerald-950/40 border-emerald-500/40 text-emerald-400"
-                  : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200"
-              )}
-              title={isAdminUnlocked ? "Admin Unlocked" : "Locked (View Mode)"}
+              className="flex items-center space-x-2 text-xs text-slate-300 hover:text-white transition cursor-pointer"
+              title={isAdminUnlocked ? "Admin Unlocked (Click to configure)" : "Admin PIN Locked"}
             >
-              {isAdminUnlocked ? (
-                <>
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Admin On</span>
-                </>
-              ) : (
-                <>
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Admin PIN</span>
-                </>
-              )}
+              <span
+                className={cn(
+                  "w-2 h-2 rounded-full",
+                  isAdminUnlocked ? "bg-emerald-400" : "bg-slate-500"
+                )}
+              />
+              <span className="font-medium text-slate-300 text-xs">
+                {isAdminUnlocked ? "Admin Mode" : "Admin Locked"}
+              </span>
             </button>
 
-            {/* Theme Toggle */}
+            {/* Atmosphere / Theme Toggle */}
             <button
               onClick={onToggleTheme}
               id="btn-theme-toggle"
-              className={cn(
-                "p-2 rounded-lg border transition cursor-pointer flex items-center justify-center",
-                isFeltTheme
-                  ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-400"
-                  : "bg-slate-900/80 border-slate-800 text-amber-400 hover:border-slate-700"
-              )}
-              title={isFeltTheme ? "Switch to Obsidian Black Lounge" : "Switch to Monte Carlo Casino Felt"}
+              className="w-7 h-7 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-950 flex items-center justify-center text-xs transition cursor-pointer"
+              title={isFeltTheme ? "Switch to Obsidian Black" : "Switch to Monte Carlo Felt"}
             >
-              <span className="text-sm select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
+              <span className="select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
             </button>
-          </div>
-
-          <div className="text-[11px] text-slate-600 text-center flex items-center justify-center gap-1">
-            <span>Premier Card Standings</span>
-            <span>•</span>
-            <span>v1.0</span>
           </div>
         </div>
       </aside>

@@ -144,3 +144,15 @@ body.theme-felt,
   touch-action: pan-x;
 }
 
+/* Suppress Next.js dev overlay indicator and devtools badge */
+nextjs-portal,
+[data-nextjs-dev-tools-button],
+[data-nextjs-toast],
+[data-nextjs-dialog-overlay],
+#next-logo {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
