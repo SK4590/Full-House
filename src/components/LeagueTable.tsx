@@ -343,11 +343,24 @@ export function LeagueTable({
               <div
                 key={item.player.id}
                 onClick={() => onSelectPlayer(item.player.id)}
-                className="p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3"
+                className={cn(
+                  "p-3 rounded-xl border transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3",
+                  item.rank === 1
+                    ? "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-[#13151b] to-[#13151b] shadow-sm shadow-amber-500/5"
+                    : "border-slate-800/80 bg-[#13151b]"
+                )}
               >
                 {/* Left: Rank & Avatar & Info */}
                 <div className="flex items-center space-x-2.5 min-w-0">
-                  <span className="font-semibold text-slate-400 text-xs w-4 text-center tabular-nums">
+                  <span
+                    className={cn(
+                      "w-5 h-5 rounded-md flex items-center justify-center text-xs tabular-nums shrink-0",
+                      item.rank === 1 && "bg-amber-400/20 text-amber-300 border border-amber-400/40 font-black",
+                      item.rank === 2 && "bg-slate-300/20 text-slate-200 border border-slate-300/30 font-bold",
+                      item.rank === 3 && "bg-amber-700/20 text-amber-500 border border-amber-700/40 font-bold",
+                      item.rank > 3 && "text-slate-500 font-semibold"
+                    )}
+                  >
                     {item.rank}
                   </span>
                   <div

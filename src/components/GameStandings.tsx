@@ -163,10 +163,10 @@ export function GameStandings({
   const parsedRule = parseScoringRule(currentGame.scoringRule);
 
   return (
-    <div className="space-y-6">
-      {/* Game Selector Tabs & Add Game Button */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center space-x-2 overflow-x-auto pb-1 max-w-full no-scrollbar touch-scroll-x">
+    <div className="space-y-4 sm:space-y-6">
+      {/* Game Selector Tabs & Add Game Button (Seamless single row) */}
+      <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 max-w-full no-scrollbar touch-scroll-x pr-2">
+        <div className="flex items-center space-x-2 shrink-0">
           {activeGames.map((game) => {
             const isSelected = game.id === currentGame.id;
             return (
@@ -176,11 +176,12 @@ export function GameStandings({
                 className={cn(
                   "flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer active:scale-95 shrink-0",
                   isSelected
-                    ? "bg-slate-800 text-white border-2 shadow-md"
-                    : "bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800"
+                    ? "bg-slate-800 text-white shadow-md ring-1"
+                    : "bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800/80"
                 )}
                 style={{
                   borderColor: isSelected ? game.accentColor : undefined,
+                  boxShadow: isSelected ? `0 0 16px -4px ${game.accentColor}50` : undefined,
                 }}
               >
                 <span className="text-base">{game.icon}</span>
@@ -190,42 +191,45 @@ export function GameStandings({
           })}
         </div>
 
+        {/* Sleek inline + Add Game pill */}
         <button
           onClick={() => setIsAddGameOpen(true)}
-          className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center space-x-1.5 transition cursor-pointer self-stretch sm:self-auto shrink-0 min-h-[38px] active:scale-95"
+          className="bg-slate-900 hover:bg-slate-800/90 border border-slate-700/80 text-slate-300 hover:text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center space-x-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[36px]"
         >
-          <Plus className="w-4 h-4 text-blue-400" />
-          <span>Add Game Type</span>
+          <Plus className="w-3.5 h-3.5 text-blue-400" />
+          <span>Add Game</span>
         </button>
       </div>
 
       {/* Hero Card for Selected Game */}
       <div
-        className="p-5 sm:p-6 rounded-3xl border relative overflow-hidden backdrop-blur-xl shadow-xl"
+        className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border relative overflow-hidden backdrop-blur-xl shadow-xl"
         style={{
-          background: `linear-gradient(135deg, ${currentGame.accentColor}15 0%, rgba(15, 23, 42, 0.85) 60%)`,
+          background: `linear-gradient(135deg, ${currentGame.accentColor}18 0%, rgba(15, 23, 42, 0.90) 65%)`,
           borderColor: `${currentGame.accentColor}40`,
         }}
       >
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
           {/* Game Title & Rule info */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-start sm:items-center space-x-3.5 min-w-0 flex-1">
             <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border shadow-lg"
+              className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl border shadow-lg shrink-0 mt-0.5 sm:mt-0"
               style={{
                 backgroundColor: `${currentGame.accentColor}25`,
                 borderColor: `${currentGame.accentColor}60`,
+                boxShadow: `0 0 20px -5px ${currentGame.accentColor}40`,
               }}
             >
               {currentGame.icon}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-black font-display text-white">
+            <div className="min-w-0 flex-1">
+              {/* Title & Badge */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-xl sm:text-2xl font-black font-display text-white tracking-tight leading-tight">
                   {currentGame.name}
                 </h2>
                 <span
-                  className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border"
+                  className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0"
                   style={{
                     backgroundColor: `${currentGame.accentColor}20`,
                     borderColor: `${currentGame.accentColor}50`,
@@ -235,54 +239,69 @@ export function GameStandings({
                   {parsedRule.isWinLossOnly ? "Win/Loss Only" : "Position Points"}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-1 max-w-lg">
+
+              <p className="text-xs text-slate-300 mt-1 line-clamp-2 max-w-lg">
                 {currentGame.description || "Classic competitive card showdown."}
               </p>
-              <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-400">
-                <span className="font-semibold text-slate-200">Scoring:</span>
+
+              {/* Sleek Scoring Chips */}
+              <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-0.5">
+                  Scoring:
+                </span>
                 {parsedRule.isWinLossOnly ? (
-                  <span>Win = {parsedRule.pointsByPosition["1"] ?? 3} pts</span>
-                ) : (
-                  <span>
-                    1st = {parsedRule.pointsByPosition["1"] ?? 3}pts • 2nd ={" "}
-                    {parsedRule.pointsByPosition["2"] ?? 2}pts • 3rd ={" "}
-                    {parsedRule.pointsByPosition["3"] ?? 1}pt
+                  <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-emerald-400">
+                    Win = {parsedRule.pointsByPosition["1"] ?? 3} pts
                   </span>
+                ) : (
+                  <>
+                    <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-200">
+                      1st: {parsedRule.pointsByPosition["1"] ?? 3}pts
+                    </span>
+                    <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-300">
+                      2nd: {parsedRule.pointsByPosition["2"] ?? 2}pts
+                    </span>
+                    <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-400">
+                      3rd: {parsedRule.pointsByPosition["3"] ?? 1}pt
+                    </span>
+                  </>
                 )}
                 {parsedRule.useRawScoreTiebreaker && (
-                  <span className="text-amber-400">• Chips tiebreaker active</span>
+                  <span className="px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-400">
+                    🪙 Chips Tiebreaker
+                  </span>
                 )}
               </div>
             </div>
           </div>
 
           {/* Key Game Stats Quick Ticker */}
-          <div className="grid grid-cols-3 gap-2 w-full md:w-auto">
-            <div className="bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-center min-w-0">
-              <span className="text-[10px] font-bold uppercase text-slate-500 block">
+          <div className="grid grid-cols-3 gap-2 w-full md:w-auto shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-slate-800/60">
+            <div className="bg-slate-950/70 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-800/90 text-center min-w-0 flex flex-col justify-center">
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                 Matches
               </span>
-              <span className="text-base sm:text-lg font-black font-display text-white tabular-nums">
+              <span className="text-base sm:text-lg font-black font-display text-white tabular-nums leading-tight">
                 {gameSessions.length}
               </span>
             </div>
 
-            <div className="bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-center min-w-0">
-              <span className="text-[10px] font-bold uppercase text-amber-400 block flex items-center justify-center gap-0.5">
+            <div className="bg-slate-950/70 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-800/90 text-center min-w-0 flex flex-col justify-center">
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center justify-center gap-1 mb-0.5">
                 <Crown className="w-2.5 h-2.5" />
                 <span>Leader</span>
               </span>
-              <span className="text-xs font-bold text-slate-200 truncate block mt-0.5">
+              <span className="text-xs sm:text-sm font-bold text-slate-100 truncate block leading-tight">
                 {dominantPlayer ? dominantPlayer.player.name : "-"}
               </span>
             </div>
 
-            <div className="bg-slate-950/70 p-2 sm:p-3 rounded-2xl border border-slate-800 text-center min-w-0">
-              <span className="text-[10px] font-bold uppercase text-red-400 block flex items-center justify-center gap-0.5">
+            <div className="bg-slate-950/70 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-800/90 text-center min-w-0 flex flex-col justify-center">
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-rose-400 flex items-center justify-center gap-1 mb-0.5">
                 <Flame className="w-2.5 h-2.5" />
                 <span>Streak</span>
               </span>
-              <span className="text-base sm:text-lg font-black font-display text-red-400 tabular-nums">
+              <span className="text-base sm:text-lg font-black font-display text-rose-400 tabular-nums leading-tight">
                 {longestStreakPlayer ? `${longestStreakPlayer.longestStreak}W` : "-"}
               </span>
             </div>
@@ -359,10 +378,23 @@ export function GameStandings({
               <div
                 key={item.player.id}
                 onClick={() => onSelectPlayer(item.player.id)}
-                className="p-3 rounded-xl border border-slate-800/80 bg-[#13151b] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between"
+                className={cn(
+                  "p-3 rounded-xl border transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between",
+                  item.rank === 1
+                    ? "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-[#13151b] to-[#13151b] shadow-sm shadow-amber-500/5"
+                    : "border-slate-800/80 bg-[#13151b]"
+                )}
               >
                 <div className="flex items-center space-x-2.5 min-w-0 flex-1 mr-2">
-                  <span className="font-semibold text-slate-400 text-xs w-4 text-center tabular-nums shrink-0">
+                  <span
+                    className={cn(
+                      "w-5 h-5 rounded-md flex items-center justify-center text-xs tabular-nums shrink-0",
+                      item.rank === 1 && "bg-amber-400/20 text-amber-300 border border-amber-400/40 font-black",
+                      item.rank === 2 && "bg-slate-300/20 text-slate-200 border border-slate-300/30 font-bold",
+                      item.rank === 3 && "bg-amber-700/20 text-amber-500 border border-amber-700/40 font-bold",
+                      item.rank > 3 && "text-slate-500 font-semibold"
+                    )}
+                  >
                     {item.rank}
                   </span>
                   <div
@@ -372,7 +404,7 @@ export function GameStandings({
                     {item.player.avatar || "🃏"}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-xs text-slate-100 flex items-center gap-1.5 truncate">
+                    <div className="font-semibold text-sm text-slate-100 flex items-center gap-1.5 truncate">
                       <span className="truncate">{item.player.name}</span>
                       {item.currentStreak >= 2 && (
                         <span className="text-[9px] text-amber-400 font-bold shrink-0">
@@ -380,7 +412,7 @@ export function GameStandings({
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-slate-400 block truncate">
+                    <span className="text-[11px] text-slate-400 block whitespace-nowrap">
                       {item.played} MP • {item.won} W • {formatWinRate(item.winRate)}
                     </span>
                   </div>

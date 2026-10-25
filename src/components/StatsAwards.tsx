@@ -236,12 +236,12 @@ export function StatsAwards({
               }`}
             >
               {/* Header: Icon & Category */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <div className="flex items-start justify-between gap-1.5 flex-wrap sm:flex-nowrap">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-300 flex items-center gap-1.5 truncate">
                   <span>{award.icon}</span>
-                  <span>{award.title}</span>
+                  <span className="truncate">{award.title}</span>
                 </span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${award.badgeColor}`}>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${award.badgeColor}`}>
                   {award.metric}
                 </span>
               </div>
