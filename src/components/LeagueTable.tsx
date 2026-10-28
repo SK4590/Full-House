@@ -190,14 +190,14 @@ export function LeagueTable({
                 <tr>
                   <th className="py-3.5 pl-4 pr-2 w-14 text-left">Pos</th>
                   <th className="py-3.5 px-4">Player</th>
-                  <th className="py-3.5 px-3 text-center w-14" title="Matches Played">Pl</th>
+                  <th className="py-3.5 px-3 text-center w-14" title="Matches Played">MP</th>
                   <th className="py-3.5 px-3 text-center w-14" title="Matches Won">W</th>
-                  <th className="py-3.5 px-3 text-center w-14" title="2nd Place Finishes">2nd</th>
-                  <th className="py-3.5 px-3 text-center w-14" title="3rd Place Finishes">3rd</th>
+                  <th className="py-3.5 px-3 text-center w-14" title="2nd Place Finishes">2ND</th>
+                  <th className="py-3.5 px-3 text-center w-14" title="3rd Place Finishes">3RD</th>
                   <th className="py-3.5 px-3 text-center w-14" title="Losses">L</th>
                   <th className="py-3.5 px-4 text-center w-20 text-white font-black" title="Total Points">Pts</th>
                   <th className="py-3.5 px-3 text-center w-20" title="Win Rate %">Win %</th>
-                  <th className="py-3.5 px-4 text-center w-48" title="Recent Form (Oldest to Newest)">Form</th>
+                  <th className="py-3.5 px-4 text-center w-48" title="Recent Form (Oldest to Newest)">LAST 5</th>
                 </tr>
               </thead>
 
@@ -396,7 +396,7 @@ export function LeagueTable({
                         )}
                       </div>
                       <div className="text-[11px] text-slate-400 flex items-center space-x-1.5 mt-0.5 whitespace-nowrap">
-                        <span>{item.played} Pl</span>
+                        <span>{item.played} MP</span>
                         <span>•</span>
                         <span>{item.won} W</span>
                         <span>•</span>
@@ -446,18 +446,19 @@ export function LeagueTable({
           {/* OPTION B: Compact Table for Mobile */}
           {mobileMode === "table" && (
             <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-[#0c0e14] shadow-xl no-scrollbar touch-scroll-x">
-              <table className="w-full text-left border-collapse min-w-[500px]">
+              <table className="w-full text-left border-collapse min-w-[520px]">
                 <thead className="bg-[#080a10] text-[10px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800 select-none">
                   <tr>
                     <th className="py-2.5 pl-3 pr-1 w-10 text-center">Pos</th>
                     <th className="py-2.5 px-3">Player</th>
-                    <th className="py-2.5 px-2 text-center w-10">Pl</th>
+                    <th className="py-2.5 px-2 text-center w-10">MP</th>
                     <th className="py-2.5 px-2 text-center w-10">W</th>
-                    <th className="py-2.5 px-2 text-center w-10">2nd</th>
+                    <th className="py-2.5 px-2 text-center w-10">2ND</th>
+                    <th className="py-2.5 px-2 text-center w-10">3RD</th>
                     <th className="py-2.5 px-2 text-center w-10">L</th>
                     <th className="py-2.5 px-3 text-center w-14 text-white font-black">Pts</th>
                     <th className="py-2.5 px-2 text-center w-14">Win%</th>
-                    <th className="py-2.5 px-3 text-center w-28">Form</th>
+                    <th className="py-2.5 px-3 text-center w-28">LAST 5</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 text-xs">
@@ -499,6 +500,7 @@ export function LeagueTable({
                       <td className="py-2.5 px-2 text-center text-slate-300 font-semibold tabular-nums">{item.played}</td>
                       <td className="py-2.5 px-2 text-center text-slate-300 font-semibold tabular-nums">{item.won}</td>
                       <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums">{item.second}</td>
+                      <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums">{item.third}</td>
                       <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums">{item.lost}</td>
                       <td className="py-2.5 px-3 text-center font-black text-white text-sm tabular-nums font-display">{item.points}</td>
                       <td className="py-2.5 px-2 text-center text-slate-400 text-[11px] tabular-nums font-semibold">{formatWinRate(item.winRate)}</td>

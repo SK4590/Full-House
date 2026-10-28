@@ -256,13 +256,13 @@ export function GameStandings({
                 ) : (
                   <>
                     <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-200">
-                      1st: {parsedRule.pointsByPosition["1"] ?? 3}pts
+                      1ST: {parsedRule.pointsByPosition["1"] ?? 3}pts
                     </span>
                     <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-300">
-                      2nd: {parsedRule.pointsByPosition["2"] ?? 2}pts
+                      2ND: {parsedRule.pointsByPosition["2"] ?? 2}pts
                     </span>
                     <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-400">
-                      3rd: {parsedRule.pointsByPosition["3"] ?? 1}pt
+                      3RD: {parsedRule.pointsByPosition["3"] ?? 1}pt
                     </span>
                   </>
                 )}
@@ -438,8 +438,8 @@ export function GameStandings({
                 <th className="py-3 px-4">Player</th>
                 <th className="py-3 px-3 text-center w-14">MP</th>
                 <th className="py-3 px-3 text-center w-14">W</th>
-                <th className="py-3 px-3 text-center w-14">2nd</th>
-                <th className="py-3 px-3 text-center w-14">3rd</th>
+                <th className="py-3 px-3 text-center w-14">2ND</th>
+                <th className="py-3 px-3 text-center w-14">3RD</th>
                 <th className="py-3 px-3 text-center w-14">L</th>
                 <th className="py-3 px-4 text-center w-20 text-slate-100 font-bold">Pts</th>
                 <th className="py-3 px-3 text-center w-18">Win %</th>
@@ -627,7 +627,7 @@ export function GameStandings({
                 {!isWinLoss ? (
                   <div className="grid grid-cols-3 gap-2 pt-1">
                     <div>
-                      <span className="text-[10px] text-slate-400 block">1st Place</span>
+                      <span className="text-[10px] text-slate-400 block">1ST Place</span>
                       <input
                         type="number"
                         value={pos1Points}
@@ -636,7 +636,7 @@ export function GameStandings({
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block">2nd Place</span>
+                      <span className="text-[10px] text-slate-400 block">2ND Place</span>
                       <input
                         type="number"
                         value={pos2Points}
@@ -645,7 +645,7 @@ export function GameStandings({
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block">3rd Place</span>
+                      <span className="text-[10px] text-slate-400 block">3RD Place</span>
                       <input
                         type="number"
                         value={pos3Points}
