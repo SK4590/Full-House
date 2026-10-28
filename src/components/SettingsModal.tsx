@@ -131,6 +131,10 @@ export function SettingsModal({
 
   const handlePlayerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (hasAdminPin && !isAdminUnlocked) {
+      setActiveTab("security");
+      return;
+    }
     if (!playerName.trim()) return;
 
     await onSavePlayer({
@@ -146,6 +150,10 @@ export function SettingsModal({
 
   const handleSeasonSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (hasAdminPin && !isAdminUnlocked) {
+      setActiveTab("security");
+      return;
+    }
     if (!newSeasonName.trim()) return;
     await onCreateSeason(newSeasonName.trim(), isSeasonActive);
     setNewSeasonName("");
@@ -160,6 +168,10 @@ export function SettingsModal({
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (hasAdminPin && !isAdminUnlocked) {
+      setActiveTab("security");
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -245,6 +257,24 @@ export function SettingsModal({
 
         {/* Body content */}
         <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5 no-scrollbar">
+          {hasAdminPin && !isAdminUnlocked && activeTab !== "security" && (
+            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>
+                  <strong>Admin Mode is Locked.</strong> Enter the 4-digit PIN to edit players, games, or reset data.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab("security")}
+                className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition"
+              >
+                Enter PIN
+              </button>
+            </div>
+          )}
+
           {/* GENERAL TAB */}
           {activeTab === "general" && (
             <div className="space-y-5">
@@ -261,6 +291,10 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={async () => {
+                      if (hasAdminPin && !isAdminUnlocked) {
+                        setActiveTab("security");
+                        return;
+                      }
                       if (confirm("Load realistic demo data? This will populate 8 players, 4 games, and 40 matches.")) {
                         setIsBusy(true);
                         await onLoadDemoData();
@@ -277,6 +311,10 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={async () => {
+                      if (hasAdminPin && !isAdminUnlocked) {
+                        setActiveTab("security");
+                        return;
+                      }
                       if (confirm("Are you sure you want to clear ALL league data? This will reset the app to an empty state.")) {
                         setIsBusy(true);
                         await onClearAllData();
@@ -420,6 +458,10 @@ export function SettingsModal({
                         <button
                           type="button"
                           onClick={() => {
+                            if (hasAdminPin && !isAdminUnlocked) {
+                              setActiveTab("security");
+                              return;
+                            }
                             setEditingPlayer(p);
                             setPlayerName(p.name);
                             setPlayerAvatar(p.avatar);
@@ -433,7 +475,13 @@ export function SettingsModal({
 
                         <button
                           type="button"
-                          onClick={() => onArchivePlayer(p.id)}
+                          onClick={() => {
+                            if (hasAdminPin && !isAdminUnlocked) {
+                              setActiveTab("security");
+                              return;
+                            }
+                            onArchivePlayer(p.id);
+                          }}
                           className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
                           title={p.active ? "Archive player" : "Reactivate player"}
                         >
@@ -478,7 +526,13 @@ export function SettingsModal({
 
                     <button
                       type="button"
-                      onClick={() => onArchiveGameType(game.id)}
+                      onClick={() => {
+                        if (hasAdminPin && !isAdminUnlocked) {
+                          setActiveTab("security");
+                          return;
+                        }
+                        onArchiveGameType(game.id);
+                      }}
                       className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
                     >
                       {game.archived ? "Restore" : "Archive"}
@@ -558,7 +612,13 @@ export function SettingsModal({
                       {!s.isActive && (
                         <button
                           type="button"
-                          onClick={() => onSetActiveSeason(s.id)}
+                          onClick={() => {
+                            if (hasAdminPin && !isAdminUnlocked) {
+                              setActiveTab("security");
+                              return;
+                            }
+                            onSetActiveSeason(s.id);
+                          }}
                           className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
                         >
                           Set Active
@@ -720,16 +780,27 @@ export function SettingsModal({
                   Upload a previously saved `.json` backup file to restore complete league history.
                 </p>
 
-                <label className="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer">
-                  <Upload className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Choose Backup File (.json)</span>
-                  <input
-                    type="file"
-                    accept=".json"
-                    onChange={handleImportFile}
-                    className="hidden"
-                  />
-                </label>
+                {hasAdminPin && !isAdminUnlocked ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("security")}
+                    className="inline-flex items-center space-x-2 bg-slate-800/80 hover:bg-slate-800 text-amber-400 font-bold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Unlock PIN to Restore Backup</span>
+                  </button>
+                ) : (
+                  <label className="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Choose Backup File (.json)</span>
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={handleImportFile}
+                      className="hidden"
+                    />
+                  </label>
+                )}
               </div>
             </div>
           )}

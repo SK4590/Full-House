@@ -9,6 +9,7 @@ import { PlayerProfileModal } from "@/components/PlayerProfileModal";
 import { MatchHistoryFeed } from "@/components/MatchHistoryFeed";
 import { StatsAwards } from "@/components/StatsAwards";
 import { SettingsModal } from "@/components/SettingsModal";
+import { PinUnlockModal } from "@/components/PinUnlockModal";
 import { PlayerStanding, LeagueBadge } from "@/lib/standings";
 import { cn } from "@/lib/utils";
 
@@ -43,12 +44,21 @@ export default function HomePage() {
   // Admin & Theme State
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [isFeltTheme, setIsFeltTheme] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [pendingAdminAction, setPendingAdminAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     // Purge any stale light-theme class from document
     if (typeof document !== "undefined") {
       document.documentElement.classList.remove("light-theme");
       document.documentElement.classList.add("dark");
+
+      try {
+        const storedUnlock = sessionStorage.getItem("full_house_admin_unlocked");
+        if (storedUnlock === "true") {
+          setIsAdminUnlocked(true);
+        }
+      } catch {}
     }
   }, []);
 
@@ -79,6 +89,17 @@ export default function HomePage() {
       // If no admin PIN set, automatically unlock admin
       if (!data.config?.adminPin) {
         setIsAdminUnlocked(true);
+      } else {
+        try {
+          const storedUnlock = sessionStorage.getItem("full_house_admin_unlocked");
+          if (storedUnlock === "true") {
+            setIsAdminUnlocked(true);
+          } else {
+            setIsAdminUnlocked(false);
+          }
+        } catch {
+          setIsAdminUnlocked(false);
+        }
       }
     } catch (err) {
       console.error("Error fetching league data:", err);
@@ -117,12 +138,51 @@ export default function HomePage() {
       const data = await res.json();
       if (data.valid) {
         setIsAdminUnlocked(true);
+        try {
+          sessionStorage.setItem("full_house_admin_unlocked", "true");
+        } catch {}
         return true;
       }
       return false;
     } catch {
       return false;
     }
+  };
+
+  const handleLockAdmin = () => {
+    setIsAdminUnlocked(false);
+    try {
+      sessionStorage.removeItem("full_house_admin_unlocked");
+    } catch {}
+  };
+
+  const handleRequireAdmin = (action: () => void) => {
+    if (config?.adminPin && !isAdminUnlocked) {
+      setPendingAdminAction(() => action);
+      setIsPinModalOpen(true);
+      return;
+    }
+    action();
+  };
+
+  const handleOpenAddSession = () => {
+    handleRequireAdmin(() => {
+      setEditingSession(null);
+      setIsAddSessionOpen(true);
+    });
+  };
+
+  const handlePinModalSuccess = async (pin: string): Promise<boolean> => {
+    const success = await handleUnlockAdmin(pin);
+    if (success) {
+      setIsPinModalOpen(false);
+      if (pendingAdminAction) {
+        const actionToRun = pendingAdminAction;
+        setPendingAdminAction(null);
+        actionToRun();
+      }
+    }
+    return success;
   };
 
   const handleSetPin = async (oldPin: string, newPin: string): Promise<boolean> => {
@@ -136,6 +196,9 @@ export default function HomePage() {
       if (data.success) {
         setConfig((prev: any) => ({ ...prev, adminPin: newPin || null }));
         setIsAdminUnlocked(true);
+        try {
+          sessionStorage.setItem("full_house_admin_unlocked", "true");
+        } catch {}
         return true;
       }
       return false;
@@ -337,12 +400,15 @@ export default function HomePage() {
             setCurrentTab(tab);
           }
         }}
-        onOpenAddSession={() => {
-          setEditingSession(null);
-          setIsAddSessionOpen(true);
-        }}
+        onOpenAddSession={handleOpenAddSession}
         isAdminUnlocked={isAdminUnlocked}
-        onToggleAdminModal={() => setIsSettingsOpen(true)}
+        onToggleAdminModal={() => {
+          if (isAdminUnlocked || !config?.adminPin) {
+            setIsSettingsOpen(true);
+          } else {
+            setIsPinModalOpen(true);
+          }
+        }}
         isFeltTheme={isFeltTheme}
         onToggleTheme={handleToggleTheme}
         activeSeasonName={activeSeason?.name}
@@ -357,16 +423,13 @@ export default function HomePage() {
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
             seasons={seasons}
             selectedSeasonId={selectedSeasonId}
-              onSelectSeason={(sId) => setSelectedSeasonId(sId)}
-              dateFilter={dateFilter}
-              onChangeDateFilter={(df) => setDateFilter(df)}
-              onOpenAddSession={() => {
-                setEditingSession(null);
-                setIsAddSessionOpen(true);
-              }}
-              onLoadDemoData={handleLoadDemoData}
-              isLoading={isLoading}
-            />
+            onSelectSeason={(sId) => setSelectedSeasonId(sId)}
+            dateFilter={dateFilter}
+            onChangeDateFilter={(df) => setDateFilter(df)}
+            onOpenAddSession={handleOpenAddSession}
+            onLoadDemoData={handleLoadDemoData}
+            isLoading={isLoading}
+          />
         )}
 
         {/* TAB 2: PER-GAME STANDINGS VIEW */}
@@ -376,10 +439,7 @@ export default function HomePage() {
             gameTypes={gameTypes}
             sessions={sessions}
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
-            onOpenAddSessionForGame={(gameTypeId) => {
-              setEditingSession(null);
-              setIsAddSessionOpen(true);
-            }}
+            onOpenAddSessionForGame={() => handleOpenAddSession()}
             onAddNewGameType={handleAddNewGameType}
           />
         )}
@@ -392,25 +452,26 @@ export default function HomePage() {
             players={players}
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
             onEditSession={(session) => {
-              setEditingSession({
-                id: session.id,
-                gameTypeId: session.gameTypeId,
-                seasonId: session.seasonId,
-                date: session.date,
-                notes: session.notes,
-                results: session.results.map((r) => ({
-                  playerId: r.playerId,
-                  position: r.position,
-                  rawScore: r.rawScore,
-                })),
+              handleRequireAdmin(() => {
+                setEditingSession({
+                  id: session.id,
+                  gameTypeId: session.gameTypeId,
+                  seasonId: session.seasonId,
+                  date: session.date,
+                  notes: session.notes,
+                  results: session.results.map((r) => ({
+                    playerId: r.playerId,
+                    position: r.position,
+                    rawScore: r.rawScore,
+                  })),
+                });
+                setIsAddSessionOpen(true);
               });
-              setIsAddSessionOpen(true);
             }}
-            onDeleteSession={handleDeleteSession}
-            onOpenAddSession={() => {
-              setEditingSession(null);
-              setIsAddSessionOpen(true);
+            onDeleteSession={(sessionId) => {
+              handleRequireAdmin(() => handleDeleteSession(sessionId));
             }}
+            onOpenAddSession={handleOpenAddSession}
             isAdminUnlocked={isAdminUnlocked}
           />
         )}
@@ -424,10 +485,7 @@ export default function HomePage() {
             sessions={sessions}
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
             onLoadDemoData={handleLoadDemoData}
-            onOpenAddSession={() => {
-              setEditingSession(null);
-              setIsAddSessionOpen(true);
-            }}
+            onOpenAddSession={handleOpenAddSession}
           />
         )}
       </main>
@@ -465,7 +523,7 @@ export default function HomePage() {
         onClose={() => setIsSettingsOpen(false)}
         isAdminUnlocked={isAdminUnlocked}
         onUnlockAdmin={handleUnlockAdmin}
-        onLockAdmin={() => setIsAdminUnlocked(false)}
+        onLockAdmin={handleLockAdmin}
         onSetPin={handleSetPin}
         hasAdminPin={Boolean(config.adminPin)}
         players={players}
@@ -484,6 +542,16 @@ export default function HomePage() {
         onUpdateRelegationConfig={handleUpdateRelegation}
         isFeltTheme={isFeltTheme}
         onToggleTheme={handleToggleTheme}
+      />
+
+      {/* MODAL 4: PIN UNLOCK MODAL */}
+      <PinUnlockModal
+        isOpen={isPinModalOpen}
+        onClose={() => {
+          setIsPinModalOpen(false);
+          setPendingAdminAction(null);
+        }}
+        onUnlock={handlePinModalSuccess}
       />
     </div>
   );

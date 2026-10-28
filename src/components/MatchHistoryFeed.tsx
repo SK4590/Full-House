@@ -192,22 +192,24 @@ export function MatchHistoryFeed({
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-1.5">
-                  <button
-                    onClick={() => onEditSession(session)}
-                    className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-300 transition cursor-pointer"
-                    title="Edit session"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => onDeleteSession(session.id)}
-                    className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-800/80 hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-400 hover:text-rose-400 transition cursor-pointer"
-                    title="Delete session"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                {isAdminUnlocked && (
+                  <div className="flex items-center space-x-1.5">
+                    <button
+                      onClick={() => onEditSession(session)}
+                      className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-300 transition cursor-pointer"
+                      title="Edit session"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => onDeleteSession(session.id)}
+                      className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-800/80 hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                      title="Delete session"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Notes callout if present */}
