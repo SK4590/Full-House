@@ -42,12 +42,20 @@ export function LeagueTable({
   return (
     <div className="space-y-3.5">
       {/* Standings Header & Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0d0f17] p-3 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md shadow-lg">
-        {/* Title & Mobile View Switch */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 bg-[#0d0f17] p-3.5 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md shadow-lg">
+        {/* Creative Title Lockup: STANDINGS 2026 CHAMPIONSHIP */}
         <div className="flex items-center justify-between sm:justify-start space-x-3">
-          <h2 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white">
-            Standings
-          </h2>
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="w-1.5 h-8 sm:h-9 bg-gradient-to-b from-amber-400 via-amber-500 to-amber-600 rounded-full shrink-0" />
+            <div>
+              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.22em] text-amber-400 font-display block leading-tight">
+                2026 CHAMPIONSHIP
+              </span>
+              <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white uppercase leading-none mt-0.5">
+                STANDINGS
+              </h1>
+            </div>
+          </div>
 
           {/* Mobile view switch toggle (Cards vs Table) */}
           <div className="flex md:hidden items-center bg-slate-900 p-0.5 rounded-xl border border-slate-800 shrink-0">
@@ -78,7 +86,7 @@ export function LeagueTable({
           </div>
         </div>
 
-        {/* Filters Controls - Responsive for mobile */}
+        {/* Filters Controls - Optimized for Phone & Desktop */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           {/* Season Selector */}
           <div className="flex items-center space-x-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 shrink-0 min-h-[38px]">
@@ -107,9 +115,9 @@ export function LeagueTable({
             <button
               onClick={() => onChangeDateFilter("all")}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-medium transition cursor-pointer text-center active:scale-95 text-xs",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "all"
-                  ? "bg-blue-600 text-white font-semibold shadow-xs"
+                  ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
@@ -118,9 +126,9 @@ export function LeagueTable({
             <button
               onClick={() => onChangeDateFilter("season")}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-medium transition cursor-pointer text-center active:scale-95 text-xs",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "season"
-                  ? "bg-blue-600 text-white font-semibold shadow-xs"
+                  ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
@@ -129,9 +137,9 @@ export function LeagueTable({
             <button
               onClick={() => onChangeDateFilter("month")}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-medium transition cursor-pointer text-center active:scale-95 text-xs",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "month"
-                  ? "bg-blue-600 text-white font-semibold shadow-xs"
+                  ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-400 hover:text-slate-200"
               )}
             >
@@ -150,7 +158,7 @@ export function LeagueTable({
           <div className="space-y-1">
             <h3 className="text-base sm:text-lg font-bold font-display text-white">No Standings Yet</h3>
             <p className="text-xs text-slate-400 max-w-md mx-auto">
-              Your league table is currently empty. Record your first game night or load realistic demo data to see the live table in action.
+              Your championship table is currently empty. Record your first game night or load realistic demo data to see the table in action.
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -289,7 +297,7 @@ export function LeagueTable({
                       {formatWinRate(item.winRate)}
                     </td>
 
-                    {/* Form (Last 5) - Circular Badges (W / P / L) */}
+                    {/* Form (Last 5) - Circular Badges (W = Win, P = Podium, L = Loss) */}
                     <td className="py-3.5 px-4 text-center">
                       <div className="flex items-center justify-center space-x-1.5">
                         {item.form.length === 0 ? (
@@ -300,10 +308,10 @@ export function LeagueTable({
                               key={fIdx}
                               title={`${
                                 f.result === "W"
-                                  ? "Won (1st)"
+                                  ? "Win"
                                   : f.result === "P"
-                                  ? "2nd/3rd Place"
-                                  : "Lost"
+                                  ? "Podium"
+                                  : "Loss"
                               } • ${new Date(f.date).toLocaleDateString()}`}
                               className={cn(
                                 "w-[22px] h-[22px] rounded-full flex items-center justify-center font-black text-[10px] select-none transition-transform duration-150 hover:scale-125 cursor-default shadow-xs",
@@ -323,31 +331,6 @@ export function LeagueTable({
               </tbody>
             </table>
           </div>
-
-          {/* Desktop Legend Footer - Form Guide Only */}
-          <div className="px-5 py-3 bg-[#080a10] border-t border-slate-800/80 text-xs text-slate-400 flex items-center justify-end select-none">
-            <div className="flex items-center gap-3 text-[11px]">
-              <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Form Guide:</span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-4 rounded-full bg-emerald-600 text-white font-black text-[9px] flex items-center justify-center">
-                  W
-                </span>
-                <span className="text-slate-300">Win (1st)</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-4 rounded-full bg-slate-700 text-slate-200 font-black text-[9px] flex items-center justify-center border border-slate-600/40">
-                  P
-                </span>
-                <span className="text-slate-300">2nd / 3rd</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-4 rounded-full bg-rose-600 text-white font-black text-[9px] flex items-center justify-center">
-                  L
-                </span>
-                <span className="text-slate-300">Loss</span>
-              </span>
-            </div>
-          </div>
         </div>
       )}
 
@@ -355,7 +338,7 @@ export function LeagueTable({
       {/* MOBILE PHONE OPTIMIZED STANDINGS (md:hidden)                   */}
       {/* ============================================================== */}
       {standings.length > 0 && (
-        <div className="md:hidden space-y-2.5">
+        <div className="md:hidden space-y-2">
           {/* OPTION A: Rich Mobile Cards (Default) */}
           {mobileMode === "cards" && (
             <div className="space-y-2">
@@ -422,13 +405,14 @@ export function LeagueTable({
                     </div>
                   </div>
 
-                  {/* Right: Form Badges & Points */}
+                  {/* Right: Form Badges & Points (W = Win, P = Podium, L = Loss) */}
                   <div className="flex items-center space-x-2.5 shrink-0">
                     {/* Form badges (last 3-4 matches) */}
                     <div className="flex items-center space-x-1">
                       {item.form.slice(-3).map((f, fIdx) => (
                         <span
                           key={fIdx}
+                          title={`${f.result === "W" ? "Win" : f.result === "P" ? "Podium" : "Loss"}`}
                           className={cn(
                             "w-[20px] h-[20px] rounded-full flex items-center justify-center text-[9px] font-black select-none shadow-xs",
                             f.result === "W" && "bg-emerald-600 text-white",
@@ -459,7 +443,7 @@ export function LeagueTable({
             </div>
           )}
 
-          {/* OPTION B: Compact Premier League Table for Mobile */}
+          {/* OPTION B: Compact Table for Mobile */}
           {mobileMode === "table" && (
             <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-[#0c0e14] shadow-xl no-scrollbar touch-scroll-x">
               <table className="w-full text-left border-collapse min-w-[500px]">
@@ -523,6 +507,7 @@ export function LeagueTable({
                           {item.form.slice(-3).map((f, fIdx) => (
                             <span
                               key={fIdx}
+                              title={`${f.result === "W" ? "Win" : f.result === "P" ? "Podium" : "Loss"}`}
                               className={cn(
                                 "w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black select-none",
                                 f.result === "W" && "bg-emerald-600 text-white",
@@ -541,29 +526,6 @@ export function LeagueTable({
               </table>
             </div>
           )}
-
-          {/* Mobile Clean Legend - Form Guide Only */}
-          <div className="p-3 bg-[#0d0f17] rounded-xl border border-slate-800 text-[11px] text-slate-400 flex items-center justify-center gap-3 select-none">
-            <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Form:</span>
-            <span className="flex items-center gap-1">
-              <span className="w-3.5 h-3.5 rounded-full bg-emerald-600 text-white font-black text-[8px] flex items-center justify-center">
-                W
-              </span>
-              <span>Win</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-3.5 h-3.5 rounded-full bg-slate-700 text-slate-200 font-black text-[8px] flex items-center justify-center">
-                P
-              </span>
-              <span>2nd/3rd</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-3.5 h-3.5 rounded-full bg-rose-600 text-white font-black text-[8px] flex items-center justify-center">
-                L
-              </span>
-              <span>Loss</span>
-            </span>
-          </div>
         </div>
       )}
     </div>
