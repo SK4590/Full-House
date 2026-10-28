@@ -252,31 +252,31 @@ export function PlayerProfileModal({
 
         {/* Modal Scrollable Body */}
         <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 no-scrollbar">
-          {/* 1. Form Guide Badges */}
+          {/* 1. Last 5 Matches Badges */}
           {standing && (
-            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-                  Recent Form (Last 5 Games)
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 font-display block">
+                  Last 5 Matches
                 </span>
-                <p className="text-[11px] text-slate-500">
-                  Chronological from left to right
-                </p>
+                <span className="text-[11px] text-slate-500">
+                  Oldest to newest
+                </span>
               </div>
 
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2 self-start sm:self-auto">
                 {standing.form.length === 0 ? (
-                  <span className="text-xs text-slate-500">No form history</span>
+                  <span className="text-xs text-slate-500">–</span>
                 ) : (
                   standing.form.map((f, i) => (
                     <span
                       key={i}
-                      title={`Finish #${f.position} on ${formatDate(f.date)}`}
+                      title={`${f.result === "W" ? "Win" : f.result === "P" ? "Podium" : "Loss"} • ${formatDate(f.date)}`}
                       className={cn(
-                        "w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs uppercase shadow-sm cursor-help",
-                        f.result === "W" && "bg-emerald-500 text-slate-950",
-                        f.result === "P" && "bg-amber-500 text-slate-950",
-                        f.result === "L" && "bg-slate-800 text-slate-400 border border-slate-700"
+                        "w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs select-none shadow-xs transition-transform hover:scale-110 cursor-help",
+                        f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
+                        f.result === "P" && "bg-slate-700 text-slate-200 border border-slate-600/40",
+                        f.result === "L" && "bg-rose-600 text-white shadow-rose-600/30"
                       )}
                     >
                       {f.result}
@@ -410,14 +410,22 @@ export function PlayerProfileModal({
               Stats Per Game Type
             </h4>
             <div className="overflow-x-auto no-scrollbar touch-scroll-x rounded-xl border border-slate-800">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
+              <table className="w-full text-left text-xs table-fixed">
+                <colgroup>
+                  <col className="w-auto" />
+                  <col className="w-14" />
+                  <col className="w-14" />
+                  <col className="w-16" />
+                  <col className="w-16" />
+                  <col className="w-20" />
+                </colgroup>
+                <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px] select-none">
                   <tr>
                     <th className="py-2.5 px-3">Game</th>
-                    <th className="py-2.5 px-2 text-center">Played</th>
-                    <th className="py-2.5 px-2 text-center text-emerald-400">Won</th>
-                    <th className="py-2.5 px-2 text-center">Win %</th>
-                    <th className="py-2.5 px-2 text-center text-amber-400">Points</th>
+                    <th className="py-2.5 px-2 text-center" title="Matches Played">MP</th>
+                    <th className="py-2.5 px-2 text-center text-emerald-400" title="Matches Won">W</th>
+                    <th className="py-2.5 px-2 text-center" title="Win Rate %">Win %</th>
+                    <th className="py-2.5 px-2 text-center text-amber-400 font-bold" title="Points">Pts</th>
                     <th className="py-2.5 px-2 text-center">Best Finish</th>
                   </tr>
                 </thead>
@@ -431,23 +439,23 @@ export function PlayerProfileModal({
                   ) : (
                     perGameStats.map((stat) => (
                       <tr key={stat.game.id}>
-                        <td className="py-2.5 px-3 font-semibold text-slate-200 flex items-center space-x-1.5">
+                        <td className="py-2.5 px-3 font-semibold text-slate-200 flex items-center space-x-1.5 font-display truncate">
                           <span>{stat.game.icon}</span>
-                          <span>{stat.game.name}</span>
+                          <span className="truncate">{stat.game.name}</span>
                         </td>
-                        <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums font-display">
                           {stat.played}
                         </td>
-                        <td className="py-2.5 px-2 text-center font-bold text-emerald-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center font-bold text-emerald-400 tabular-nums font-display">
                           {stat.won}
                         </td>
-                        <td className="py-2.5 px-2 text-center tabular-nums">
+                        <td className="py-2.5 px-2 text-center tabular-nums font-display">
                           {formatWinRate(stat.winRate)}
                         </td>
-                        <td className="py-2.5 px-2 text-center font-bold text-amber-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center font-bold text-amber-400 tabular-nums font-display">
                           {stat.points}
                         </td>
-                        <td className="py-2.5 px-2 text-center text-slate-300">
+                        <td className="py-2.5 px-2 text-center text-slate-300 font-display">
                           {stat.bestFinish ? `#${stat.bestFinish}` : "-"}
                         </td>
                       </tr>
