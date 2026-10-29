@@ -293,173 +293,163 @@ export function LeagueTable({
             </div>
           )}
 
-          {/* MASTER CHAMPIONSHIP TABLE (Default on Mobile & All Screens) */}
+          {/* MASTER CHAMPIONSHIP TABLE - Zero Horizontal Scroll, No Dividing Lines */}
           <div className={cn(
-            "overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0c0e14]/95 backdrop-blur-xl shadow-2xl",
+            "overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c0e14]/95 backdrop-blur-xl shadow-2xl",
             mobileMode === "cards" ? "hidden md:block" : "block"
           )}>
-            <div className="overflow-x-auto touch-pan-x no-scrollbar">
-              <table className="w-full text-left border-collapse table-fixed min-w-[670px]">
-                {/* Mathematical Column Widths - Never Squish Player Name */}
-                <colgroup>
-                  <col className="w-12" />
-                  <col className="w-auto" />
-                  <col className="w-11" />
-                  <col className="w-10" />
-                  <col className="w-10" />
-                  <col className="w-10" />
-                  <col className="w-10" />
-                  <col className="w-14" />
-                  <col className="w-16" />
-                  <col className="w-36" />
-                </colgroup>
+            <table className="w-full text-left border-collapse table-auto">
+              {/* Table Header */}
+              <thead className="bg-[#080a10] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
+                <tr>
+                  <th className="py-3 px-2 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
+                  <th className="py-3 px-2 sm:px-4 text-left">Player</th>
+                  <th className="py-3 px-1 sm:px-2 text-center w-8 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
+                  <th className="py-3 px-1 sm:px-2 text-center w-7 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
+                  <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="2nd Place Finishes">2ND</th>
+                  <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="3rd Place Finishes">3RD</th>
+                  <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-9 whitespace-nowrap" title="Losses">L</th>
+                  <th className="py-3 px-1.5 sm:px-3 text-center text-white font-black w-9 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
+                  <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-14 whitespace-nowrap" title="Win Rate %">Win %</th>
+                  <th className="py-3 px-1.5 sm:px-3 text-center w-[88px] sm:w-32 whitespace-nowrap" title="Recent Matches (Last 5)">LAST 5</th>
+                </tr>
+              </thead>
 
-                {/* Table Header */}
-                <thead className="bg-[#080a10] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/90 sticky top-0 z-20 select-none">
-                  <tr>
-                    <th className="py-3 px-2 text-center sticky left-0 bg-[#080a10] z-30 shadow-xs">Pos</th>
-                    <th className="py-3 px-3 text-left sticky left-12 bg-[#080a10] z-30 border-r border-slate-800/90 shadow-md min-w-[170px]">Player</th>
-                    <th className="py-3 px-2 text-center" title="Matches Played">MP</th>
-                    <th className="py-3 px-2 text-center" title="Matches Won">W</th>
-                    <th className="py-3 px-2 text-center" title="2nd Place Finishes">2ND</th>
-                    <th className="py-3 px-2 text-center" title="3rd Place Finishes">3RD</th>
-                    <th className="py-3 px-2 text-center" title="Losses">L</th>
-                    <th className="py-3 px-2.5 text-center text-white font-black" title="Total Points">Pts</th>
-                    <th className="py-3 px-2 text-center" title="Win Rate %">Win %</th>
-                    <th className="py-3 px-3 text-center" title="Recent Matches (Oldest to Newest)">LAST 5</th>
-                  </tr>
-                </thead>
+              {/* Table Body */}
+              <tbody className="divide-y divide-slate-800/50 text-xs sm:text-sm">
+                {standings.map((item) => (
+                  <tr
+                    key={item.player.id}
+                    onClick={() => onSelectPlayer(item.player.id)}
+                    className="group transition-colors duration-150 cursor-pointer hover:bg-slate-800/40 active:bg-slate-800/60"
+                  >
+                    {/* Position Number & Movement Delta */}
+                    <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center font-bold whitespace-nowrap">
+                      <div className="flex items-center justify-center space-x-0.5 sm:space-x-1">
+                        <span
+                          className={cn(
+                            "font-black tabular-nums text-xs sm:text-sm font-display",
+                            item.rank === 1 ? "text-amber-400" :
+                            item.rank === 2 ? "text-slate-200" :
+                            item.rank === 3 ? "text-amber-600" :
+                            "text-slate-400"
+                          )}
+                        >
+                          {item.rank}
+                        </span>
+                        <span className="w-2.5 sm:w-3 flex items-center justify-center text-[9px] sm:text-[10px]">
+                          {item.rankChange > 0 ? (
+                            <span className="text-emerald-400 font-bold" title={`Climbed ${item.rankChange} places`}>
+                              ▲
+                            </span>
+                          ) : item.rankChange < 0 ? (
+                            <span className="text-rose-400 font-bold" title={`Dropped ${Math.abs(item.rankChange)} places`}>
+                              ▼
+                            </span>
+                          ) : (
+                            <span className="text-slate-600 font-bold">–</span>
+                          )}
+                        </span>
+                      </div>
+                    </td>
 
-                {/* Table Body */}
-                <tbody className="divide-y divide-slate-800/60 text-xs sm:text-sm">
-                  {standings.map((item) => (
-                    <tr
-                      key={item.player.id}
-                      onClick={() => onSelectPlayer(item.player.id)}
-                      className="group transition-colors duration-150 cursor-pointer border-b border-slate-800/60 hover:bg-slate-800/40 active:bg-slate-800/60"
-                    >
-                      {/* Position Number & Movement Delta (Sticky on Mobile) */}
-                      <td className="py-3 px-2 text-center font-bold sticky left-0 bg-[#0c0e14] z-10">
-                        <div className="flex items-center justify-center space-x-1">
-                          <span
-                            className={cn(
-                              "font-black tabular-nums text-sm font-display",
-                              item.rank === 1 ? "text-amber-400" :
-                              item.rank === 2 ? "text-slate-200" :
-                              item.rank === 3 ? "text-amber-600" :
-                              "text-slate-400"
-                            )}
-                          >
-                            {item.rank}
-                          </span>
-                          <span className="w-3 flex items-center justify-center text-[10px]">
-                            {item.rankChange > 0 ? (
-                              <span className="text-emerald-400 font-bold" title={`Climbed ${item.rankChange} places`}>
-                                ▲
-                              </span>
-                            ) : item.rankChange < 0 ? (
-                              <span className="text-rose-400 font-bold" title={`Dropped ${Math.abs(item.rankChange)} places`}>
-                                ▼
-                              </span>
-                            ) : (
-                              <span className="text-slate-600 font-bold">–</span>
-                            )}
-                          </span>
+                    {/* Player Avatar, Name & Streak */}
+                    <td className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">
+                      <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
+                        <div
+                          className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-sm border border-slate-700/80 shadow-xs shrink-0 ring-1 ring-slate-800"
+                          style={{ backgroundColor: `${item.player.color}24` }}
+                        >
+                          {item.player.avatar || "🃏"}
                         </div>
-                      </td>
-
-                      {/* Player Avatar, Name & Streak (Sticky on Mobile, Guaranteed >= 170px) */}
-                      <td className="py-3 px-3 text-left sticky left-12 bg-[#0c0e14] z-10 border-r border-slate-800/80 shadow-md min-w-[170px]">
-                        <div className="flex items-center space-x-2.5 min-w-0 pr-1">
-                          <div
-                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm border border-slate-700/80 shadow-xs shrink-0 ring-1 ring-slate-800"
-                            style={{ backgroundColor: `${item.player.color}24` }}
-                          >
-                            {item.player.avatar || "🃏"}
-                          </div>
-                          <div className="flex items-center space-x-1.5 min-w-0 flex-1">
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <div className="flex items-center space-x-1.5 min-w-0">
                             <span className="font-bold text-slate-100 font-display text-xs sm:text-sm group-hover:text-blue-400 transition-colors truncate">
                               {item.player.name}
                             </span>
                             {item.currentStreak >= 2 && (
-                              <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-400 bg-amber-950/70 border border-amber-500/30 px-1.5 py-0.2 rounded-full font-bold shrink-0">
-                                <Flame className="w-2.5 h-2.5 mr-0.5 fill-amber-400" />
+                              <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-400 bg-amber-950/70 border border-amber-500/30 px-1 py-0.2 rounded-full font-bold shrink-0">
+                                <Flame className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-0.5 fill-amber-400" />
                                 {item.currentStreak}
                               </span>
                             )}
                           </div>
+                          {/* Secondary info shown directly under name on mobile portrait */}
+                          <span className="text-[10px] text-slate-400 font-medium sm:hidden block truncate mt-0.5">
+                            {item.second} 2ND • {item.third} 3RD • {formatWinRate(item.winRate)}
+                          </span>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      {/* Matches Played */}
-                      <td className="py-3 px-2 text-center text-slate-300 font-semibold tabular-nums font-display">
-                        {item.played}
-                      </td>
+                    {/* Matches Played */}
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                      {item.played}
+                    </td>
 
-                      {/* Wins */}
-                      <td className="py-3 px-2 text-center text-slate-300 font-semibold tabular-nums font-display">
-                        {item.won}
-                      </td>
+                    {/* Wins */}
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                      {item.won}
+                    </td>
 
-                      {/* 2ND places */}
-                      <td className="py-3 px-2 text-center text-slate-400 font-semibold tabular-nums font-display">
-                        {item.second}
-                      </td>
+                    {/* 2ND places (Tablet & Desktop) */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                      {item.second}
+                    </td>
 
-                      {/* 3RD places */}
-                      <td className="py-3 px-2 text-center text-slate-400 font-semibold tabular-nums font-display">
-                        {item.third}
-                      </td>
+                    {/* 3RD places (Tablet & Desktop) */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                      {item.third}
+                    </td>
 
-                      {/* Losses */}
-                      <td className="py-3 px-2 text-center text-slate-400 font-semibold tabular-nums font-display">
-                        {item.lost}
-                      </td>
+                    {/* Losses (Tablet & Desktop) */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                      {item.lost}
+                    </td>
 
-                      {/* Points (Prominently Highlighted) */}
-                      <td className="py-3 px-2 text-center font-black text-white text-[15px] sm:text-base tabular-nums font-display tracking-tight bg-slate-800/10">
-                        {item.points}
-                      </td>
+                    {/* Points (Prominently Highlighted) */}
+                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-800/10 whitespace-nowrap">
+                      {item.points}
+                    </td>
 
-                      {/* Win % */}
-                      <td className="py-3 px-2 text-center text-xs text-slate-400 tabular-nums font-semibold font-display">
-                        {formatWinRate(item.winRate)}
-                      </td>
+                    {/* Win % (Tablet & Desktop) */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-[11px] sm:text-xs text-slate-400 tabular-nums font-semibold font-display whitespace-nowrap">
+                      {formatWinRate(item.winRate)}
+                    </td>
 
-                      {/* Form (Last 5) - Circular Badges */}
-                      <td className="py-3 px-3 text-center">
-                        <div className="flex items-center justify-center space-x-1.5">
-                          {item.form.length === 0 ? (
-                            <span className="text-xs text-slate-600">–</span>
-                          ) : (
-                            item.form.slice(-5).map((f, fIdx) => (
-                              <span
-                                key={fIdx}
-                                title={`${
-                                  f.result === "W"
-                                    ? "Win"
-                                    : f.result === "P"
-                                    ? "Podium"
-                                    : "Loss"
-                                } • ${new Date(f.date).toLocaleDateString()}`}
-                                className={cn(
-                                  "w-[22px] h-[22px] rounded-full flex items-center justify-center font-black text-[10px] select-none transition-transform duration-150 hover:scale-125 cursor-default shadow-xs",
-                                  f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
-                                  f.result === "P" && "bg-slate-700 text-slate-200 border border-slate-600/50",
-                                  f.result === "L" && "bg-rose-600 text-white shadow-rose-600/30"
-                                )}
-                              >
-                                {f.result === "W" ? "W" : f.result === "P" ? "P" : "L"}
-                              </span>
-                            ))
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    {/* Form (Last 5) - Circular Badges */}
+                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center whitespace-nowrap">
+                      <div className="flex items-center justify-center space-x-1 sm:space-x-1.5">
+                        {item.form.length === 0 ? (
+                          <span className="text-xs text-slate-600">–</span>
+                        ) : (
+                          item.form.slice(-5).map((f, fIdx) => (
+                            <span
+                              key={fIdx}
+                              title={`${
+                                f.result === "W"
+                                  ? "Win"
+                                  : f.result === "P"
+                                  ? "Podium"
+                                  : "Loss"
+                              } • ${new Date(f.date).toLocaleDateString()}`}
+                              className={cn(
+                                "w-4 h-4 sm:w-[20px] sm:h-[20px] rounded-full flex items-center justify-center font-black text-[8px] sm:text-[9.5px] select-none transition-transform duration-150 hover:scale-125 cursor-default shadow-xs",
+                                f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
+                                f.result === "P" && "bg-slate-700 text-slate-200 border border-slate-600/50",
+                                f.result === "L" && "bg-rose-600 text-white shadow-rose-600/30"
+                              )}
+                            >
+                              {f.result === "W" ? "W" : f.result === "P" ? "P" : "L"}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

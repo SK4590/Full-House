@@ -12,6 +12,8 @@ import {
   X,
   Palette,
   Sparkles,
+  List,
+  LayoutGrid,
 } from "lucide-react";
 import {
   LineChart,
@@ -64,6 +66,7 @@ export function GameStandings({
   const [pos2Points, setPos2Points] = useState(2);
   const [pos3Points, setPos3Points] = useState(1);
   const [isCreatingGame, setIsCreatingGame] = useState(false);
+  const [mobileMode, setMobileMode] = useState<"table" | "cards">("table");
 
   const currentGame =
     activeGames.find((g) => g.id === selectedGameId) || activeGames[0];
@@ -357,128 +360,156 @@ export function GameStandings({
 
       {/* Game Standings Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/70 backdrop-blur-md shadow-xl">
-        <div className="px-5 py-3.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
-          <h3 className="font-display font-bold text-sm text-slate-200 flex items-center gap-2">
-            <span>{currentGame.icon}</span>
-            <span>{currentGame.name} Standings</span>
-          </h3>
-          <span className="text-xs text-slate-400">
-            {gameStandings.length} Players Ranked
-          </span>
-        </div>
+        <div className="px-4 sm:px-5 py-3.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <h3 className="font-display font-bold text-sm text-slate-200 flex items-center gap-2">
+              <span>{currentGame.icon}</span>
+              <span>{currentGame.name} Standings</span>
+            </h3>
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              ({gameStandings.length} Players)
+            </span>
+          </div>
 
-        {/* Mobile Stacked Cards (< md screens) - Two-Row Symmetric Cards */}
-        <div className="md:hidden p-3 space-y-2.5">
-          {gameStandings.length === 0 ? (
-            <div className="py-8 text-center text-slate-500 text-xs">
-              No matches played for this game yet.
-            </div>
-          ) : (
-            gameStandings.map((item) => (
-              <div
-                key={item.player.id}
-                onClick={() => onSelectPlayer(item.player.id)}
+          <div className="flex items-center gap-2">
+            {/* Mobile Switch: Table vs Cards */}
+            <div className="flex md:hidden items-center bg-slate-900 p-0.5 rounded-xl border border-slate-800 shrink-0">
+              <button
+                onClick={() => setMobileMode("table")}
                 className={cn(
-                  "p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5",
-                  item.rank === 1
-                    ? "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-[#0e111a] to-[#0e111a] shadow-amber-500/5"
-                    : "border-slate-800/80 bg-[#0e111a] hover:border-slate-700/80"
+                  "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer",
+                  mobileMode === "table"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "text-slate-400 hover:text-slate-200"
                 )}
+                title="Table View"
               >
-                {/* Row 1: Pos + Avatar + Name + Streak + Points */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center space-x-2.5 min-w-0">
-                    <span
-                      className={cn(
-                        "font-display font-black tabular-nums text-sm shrink-0 w-6 text-center",
-                        item.rank === 1 ? "text-amber-400" :
-                        item.rank === 2 ? "text-slate-200" :
-                        item.rank === 3 ? "text-amber-600" :
-                        "text-slate-400"
-                      )}
-                    >
-                      {item.rank}
-                    </span>
-
-                    <div
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
-                      style={{ backgroundColor: `${item.player.color}24` }}
-                    >
-                      {item.player.avatar || "🃏"}
-                    </div>
-
-                    <div className="flex items-center space-x-1.5 min-w-0">
-                      <span className="font-display font-bold text-[14px] text-slate-100 tracking-tight truncate">
-                        {item.player.name}
-                      </span>
-                      {item.currentStreak >= 2 && (
-                        <span className="text-[10px] text-amber-400 font-bold shrink-0 flex items-center">
-                          🔥{item.currentStreak}W
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-baseline space-x-1 shrink-0">
-                    <span className="text-lg font-black text-white tabular-nums tracking-tight font-display">
-                      {item.points}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">
-                      pts
-                    </span>
-                  </div>
-                </div>
-
-                {/* Row 2: Detailed Stats & Win % */}
-                <div className="flex items-center justify-between border-t border-slate-800/60 pt-2 text-xs">
-                  <div className="text-[11px] text-slate-400 flex items-center space-x-1.5 font-medium">
-                    <span>{item.played} MP</span>
-                    <span>•</span>
-                    <span>{item.won} W</span>
-                    <span>•</span>
-                    <span>{item.second} 2ND</span>
-                    <span>•</span>
-                    <span>{item.third} 3RD</span>
-                    <span>•</span>
-                    <span>{item.lost} L</span>
-                  </div>
-
-                  <span className="text-slate-300 font-semibold font-display text-[11px] shrink-0">
-                    {formatWinRate(item.winRate)}
-                  </span>
-                </div>
-              </div>
-            ))
-          )}
+                <List className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setMobileMode("cards")}
+                className={cn(
+                  "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer",
+                  mobileMode === "cards"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "text-slate-400 hover:text-slate-200"
+                )}
+                title="Cards View"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <span className="text-xs text-slate-400 sm:hidden">
+              {gameStandings.length} Ranked
+            </span>
+          </div>
         </div>
 
-        {/* Desktop & Tablet Table (>= md screens) - Fixed Symmetry & Never Squish Player */}
-        <div className="hidden md:block overflow-x-auto touch-pan-x no-scrollbar">
-          <table className="w-full text-left border-collapse table-fixed min-w-[670px]">
-            <colgroup>
-              <col className="w-12" />
-              <col className="w-auto" />
-              <col className="w-11" />
-              <col className="w-10" />
-              <col className="w-10" />
-              <col className="w-10" />
-              <col className="w-10" />
-              <col className="w-14" />
-              <col className="w-16" />
-              <col className="w-24" />
-            </colgroup>
-            <thead className="bg-[#0e1017] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 sticky top-0 z-20 select-none">
+        {/* Mobile Stacked Cards (Visible ONLY when user chooses cards on mobile) */}
+        {mobileMode === "cards" && (
+          <div className="md:hidden p-3 space-y-2.5">
+            {gameStandings.length === 0 ? (
+              <div className="py-8 text-center text-slate-500 text-xs">
+                No matches played for this game yet.
+              </div>
+            ) : (
+              gameStandings.map((item) => (
+                <div
+                  key={item.player.id}
+                  onClick={() => onSelectPlayer(item.player.id)}
+                  className={cn(
+                    "p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5",
+                    item.rank === 1
+                      ? "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-[#0e111a] to-[#0e111a] shadow-amber-500/5"
+                      : "border-slate-800/80 bg-[#0e111a] hover:border-slate-700/80"
+                  )}
+                >
+                  {/* Row 1: Pos + Avatar + Name + Streak + Points */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <span
+                        className={cn(
+                          "font-display font-black tabular-nums text-sm shrink-0 w-6 text-center",
+                          item.rank === 1 ? "text-amber-400" :
+                          item.rank === 2 ? "text-slate-200" :
+                          item.rank === 3 ? "text-amber-600" :
+                          "text-slate-400"
+                        )}
+                      >
+                        {item.rank}
+                      </span>
+
+                      <div
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
+                        style={{ backgroundColor: `${item.player.color}24` }}
+                      >
+                        {item.player.avatar || "🃏"}
+                      </div>
+
+                      <div className="flex items-center space-x-1.5 min-w-0">
+                        <span className="font-display font-bold text-[14px] text-slate-100 tracking-tight truncate">
+                          {item.player.name}
+                        </span>
+                        {item.currentStreak >= 2 && (
+                          <span className="text-[10px] text-amber-400 font-bold shrink-0 flex items-center">
+                            🔥{item.currentStreak}W
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-baseline space-x-1 shrink-0">
+                      <span className="text-lg font-black text-white tabular-nums tracking-tight font-display">
+                        {item.points}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">
+                        pts
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Detailed Stats & Win % */}
+                  <div className="flex items-center justify-between border-t border-slate-800/60 pt-2 text-xs">
+                    <div className="text-[11px] text-slate-400 flex items-center space-x-1.5 font-medium">
+                      <span>{item.played} MP</span>
+                      <span>•</span>
+                      <span>{item.won} W</span>
+                      <span>•</span>
+                      <span>{item.second} 2ND</span>
+                      <span>•</span>
+                      <span>{item.third} 3RD</span>
+                      <span>•</span>
+                      <span>{item.lost} L</span>
+                    </div>
+
+                    <span className="text-slate-300 font-semibold font-display text-[11px] shrink-0">
+                      {formatWinRate(item.winRate)}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Master Game Standings Table - Zero Horizontal Scroll, No Dividing Lines */}
+        <div className={cn(
+          "w-full",
+          mobileMode === "cards" ? "hidden md:block" : "block"
+        )}>
+          <table className="w-full text-left border-collapse table-auto">
+            <thead className="bg-[#0e1017] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
               <tr>
-                <th className="py-3 px-2 text-center sticky left-0 bg-[#0e1017] z-30 shadow-xs">Pos</th>
-                <th className="py-3 px-3 text-left sticky left-12 bg-[#0e1017] z-30 border-r border-slate-800/80 shadow-md min-w-[170px]">Player</th>
-                <th className="py-3 px-2 text-center" title="Matches Played">MP</th>
-                <th className="py-3 px-2 text-center" title="Matches Won">W</th>
-                <th className="py-3 px-2 text-center" title="2nd Place Finishes">2ND</th>
-                <th className="py-3 px-2 text-center" title="3rd Place Finishes">3RD</th>
-                <th className="py-3 px-2 text-center" title="Losses">L</th>
-                <th className="py-3 px-2.5 text-center text-white font-black" title="Total Points">Pts</th>
-                <th className="py-3 px-2 text-center" title="Win Rate %">Win %</th>
-                <th className="py-3 px-3 text-center" title="Active Winning Streak">Streak</th>
+                <th className="py-3 px-2 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
+                <th className="py-3 px-2 sm:px-4 text-left">Player</th>
+                <th className="py-3 px-1 sm:px-2 text-center w-8 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
+                <th className="py-3 px-1 sm:px-2 text-center w-7 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
+                <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="2nd Place Finishes">2ND</th>
+                <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="3rd Place Finishes">3RD</th>
+                <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-9 whitespace-nowrap" title="Losses">L</th>
+                <th className="py-3 px-1.5 sm:px-3 text-center text-white font-black w-9 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
+                <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-14 whitespace-nowrap" title="Win Rate %">Win %</th>
+                <th className="py-3 px-2 sm:px-3 text-center w-14 sm:w-20 whitespace-nowrap" title="Active Winning Streak">Streak</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-xs sm:text-sm">
@@ -493,11 +524,12 @@ export function GameStandings({
                   <tr
                     key={item.player.id}
                     onClick={() => onSelectPlayer(item.player.id)}
-                    className="group hover:bg-slate-800/40 transition-colors cursor-pointer border-b border-slate-800/60"
+                    className="group hover:bg-slate-800/40 transition-colors cursor-pointer"
                   >
-                    <td className="py-3 px-2 text-center font-bold sticky left-0 bg-[#13151b] z-10">
+                    {/* Pos */}
+                    <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center font-bold whitespace-nowrap">
                       <span className={cn(
-                        "font-black tabular-nums text-sm font-display",
+                        "font-black tabular-nums text-xs sm:text-sm font-display",
                         item.rank === 1 ? "text-amber-400" :
                         item.rank === 2 ? "text-slate-200" :
                         item.rank === 3 ? "text-amber-600" :
@@ -506,47 +538,71 @@ export function GameStandings({
                         {item.rank}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-left sticky left-12 bg-[#13151b] z-10 border-r border-slate-800/80 shadow-md min-w-[170px]">
-                      <div className="flex items-center space-x-2.5 min-w-0 pr-1">
+
+                    {/* Player */}
+                    <td className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">
+                      <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
                         <div
-                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
+                          className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
                           style={{ backgroundColor: `${item.player.color}25` }}
                         >
                           {item.player.avatar || "🃏"}
                         </div>
-                        <span className="font-semibold text-slate-100 group-hover:text-blue-400 transition-colors font-display text-xs sm:text-sm truncate">
-                          {item.player.name}
-                        </span>
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="font-semibold text-slate-100 group-hover:text-blue-400 transition-colors font-display text-xs sm:text-sm truncate">
+                            {item.player.name}
+                          </span>
+                          {/* Secondary info shown directly under name on mobile portrait */}
+                          <span className="text-[10px] text-slate-400 font-medium sm:hidden block truncate mt-0.5">
+                            {item.second} 2ND • {item.third} 3RD • {formatWinRate(item.winRate)}
+                          </span>
+                        </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-3 text-center text-slate-300 font-semibold tabular-nums font-display">
+
+                    {/* MP */}
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.played}
                     </td>
-                    <td className="py-3.5 px-3 text-center text-slate-300 font-semibold tabular-nums font-display">
+
+                    {/* W */}
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.won}
                     </td>
-                    <td className="py-3.5 px-3 text-center text-slate-400 font-semibold tabular-nums font-display">
+
+                    {/* 2ND */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.second}
                     </td>
-                    <td className="py-3.5 px-3 text-center text-slate-400 font-semibold tabular-nums font-display">
+
+                    {/* 3RD */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.third}
                     </td>
-                    <td className="py-3.5 px-3 text-center text-slate-400 font-semibold tabular-nums font-display">
+
+                    {/* L */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.lost}
                     </td>
-                    <td className="py-3.5 px-4 text-center font-black text-white text-[15px] tabular-nums font-display tracking-tight">
+
+                    {/* Pts */}
+                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-800/10 whitespace-nowrap">
                       {item.points}
                     </td>
-                    <td className="py-3.5 px-3 text-center text-xs font-semibold text-slate-400 tabular-nums font-display">
+
+                    {/* Win % */}
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-[11px] sm:text-xs font-semibold text-slate-400 tabular-nums font-display whitespace-nowrap">
                       {formatWinRate(item.winRate)}
                     </td>
-                    <td className="py-3.5 px-4 text-center text-xs">
+
+                    {/* Streak */}
+                    <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center whitespace-nowrap">
                       {item.currentStreak >= 2 ? (
-                        <span className="inline-flex items-center text-[10px] bg-amber-950/70 border border-amber-500/30 text-amber-400 font-bold px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center text-[9px] sm:text-[10px] bg-amber-950/70 border border-amber-500/30 text-amber-400 font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                           🔥 {item.currentStreak}W
                         </span>
                       ) : (
-                        <span className="text-slate-600 font-bold">-</span>
+                        <span className="text-slate-600 font-bold text-xs">-</span>
                       )}
                     </td>
                   </tr>

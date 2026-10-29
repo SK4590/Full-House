@@ -409,53 +409,45 @@ export function PlayerProfileModal({
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Stats Per Game Type
             </h4>
-            <div className="overflow-x-auto no-scrollbar touch-scroll-x rounded-xl border border-slate-800">
-              <table className="w-full text-left text-xs table-fixed">
-                <colgroup>
-                  <col className="w-auto" />
-                  <col className="w-14" />
-                  <col className="w-14" />
-                  <col className="w-16" />
-                  <col className="w-16" />
-                  <col className="w-20" />
-                </colgroup>
-                <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px] select-none">
+            <div className="rounded-xl border border-slate-800/80 overflow-hidden">
+              <table className="w-full text-left text-xs border-collapse table-auto">
+                <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[10px] sm:text-[11px] select-none">
                   <tr>
-                    <th className="py-2.5 px-3">Game</th>
-                    <th className="py-2.5 px-2 text-center" title="Matches Played">MP</th>
-                    <th className="py-2.5 px-2 text-center text-emerald-400" title="Matches Won">W</th>
-                    <th className="py-2.5 px-2 text-center" title="Win Rate %">Win %</th>
-                    <th className="py-2.5 px-2 text-center text-amber-400 font-bold" title="Points">Pts</th>
-                    <th className="py-2.5 px-2 text-center">Best Finish</th>
+                    <th className="py-2.5 px-2.5 sm:px-3 text-left">Game</th>
+                    <th className="py-2.5 px-1 sm:px-2 text-center whitespace-nowrap" title="Matches Played">MP</th>
+                    <th className="py-2.5 px-1 sm:px-2 text-center text-emerald-400 whitespace-nowrap" title="Matches Won">W</th>
+                    <th className="py-2.5 px-1 sm:px-2 text-center whitespace-nowrap" title="Win Rate %">Win %</th>
+                    <th className="py-2.5 px-1.5 sm:px-2 text-center text-amber-400 font-bold whitespace-nowrap" title="Points">Pts</th>
+                    <th className="py-2.5 px-1.5 sm:px-2 text-center whitespace-nowrap">Best</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800 bg-slate-900/50">
                   {perGameStats.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-4 text-center text-slate-500">
+                      <td colSpan={6} className="py-4 text-center text-slate-500 text-xs">
                         No matches recorded yet.
                       </td>
                     </tr>
                   ) : (
                     perGameStats.map((stat) => (
                       <tr key={stat.game.id}>
-                        <td className="py-2.5 px-3 font-semibold text-slate-200 flex items-center space-x-1.5 font-display truncate">
+                        <td className="py-2.5 px-2.5 sm:px-3 font-semibold text-slate-200 flex items-center space-x-1.5 font-display truncate">
                           <span>{stat.game.icon}</span>
                           <span className="truncate">{stat.game.name}</span>
                         </td>
-                        <td className="py-2.5 px-2 text-center text-slate-400 tabular-nums font-display">
+                        <td className="py-2.5 px-1 sm:px-2 text-center text-slate-400 tabular-nums font-display whitespace-nowrap">
                           {stat.played}
                         </td>
-                        <td className="py-2.5 px-2 text-center font-bold text-emerald-400 tabular-nums font-display">
+                        <td className="py-2.5 px-1 sm:px-2 text-center font-bold text-emerald-400 tabular-nums font-display whitespace-nowrap">
                           {stat.won}
                         </td>
-                        <td className="py-2.5 px-2 text-center tabular-nums font-display">
+                        <td className="py-2.5 px-1 sm:px-2 text-center tabular-nums font-display text-[11px] whitespace-nowrap">
                           {formatWinRate(stat.winRate)}
                         </td>
-                        <td className="py-2.5 px-2 text-center font-bold text-amber-400 tabular-nums font-display">
+                        <td className="py-2.5 px-1.5 sm:px-2 text-center font-bold text-amber-400 tabular-nums font-display whitespace-nowrap">
                           {stat.points}
                         </td>
-                        <td className="py-2.5 px-2 text-center text-slate-300 font-display">
+                        <td className="py-2.5 px-1.5 sm:px-2 text-center text-slate-300 font-display whitespace-nowrap text-xs">
                           {stat.bestFinish ? `#${stat.bestFinish}` : "-"}
                         </td>
                       </tr>

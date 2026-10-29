@@ -203,10 +203,10 @@ export function Navigation({
       <button
         onClick={onOpenAddSession}
         id="btn-floating-add-session"
-        className="fixed right-3.5 sm:right-5 bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] landscape:bottom-3 landscape:right-3 lg:hidden z-30 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
+        className="fixed right-3.5 sm:right-5 bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] landscape:bottom-[calc(env(safe-area-inset-bottom,0px)+3.6rem)] landscape:right-3.5 lg:hidden z-30 w-11 h-11 sm:w-12 sm:h-12 landscape:w-10 landscape:h-10 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
         title="Record New Game Match (+)"
       >
-        <Plus className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
+        <Plus className="w-5 h-5 sm:w-6 sm:h-6 landscape:w-4.5 landscape:h-4.5 stroke-[2.5]" />
       </button>
 
       {/* Mobile Sticky Bottom Navigation Bar with Safe Area */}
