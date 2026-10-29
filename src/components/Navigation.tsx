@@ -199,14 +199,14 @@ export function Navigation({
         </div>
       </header>
 
-      {/* Floating Action Button (Universal '+' button) */}
+      {/* Floating Action Button (Mobile '+' button, hidden on desktop since sidebar has Record Match) */}
       <button
         onClick={onOpenAddSession}
         id="btn-floating-add-session"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] lg:bottom-8 lg:right-8 z-50 w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
+        className="fixed right-3.5 sm:right-5 bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] landscape:bottom-3 landscape:right-3 lg:hidden z-30 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
         title="Record New Game Match (+)"
       >
-        <Plus className="w-6 h-6 stroke-[2.5]" />
+        <Plus className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
       </button>
 
       {/* Mobile Sticky Bottom Navigation Bar with Safe Area */}

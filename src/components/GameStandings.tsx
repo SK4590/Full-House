@@ -452,36 +452,36 @@ export function GameStandings({
           )}
         </div>
 
-        {/* Desktop & Tablet Table (>= md screens) - Fixed Symmetry */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse table-fixed">
+        {/* Desktop & Tablet Table (>= md screens) - Fixed Symmetry & Never Squish Player */}
+        <div className="hidden md:block overflow-x-auto touch-pan-x no-scrollbar">
+          <table className="w-full text-left border-collapse table-fixed min-w-[670px]">
             <colgroup>
-              <col className="w-14" />
+              <col className="w-12" />
               <col className="w-auto" />
+              <col className="w-11" />
+              <col className="w-10" />
+              <col className="w-10" />
+              <col className="w-10" />
+              <col className="w-10" />
+              <col className="w-14" />
               <col className="w-16" />
-              <col className="w-16" />
-              <col className="w-16" />
-              <col className="w-16" />
-              <col className="w-16" />
-              <col className="w-20" />
-              <col className="w-20" />
               <col className="w-24" />
             </colgroup>
-            <thead className="bg-[#0e1017] text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 sticky top-0 z-10 select-none">
+            <thead className="bg-[#0e1017] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 sticky top-0 z-20 select-none">
               <tr>
-                <th className="py-3.5 pl-4 pr-2 text-left">Pos</th>
-                <th className="py-3.5 px-4 text-left">Player</th>
-                <th className="py-3.5 px-3 text-center" title="Matches Played">MP</th>
-                <th className="py-3.5 px-3 text-center" title="Matches Won">W</th>
-                <th className="py-3.5 px-3 text-center" title="2nd Place Finishes">2ND</th>
-                <th className="py-3.5 px-3 text-center" title="3rd Place Finishes">3RD</th>
-                <th className="py-3.5 px-3 text-center" title="Losses">L</th>
-                <th className="py-3.5 px-4 text-center text-white font-black" title="Total Points">Pts</th>
-                <th className="py-3.5 px-3 text-center" title="Win Rate %">Win %</th>
-                <th className="py-3.5 px-4 text-center" title="Active Winning Streak">Streak</th>
+                <th className="py-3 px-2 text-center sticky left-0 bg-[#0e1017] z-30 shadow-xs">Pos</th>
+                <th className="py-3 px-3 text-left sticky left-12 bg-[#0e1017] z-30 border-r border-slate-800/80 shadow-md min-w-[170px]">Player</th>
+                <th className="py-3 px-2 text-center" title="Matches Played">MP</th>
+                <th className="py-3 px-2 text-center" title="Matches Won">W</th>
+                <th className="py-3 px-2 text-center" title="2nd Place Finishes">2ND</th>
+                <th className="py-3 px-2 text-center" title="3rd Place Finishes">3RD</th>
+                <th className="py-3 px-2 text-center" title="Losses">L</th>
+                <th className="py-3 px-2.5 text-center text-white font-black" title="Total Points">Pts</th>
+                <th className="py-3 px-2 text-center" title="Win Rate %">Win %</th>
+                <th className="py-3 px-3 text-center" title="Active Winning Streak">Streak</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-sm">
+            <tbody className="divide-y divide-slate-800/60 text-xs sm:text-sm">
               {gameStandings.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-8 text-center text-slate-500 text-xs">
@@ -495,7 +495,7 @@ export function GameStandings({
                     onClick={() => onSelectPlayer(item.player.id)}
                     className="group hover:bg-slate-800/40 transition-colors cursor-pointer border-b border-slate-800/60"
                   >
-                    <td className="py-3.5 pl-4 pr-2 text-left">
+                    <td className="py-3 px-2 text-center font-bold sticky left-0 bg-[#13151b] z-10">
                       <span className={cn(
                         "font-black tabular-nums text-sm font-display",
                         item.rank === 1 ? "text-amber-400" :
@@ -506,15 +506,15 @@ export function GameStandings({
                         {item.rank}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center space-x-3">
+                    <td className="py-3 px-3 text-left sticky left-12 bg-[#13151b] z-10 border-r border-slate-800/80 shadow-md min-w-[170px]">
+                      <div className="flex items-center space-x-2.5 min-w-0 pr-1">
                         <div
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shrink-0"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
                           style={{ backgroundColor: `${item.player.color}25` }}
                         >
                           {item.player.avatar || "🃏"}
                         </div>
-                        <span className="font-semibold text-slate-100 group-hover:text-blue-400 transition-colors font-display truncate">
+                        <span className="font-semibold text-slate-100 group-hover:text-blue-400 transition-colors font-display text-xs sm:text-sm truncate">
                           {item.player.name}
                         </span>
                       </div>
