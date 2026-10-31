@@ -39,6 +39,7 @@ yarn-error.log*
 *.db-journal
 *.sqlite
 dev.db
+backup*.json
 # vercel
 .vercel
 

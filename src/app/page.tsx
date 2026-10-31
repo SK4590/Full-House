@@ -285,6 +285,20 @@ export default function HomePage() {
     }
   };
 
+  const handleDeletePlayer = async (playerId: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const res = await fetch(`/api/players?id=${playerId}&permanent=true`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, error: data.error || "Failed to delete player" };
+      }
+      await fetchLeagueData();
+      return { success: true };
+    } catch {
+      return { success: false, error: "Network error while deleting player" };
+    }
+  };
+
   // Add Game Type
   const handleAddNewGameType = async (gameData: any): Promise<any> => {
     try {
@@ -310,6 +324,20 @@ export default function HomePage() {
       return true;
     } catch {
       return false;
+    }
+  };
+
+  const handleDeleteGameType = async (gameId: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const res = await fetch(`/api/games?id=${gameId}&permanent=true`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, error: data.error || "Failed to delete game" };
+      }
+      await fetchLeagueData();
+      return { success: true };
+    } catch {
+      return { success: false, error: "Network error while deleting game" };
     }
   };
 
@@ -533,8 +561,10 @@ export default function HomePage() {
         onClearAllData={handleClearAllData}
         onSavePlayer={handleSavePlayer}
         onArchivePlayer={handleArchivePlayer}
+        onDeletePlayer={handleDeletePlayer}
         onSaveGameType={handleAddNewGameType}
         onArchiveGameType={handleArchiveGameType}
+        onDeleteGameType={handleDeleteGameType}
         onCreateSeason={handleCreateSeason}
         onSetActiveSeason={handleSetActiveSeason}
         showRelegation={config.showRelegation}

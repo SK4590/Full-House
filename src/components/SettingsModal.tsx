@@ -39,8 +39,10 @@ interface SettingsModalProps {
   onClearAllData: () => Promise<void>;
   onSavePlayer: (playerData: any) => Promise<boolean>;
   onArchivePlayer: (playerId: string) => Promise<boolean>;
+  onDeletePlayer?: (playerId: string) => Promise<{ success: boolean; error?: string }>;
   onSaveGameType: (gameData: any) => Promise<boolean>;
   onArchiveGameType: (gameId: string) => Promise<boolean>;
+  onDeleteGameType?: (gameId: string) => Promise<{ success: boolean; error?: string }>;
   onCreateSeason: (name: string, makeActive: boolean) => Promise<boolean>;
   onSetActiveSeason: (seasonId: string) => Promise<boolean>;
   showRelegation?: boolean;
@@ -66,8 +68,10 @@ export function SettingsModal({
   onClearAllData,
   onSavePlayer,
   onArchivePlayer,
+  onDeletePlayer,
   onSaveGameType,
   onArchiveGameType,
+  onDeleteGameType,
   onCreateSeason,
   onSetActiveSeason,
   showRelegation,
@@ -487,6 +491,28 @@ export function SettingsModal({
                         >
                           <Archive className="w-3 h-3" />
                         </button>
+
+                        {onDeletePlayer && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (hasAdminPin && !isAdminUnlocked) {
+                                setActiveTab("security");
+                                return;
+                              }
+                              if (confirm(`Permanently remove "${p.name}"? This cannot be undone.`)) {
+                                const res = await onDeletePlayer(p.id);
+                                if (!res.success && res.error) {
+                                  alert(res.error);
+                                }
+                              }
+                            }}
+                            className="p-1 rounded bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 cursor-pointer transition"
+                            title="Permanently delete player"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -524,19 +550,43 @@ export function SettingsModal({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (hasAdminPin && !isAdminUnlocked) {
-                          setActiveTab("security");
-                          return;
-                        }
-                        onArchiveGameType(game.id);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
-                    >
-                      {game.archived ? "Restore" : "Archive"}
-                    </button>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (hasAdminPin && !isAdminUnlocked) {
+                            setActiveTab("security");
+                            return;
+                          }
+                          onArchiveGameType(game.id);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer transition"
+                      >
+                        {game.archived ? "Restore" : "Archive"}
+                      </button>
+
+                      {onDeleteGameType && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (hasAdminPin && !isAdminUnlocked) {
+                              setActiveTab("security");
+                              return;
+                            }
+                            if (confirm(`Permanently remove "${game.name}" from the database? This cannot be undone.`)) {
+                              const res = await onDeleteGameType(game.id);
+                              if (!res.success && res.error) {
+                                alert(res.error);
+                              }
+                            }
+                          }}
+                          className="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 cursor-pointer transition flex items-center justify-center"
+                          title={`Permanently delete ${game.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

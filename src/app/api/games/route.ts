@@ -84,20 +84,39 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Game ID is required" }, { status: 400 });
     }
 
-    if (permanent) {
-      await prisma.gameType.delete({ where: { id } });
-      return NextResponse.json({ success: true, message: "Game type deleted permanently" });
+    const existing = await prisma.gameType.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Game type not found" }, { status: 404 });
     }
 
-    // Soft delete / archive
-    const archived = await prisma.gameType.update({
+    if (permanent) {
+      // Safety guard: Protect database integrity
+      const sessionCount = await prisma.session.count({ where: { gameTypeId: id } });
+      if (sessionCount > 0) {
+        return NextResponse.json(
+          {
+            error: `Cannot permanently delete "${existing.name}": it has ${sessionCount} recorded match session(s). Archive it instead to preserve your match history.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      await prisma.gameType.delete({ where: { id } });
+      return NextResponse.json({
+        success: true,
+        message: `Game type "${existing.name}" deleted permanently`,
+      });
+    }
+
+    // Toggle soft delete / archive
+    const updated = await prisma.gameType.update({
       where: { id },
-      data: { archived: true },
+      data: { archived: !existing.archived },
     });
 
-    return NextResponse.json({ success: true, gameType: archived });
+    return NextResponse.json({ success: true, gameType: updated });
   } catch (error) {
-    console.error("Error archiving game type:", error);
-    return NextResponse.json({ error: "Failed to archive game type" }, { status: 500 });
+    console.error("Error archiving/deleting game type:", error);
+    return NextResponse.json({ error: "Failed to process game type" }, { status: 500 });
   }
 }

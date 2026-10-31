@@ -83,7 +83,7 @@ export async function PUT(request: Request) {
   }
 }
 
-// DELETE archives the player so match history is preserved
+// DELETE archives or permanently deletes the player
 export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -94,20 +94,39 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
     }
 
-    if (permanent) {
-      await prisma.player.delete({ where: { id } });
-      return NextResponse.json({ success: true, message: "Player permanently deleted" });
+    const existing = await prisma.player.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Player not found" }, { status: 404 });
     }
 
-    // Default: Soft delete / archive
-    const archived = await prisma.player.update({
+    if (permanent) {
+      // Safety guard: Protect database integrity
+      const resultsCount = await prisma.result.count({ where: { playerId: id } });
+      if (resultsCount > 0) {
+        return NextResponse.json(
+          {
+            error: `Cannot permanently delete "${existing.name}": this player has ${resultsCount} match record(s). Archive them instead to preserve stats.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      await prisma.player.delete({ where: { id } });
+      return NextResponse.json({
+        success: true,
+        message: `Player "${existing.name}" permanently deleted`,
+      });
+    }
+
+    // Toggle active / archived
+    const updated = await prisma.player.update({
       where: { id },
-      data: { active: false },
+      data: { active: !existing.active },
     });
 
-    return NextResponse.json({ success: true, player: archived });
+    return NextResponse.json({ success: true, player: updated });
   } catch (error) {
-    console.error("Error archiving player:", error);
-    return NextResponse.json({ error: "Failed to archive player" }, { status: 500 });
+    console.error("Error archiving/deleting player:", error);
+    return NextResponse.json({ error: "Failed to process player" }, { status: 500 });
   }
 }
