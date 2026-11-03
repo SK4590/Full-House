@@ -35,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} dark`}>
-      <body className="min-h-screen bg-[#070a13] text-slate-100 antialiased font-sans flex flex-col selection:bg-blue-600/30 selection:text-blue-200">
+    <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} dark`} suppressHydrationWarning>
+      <body className="min-h-screen antialiased font-sans flex flex-col selection:bg-blue-600/30 selection:text-blue-200">
         {children}
       </body>
     </html>

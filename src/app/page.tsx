@@ -44,23 +44,30 @@ export default function HomePage() {
 
   // Admin & Theme State
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
-  const [isFeltTheme, setIsFeltTheme] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [pendingAdminAction, setPendingAdminAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
-    // Purge any stale light-theme class from document
-    if (typeof document !== "undefined") {
-      document.documentElement.classList.remove("light-theme");
+    try {
+      const savedTheme = localStorage.getItem("fullhouse_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+        document.documentElement.classList.toggle("light", savedTheme === "light");
+        document.documentElement.classList.toggle("dark", savedTheme === "dark");
+      } else {
+        document.documentElement.classList.add("dark");
+      }
+    } catch {
       document.documentElement.classList.add("dark");
-
-      try {
-        const storedUnlock = sessionStorage.getItem("full_house_admin_unlocked");
-        if (storedUnlock === "true") {
-          setIsAdminUnlocked(true);
-        }
-      } catch {}
     }
+
+    try {
+      const storedUnlock = sessionStorage.getItem("full_house_admin_unlocked");
+      if (storedUnlock === "true") {
+        setIsAdminUnlocked(true);
+      }
+    } catch {}
   }, []);
 
   // Fetch League Data
@@ -113,16 +120,16 @@ export default function HomePage() {
     fetchLeagueData();
   }, [fetchLeagueData]);
 
-  // Theme toggle (Obsidian Black Lounge vs Monte Carlo Casino Felt)
+  // Theme toggle (Dark Mode vs Light Mode)
   const handleToggleTheme = () => {
-    setIsFeltTheme((prev) => {
-      const next = !prev;
-      if (next) {
-        document.documentElement.classList.add("theme-felt");
-        document.documentElement.classList.remove("light-theme");
-      } else {
-        document.documentElement.classList.remove("theme-felt");
-        document.documentElement.classList.remove("light-theme");
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("fullhouse_theme", next);
+        } catch {}
+        document.documentElement.classList.toggle("light", next === "light");
+        document.documentElement.classList.toggle("dark", next === "dark");
       }
       return next;
     });
@@ -419,8 +426,8 @@ export default function HomePage() {
   const selectedPlayerStanding = standings.find((s) => s.player.id === selectedPlayerId) || null;
 
   return (
-    <div className={cn("flex flex-col lg:flex-row min-h-screen bg-[#070a13] text-slate-100 suit-pattern", isFeltTheme && "theme-felt")}>
-      {/* Navigation (Sidebar on desktop, bottom bar on mobile) */}
+    <div className={cn("min-h-screen suit-pattern", theme)}>
+      {/* Navigation (Fixed desktop sidebar, mobile header + sticky bottom bar) */}
       <Navigation
         currentTab={currentTab}
         onSelectTab={(tab) => {
@@ -439,13 +446,14 @@ export default function HomePage() {
             setIsPinModalOpen(true);
           }
         }}
-        isFeltTheme={isFeltTheme}
+        theme={theme}
         onToggleTheme={handleToggleTheme}
         activeSeasonName={activeSeason?.name}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] lg:pb-12 text-slate-100 overflow-x-hidden">
+      {/* Main Content Area (offset with lg:pl-72 for the fixed desktop sidebar) */}
+      <div className="lg:pl-72 flex-1 flex flex-col min-w-0">
+        <main className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] lg:pb-12 overflow-x-hidden">
         {/* TAB 1: OVERALL LEAGUE VIEW */}
         {currentTab === "league" && (
           <LeagueTable
@@ -519,6 +527,7 @@ export default function HomePage() {
           />
         )}
       </main>
+      </div>
 
       {/* MODAL 1: ADD / RECORD SESSION MODAL */}
       <AddSessionModal
@@ -572,7 +581,7 @@ export default function HomePage() {
         showRelegation={config.showRelegation}
         relegationCount={config.relegationCount}
         onUpdateRelegationConfig={handleUpdateRelegation}
-        isFeltTheme={isFeltTheme}
+        theme={theme}
         onToggleTheme={handleToggleTheme}
       />
 

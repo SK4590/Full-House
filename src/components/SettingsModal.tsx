@@ -20,6 +20,8 @@ import {
   Edit2,
   Archive,
   AlertTriangle,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AvatarPicker } from "@/components/AvatarPicker";
@@ -49,8 +51,7 @@ interface SettingsModalProps {
   showRelegation?: boolean;
   relegationCount?: number;
   onUpdateRelegationConfig?: (show: boolean, count: number) => Promise<void>;
-  isFeltTheme?: boolean;
-  isLightTheme?: boolean;
+  theme?: "dark" | "light";
   onToggleTheme: () => void;
 }
 
@@ -78,7 +79,7 @@ export function SettingsModal({
   showRelegation,
   relegationCount,
   onUpdateRelegationConfig,
-  isFeltTheme,
+  theme = "dark",
   onToggleTheme,
 }: SettingsModalProps) {
   const [activeTab, setActiveTab] = useState<
@@ -339,23 +340,94 @@ export function SettingsModal({
               </div>
 
 
-              {/* Theme Toggle in Settings */}
-              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-slate-200 block">
-                    Casino Atmosphere
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    Currently: {isFeltTheme ? "♣️ Monte Carlo Casino Felt" : "♠️ Obsidian VIP Lounge"}
+              {/* Appearance & Theme Mode */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                      {theme === "light" ? (
+                        <Sun className="w-3.5 h-3.5 text-amber-500" />
+                      ) : (
+                        <Moon className="w-3.5 h-3.5 text-blue-400" />
+                      )}
+                      <span>Appearance & Theme</span>
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Choose between sleek Dark mode or bright, crisp Light mode
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300">
+                    {theme === "light" ? "☀️ Light Mode" : "🌙 Dark Mode"}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={onToggleTheme}
-                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400 border border-slate-700 cursor-pointer"
-                >
-                  Switch to {isFeltTheme ? "Obsidian VIP Lounge" : "Monte Carlo Felt"}
-                </button>
+
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (theme !== "dark") onToggleTheme();
+                    }}
+                    className={cn(
+                      "p-3 rounded-xl border flex items-center justify-between transition cursor-pointer text-left",
+                      theme === "dark"
+                        ? "bg-blue-600/15 border-blue-500/50 text-white shadow-sm ring-1 ring-blue-500/30"
+                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                    )}
+                  >
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <div
+                        className={cn(
+                          "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border",
+                          theme === "dark"
+                            ? "bg-blue-600/20 border-blue-500/40 text-blue-400"
+                            : "bg-slate-800 border-slate-700 text-slate-400"
+                        )}
+                      >
+                        <Moon className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="truncate">
+                        <span className="text-xs font-bold block truncate">Dark Mode</span>
+                        <span className="text-[10px] text-slate-400 block truncate">Obsidian Night</span>
+                      </div>
+                    </div>
+                    {theme === "dark" && (
+                      <span className="w-2 h-2 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (theme !== "light") onToggleTheme();
+                    }}
+                    className={cn(
+                      "p-3 rounded-xl border flex items-center justify-between transition cursor-pointer text-left",
+                      theme === "light"
+                        ? "bg-amber-500/15 border-amber-500/50 text-slate-900 font-bold shadow-sm ring-1 ring-amber-500/30"
+                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                    )}
+                  >
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <div
+                        className={cn(
+                          "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border",
+                          theme === "light"
+                            ? "bg-amber-500/20 border-amber-500/40 text-amber-500"
+                            : "bg-slate-800 border-slate-700 text-slate-400"
+                        )}
+                      >
+                        <Sun className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="truncate">
+                        <span className="text-xs font-bold block truncate">Light Mode</span>
+                        <span className="text-[10px] text-slate-400 block truncate">Daylight Clean</span>
+                      </div>
+                    </div>
+                    {theme === "light" && (
+                      <span className="w-2 h-2 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50 shrink-0" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           )}

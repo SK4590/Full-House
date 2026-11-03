@@ -422,8 +422,8 @@ export function GameStandings({
                   className={cn(
                     "p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5",
                     item.rank === 1
-                      ? "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-[#0e111a] to-[#0e111a] shadow-amber-500/5"
-                      : "border-slate-800/80 bg-[#0e111a] hover:border-slate-700/80"
+                      ? "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-slate-900 to-slate-900 shadow-amber-500/5"
+                      : "border-slate-800/80 bg-slate-900/80 hover:border-slate-700/80"
                   )}
                 >
                   {/* Row 1: Pos + Avatar + Name + Streak + Points */}
@@ -432,10 +432,10 @@ export function GameStandings({
                       <span
                         className={cn(
                           "font-display font-black tabular-nums text-sm shrink-0 w-6 text-center",
-                          item.rank === 1 ? "text-amber-400" :
-                          item.rank === 2 ? "text-slate-200" :
-                          item.rank === 3 ? "text-amber-600" :
-                          "text-slate-400"
+                          item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
+                          item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
+                          item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
+                          "text-slate-500 dark:text-slate-400"
                         )}
                       >
                         {item.rank}
@@ -500,7 +500,7 @@ export function GameStandings({
           mobileMode === "cards" ? "hidden md:block" : "block"
         )}>
           <table className="w-full text-left border-collapse table-auto">
-            <thead className="bg-[#0e1017] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
+            <thead className="bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
               <tr>
                 <th className="py-3 px-2 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
                 <th className="py-3 px-2 sm:px-4 text-left">Player</th>
@@ -532,10 +532,10 @@ export function GameStandings({
                     <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center font-bold whitespace-nowrap">
                       <span className={cn(
                         "font-black tabular-nums text-xs sm:text-sm font-display",
-                        item.rank === 1 ? "text-amber-400" :
-                        item.rank === 2 ? "text-slate-200" :
-                        item.rank === 3 ? "text-amber-600" :
-                        "text-slate-400"
+                        item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
+                        item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
+                        item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
+                        "text-slate-500 dark:text-slate-400"
                       )}>
                         {item.rank}
                       </span>

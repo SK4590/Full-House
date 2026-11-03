@@ -12,8 +12,7 @@ interface NavigationProps {
   onOpenAddSession: () => void;
   isAdminUnlocked: boolean;
   onToggleAdminModal: () => void;
-  isFeltTheme?: boolean;
-  isLightTheme?: boolean;
+  theme?: "dark" | "light";
   onToggleTheme: () => void;
   activeSeasonName?: string;
 }
@@ -24,7 +23,7 @@ export function Navigation({
   onOpenAddSession,
   isAdminUnlocked,
   onToggleAdminModal,
-  isFeltTheme,
+  theme = "dark",
   onToggleTheme,
   activeSeasonName,
 }: NavigationProps) {
@@ -38,8 +37,8 @@ export function Navigation({
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-72 bg-slate-950/90 border-r border-slate-800/80 backdrop-blur-xl h-screen sticky top-0 p-5 z-40 justify-between select-none">
+      {/* Desktop Sidebar - Fixed to left viewport so it never scrolls awkwardly */}
+      <aside className="hidden lg:flex flex-col fixed top-0 bottom-0 left-0 w-72 bg-slate-950/95 border-r border-slate-800/80 backdrop-blur-xl h-screen p-5 z-40 justify-between select-none overflow-y-auto no-scrollbar">
         <div className="space-y-6">
           {/* Logo & Brand Header */}
           <div className="flex items-center space-x-3 cursor-pointer group" onClick={() => onSelectTab("league")}>
@@ -139,14 +138,18 @@ export function Navigation({
               </span>
             </button>
 
-            {/* Atmosphere / Theme Toggle */}
+            {/* Dark / Light Mode Toggle */}
             <button
               onClick={onToggleTheme}
               id="btn-theme-toggle"
-              className="w-7 h-7 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-950 flex items-center justify-center text-xs transition cursor-pointer"
-              title={isFeltTheme ? "Switch to Obsidian Black" : "Switch to Monte Carlo Felt"}
+              className="w-8 h-8 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-950/80 flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:text-white"
+              title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
             >
-              <span className="select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
+              {theme === "light" ? (
+                <Moon className="w-4 h-4 text-blue-400" />
+              ) : (
+                <Sun className="w-4 h-4 text-amber-400" />
+              )}
             </button>
           </div>
         </div>
@@ -186,15 +189,14 @@ export function Navigation({
           {/* Theme toggle mobile */}
           <button
             onClick={onToggleTheme}
-            className={cn(
-              "w-8 h-8 rounded-xl border flex items-center justify-center active:scale-90 transition-transform cursor-pointer",
-              isFeltTheme
-                ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-400"
-                : "bg-slate-900 border-slate-800 text-slate-300"
-            )}
-            title={isFeltTheme ? "Switch to Obsidian Black Lounge" : "Switch to Monte Carlo Casino Felt"}
+            className="w-9 h-9 rounded-xl border border-slate-800 bg-slate-900 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+            title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
           >
-            <span className="text-xs select-none">{isFeltTheme ? "♣️" : "♠️"}</span>
+            {theme === "light" ? (
+              <Moon className="w-4 h-4 text-blue-400" />
+            ) : (
+              <Sun className="w-4 h-4 text-amber-400" />
+            )}
           </button>
         </div>
       </header>

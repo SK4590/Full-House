@@ -42,7 +42,7 @@ export function LeagueTable({
   return (
     <div className="space-y-3.5">
       {/* Standings Header & Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 bg-[#0d0f17] p-3.5 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md shadow-lg">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 bg-slate-900/80 p-3.5 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md shadow-lg">
         {/* Creative Title Lockup: STANDINGS 2026 CHAMPIONSHIP */}
         <div className="flex items-center justify-between sm:justify-start space-x-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -151,7 +151,7 @@ export function LeagueTable({
 
       {/* Empty State */}
       {standings.length === 0 && !isLoading && (
-        <div className="text-center py-12 sm:py-16 px-4 bg-[#0d0f17]/80 rounded-2xl border border-dashed border-slate-800 space-y-4">
+        <div className="text-center py-12 sm:py-16 px-4 bg-slate-900/50 rounded-2xl border border-dashed border-slate-800 space-y-4">
           <div className="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center text-xl mx-auto shadow-inner text-blue-400">
             ♠️
           </div>
@@ -190,7 +190,7 @@ export function LeagueTable({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="p-3.5 rounded-2xl border border-slate-800/80 bg-[#0e111a] hover:border-slate-700/80 transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5"
+                  className="p-3.5 rounded-2xl border border-slate-800/80 bg-slate-900/80 hover:border-slate-700/80 transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5"
                 >
                   {/* Card Top Row: Pos + Avatar + Name + Points */}
                   <div className="flex items-center justify-between gap-3">
@@ -200,21 +200,21 @@ export function LeagueTable({
                         <span
                           className={cn(
                             "font-black tabular-nums text-sm font-display",
-                            item.rank === 1 ? "text-amber-400" :
-                            item.rank === 2 ? "text-slate-200" :
-                            item.rank === 3 ? "text-amber-600" :
-                            "text-slate-400"
+                            item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
+                            item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
+                            item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
+                            "text-slate-500 dark:text-slate-400"
                           )}
                         >
                           {item.rank}
                         </span>
                         <span className="text-[10px]">
                           {item.rankChange > 0 ? (
-                            <span className="text-emerald-400 font-black">▲</span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-black">▲</span>
                           ) : item.rankChange < 0 ? (
-                            <span className="text-rose-400 font-black">▼</span>
+                            <span className="text-rose-600 dark:text-rose-400 font-black">▼</span>
                           ) : (
-                            <span className="text-slate-600 font-bold">–</span>
+                            <span className="text-slate-400 dark:text-slate-600 font-bold">–</span>
                           )}
                         </span>
                       </div>
@@ -233,8 +233,8 @@ export function LeagueTable({
                           {item.player.name}
                         </span>
                         {item.currentStreak >= 2 && (
-                          <span className="text-[10px] text-amber-400 shrink-0 font-bold flex items-center">
-                            <Flame className="w-2.5 h-2.5 fill-amber-400 mr-0.5" />
+                          <span className="text-[10px] text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full shrink-0 font-bold flex items-center">
+                            <Flame className="w-2.5 h-2.5 fill-amber-500 dark:fill-amber-400 mr-0.5" />
                             {item.currentStreak}
                           </span>
                         )}
@@ -295,12 +295,12 @@ export function LeagueTable({
 
           {/* MASTER CHAMPIONSHIP TABLE - Zero Horizontal Scroll, No Dividing Lines */}
           <div className={cn(
-            "overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c0e14]/95 backdrop-blur-xl shadow-2xl",
+            "overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/70 backdrop-blur-md shadow-xl",
             mobileMode === "cards" ? "hidden md:block" : "block"
           )}>
             <table className="w-full text-left border-collapse table-auto">
               {/* Table Header */}
-              <thead className="bg-[#080a10] text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
+              <thead className="bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
                 <tr>
                   <th className="py-3 px-2 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
                   <th className="py-3 px-2 sm:px-4 text-left">Player</th>
@@ -329,25 +329,25 @@ export function LeagueTable({
                         <span
                           className={cn(
                             "font-black tabular-nums text-xs sm:text-sm font-display",
-                            item.rank === 1 ? "text-amber-400" :
-                            item.rank === 2 ? "text-slate-200" :
-                            item.rank === 3 ? "text-amber-600" :
-                            "text-slate-400"
+                            item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
+                            item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
+                            item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
+                            "text-slate-500 dark:text-slate-400"
                           )}
                         >
                           {item.rank}
                         </span>
                         <span className="w-2.5 sm:w-3 flex items-center justify-center text-[9px] sm:text-[10px]">
                           {item.rankChange > 0 ? (
-                            <span className="text-emerald-400 font-bold" title={`Climbed ${item.rankChange} places`}>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-bold" title={`Climbed ${item.rankChange} places`}>
                               ▲
                             </span>
                           ) : item.rankChange < 0 ? (
-                            <span className="text-rose-400 font-bold" title={`Dropped ${Math.abs(item.rankChange)} places`}>
+                            <span className="text-rose-600 dark:text-rose-400 font-bold" title={`Dropped ${Math.abs(item.rankChange)} places`}>
                               ▼
                             </span>
                           ) : (
-                            <span className="text-slate-600 font-bold">–</span>
+                            <span className="text-slate-400 dark:text-slate-600 font-bold">–</span>
                           )}
                         </span>
                       </div>
@@ -368,8 +368,8 @@ export function LeagueTable({
                               {item.player.name}
                             </span>
                             {item.currentStreak >= 2 && (
-                              <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-400 bg-amber-950/70 border border-amber-500/30 px-1 py-0.2 rounded-full font-bold shrink-0">
-                                <Flame className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-0.5 fill-amber-400" />
+                              <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full font-bold shrink-0">
+                                <Flame className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-0.5 fill-amber-500 dark:fill-amber-400" />
                                 {item.currentStreak}
                               </span>
                             )}
