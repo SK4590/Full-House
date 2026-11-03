@@ -54,6 +54,13 @@ export function LeagueTable({
               <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white uppercase leading-none mt-0.5">
                 STANDINGS
               </h1>
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block mt-1">
+                {dateFilter === "month"
+                  ? `📅 ${new Date().toLocaleString("default", { month: "long", year: "numeric" })} Leaderboard`
+                  : selectedSeasonId || dateFilter === "season"
+                  ? `🏆 ${seasons.find((s) => s.id === selectedSeasonId)?.name || "Season"}`
+                  : "🌐 All-Time Leaderboard"}
+              </span>
             </div>
           </div>
 
@@ -93,10 +100,16 @@ export function LeagueTable({
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="text-slate-400 shrink-0">Season:</span>
             <select
-              value={selectedSeasonId || "all"}
-              onChange={(e) =>
-                onSelectSeason(e.target.value === "all" ? null : e.target.value)
-              }
+              value={selectedSeasonId || (dateFilter === "season" ? (seasons.find((s) => s.isActive)?.id || "all") : "all")}
+              onChange={(e) => {
+                const val = e.target.value === "all" ? null : e.target.value;
+                onSelectSeason(val);
+                if (val) {
+                  onChangeDateFilter("season");
+                } else {
+                  onChangeDateFilter("all");
+                }
+              }}
               className="bg-transparent text-slate-100 font-semibold focus:outline-none cursor-pointer pr-1 w-full sm:w-auto truncate"
             >
               <option value="all" className="bg-slate-900 text-slate-100">
@@ -113,10 +126,13 @@ export function LeagueTable({
           {/* Date Scope Filter Tabs */}
           <div className="flex items-center space-x-0.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs shrink-0 min-h-[38px] w-full sm:w-auto">
             <button
-              onClick={() => onChangeDateFilter("all")}
+              onClick={() => {
+                onSelectSeason(null);
+                onChangeDateFilter("all");
+              }}
               className={cn(
                 "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
-                dateFilter === "all"
+                dateFilter === "all" && !selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
@@ -124,10 +140,14 @@ export function LeagueTable({
               All Time
             </button>
             <button
-              onClick={() => onChangeDateFilter("season")}
+              onClick={() => {
+                const active = seasons.find((s) => s.isActive) || seasons[0];
+                if (active) onSelectSeason(active.id);
+                onChangeDateFilter("season");
+              }}
               className={cn(
                 "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
-                dateFilter === "season"
+                dateFilter === "season" || selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
@@ -135,7 +155,10 @@ export function LeagueTable({
               Season
             </button>
             <button
-              onClick={() => onChangeDateFilter("month")}
+              onClick={() => {
+                onSelectSeason(null);
+                onChangeDateFilter("month");
+              }}
               className={cn(
                 "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "month"
@@ -143,7 +166,7 @@ export function LeagueTable({
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >
-              Month
+              This Month
             </button>
           </div>
         </div>

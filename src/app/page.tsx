@@ -75,11 +75,20 @@ export default function HomePage() {
     try {
       setIsLoading(true);
       const params = new URLSearchParams();
-      if (selectedSeasonId) params.append("seasonId", selectedSeasonId);
+      if (selectedSeasonId) {
+        params.append("seasonId", selectedSeasonId);
+      } else if (dateFilter === "season") {
+        const activeSeason = seasons.find((s) => s.isActive) || (config.activeSeasonId ? seasons.find((s) => s.id === config.activeSeasonId) : null) || seasons[0];
+        if (activeSeason) {
+          params.append("seasonId", activeSeason.id);
+        }
+      }
 
       if (dateFilter === "month") {
-        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-        params.append("startDate", thirtyDaysAgo.toISOString());
+        // Filter to current calendar month (from 1st of month at 00:00:00 local time)
+        const now = new Date();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+        params.append("startDate", startOfMonth.toISOString());
       }
 
       const res = await fetch(`/api/league?${params.toString()}`);
@@ -114,7 +123,7 @@ export default function HomePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedSeasonId, dateFilter]);
+  }, [selectedSeasonId, dateFilter, seasons, config]);
 
   useEffect(() => {
     fetchLeagueData();
