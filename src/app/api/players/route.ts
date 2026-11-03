@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PLAYER_COLORS, SUIT_COLORS } from "@/lib/constants";
 
 export async function GET() {
   try {
@@ -41,11 +42,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "A player with this name already exists" }, { status: 400 });
     }
 
+    const totalCount = await prisma.player.count();
+    const fallbackColor =
+      (avatar && SUIT_COLORS[avatar.trim()]) ||
+      PLAYER_COLORS[totalCount % PLAYER_COLORS.length];
+
     const player = await prisma.player.create({
       data: {
         name: name.trim(),
         avatar: avatar?.trim() || "🃏",
-        color: color || "#10b981",
+        color: color || fallbackColor,
         active: true,
       },
     });

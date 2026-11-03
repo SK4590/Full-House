@@ -339,13 +339,15 @@ export function GameStandings({
                   }}
                 />
                 {chartPlayers.map((cp, idx) => {
-                  const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899"];
+                  const colors = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4"];
+                  const allSame = chartPlayers.length > 1 && chartPlayers.every(p => p.player.color?.toLowerCase() === chartPlayers[0].player.color?.toLowerCase());
+                  const strokeColor = allSame ? colors[idx % colors.length] : (cp.player.color || colors[idx % colors.length]);
                   return (
                     <Line
                       key={cp.player.id}
                       type="monotone"
                       dataKey={cp.player.name}
-                      stroke={cp.player.color || colors[idx % colors.length]}
+                      stroke={strokeColor}
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                       activeDot={{ r: 5 }}

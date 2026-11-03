@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AvatarPicker } from "@/components/AvatarPicker";
+import { PLAYER_COLORS } from "@/lib/constants";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -98,7 +99,9 @@ export function SettingsModal({
   const [editingPlayer, setEditingPlayer] = useState<any | null>(null);
   const [playerName, setPlayerName] = useState("");
   const [playerAvatar, setPlayerAvatar] = useState("🃏");
-  const [playerColor, setPlayerColor] = useState("#10b981");
+  const [playerColor, setPlayerColor] = useState(
+    PLAYER_COLORS[players.length % PLAYER_COLORS.length] || "#3b82f6"
+  );
 
   // Season creation state
   const [newSeasonName, setNewSeasonName] = useState("");
@@ -150,6 +153,7 @@ export function SettingsModal({
 
     setEditingPlayer(null);
     setPlayerName("");
+    setPlayerColor(PLAYER_COLORS[(players.length + 1) % PLAYER_COLORS.length] || "#3b82f6");
   };
 
   const handleSeasonSubmit = async (e: React.FormEvent) => {
@@ -408,23 +412,56 @@ export function SettingsModal({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
-                  <div className="flex items-center space-x-2 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center space-x-2 text-xs flex-wrap">
                     <span className="text-slate-400">Color:</span>
-                    <input
-                      type="color"
-                      value={playerColor}
-                      onChange={(e) => setPlayerColor(e.target.value)}
-                      className="w-8 h-8 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
-                    />
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {PLAYER_COLORS.slice(0, 8).map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setPlayerColor(c)}
+                          className={cn(
+                            "w-5 h-5 rounded-full transition-transform cursor-pointer border",
+                            playerColor.toLowerCase() === c.toLowerCase()
+                              ? "scale-125 border-white ring-2 ring-white/20"
+                              : "border-transparent hover:scale-110 opacity-70 hover:opacity-100"
+                          )}
+                          style={{ backgroundColor: c }}
+                          title={c}
+                        />
+                      ))}
+                      <input
+                        type="color"
+                        value={playerColor}
+                        onChange={(e) => setPlayerColor(e.target.value)}
+                        className="w-6 h-6 rounded-md border border-slate-700 bg-transparent cursor-pointer p-0"
+                        title="Custom Color"
+                      />
+                    </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
-                  >
-                    {editingPlayer ? "Save Changes" : "+ Add Player"}
-                  </button>
+                  <div className="flex items-center space-x-2">
+                    {editingPlayer && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPlayer(null);
+                          setPlayerName("");
+                          setPlayerColor(PLAYER_COLORS[players.length % PLAYER_COLORS.length] || "#3b82f6");
+                        }}
+                        className="min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-3 py-1.5 rounded-xl text-xs transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
+                    >
+                      {editingPlayer ? "Save Changes" : "+ Add Player"}
+                    </button>
+                  </div>
                 </div>
               </form>
 

@@ -12,6 +12,7 @@ import { SettingsModal } from "@/components/SettingsModal";
 import { PinUnlockModal } from "@/components/PinUnlockModal";
 import { PlayerStanding, LeagueBadge } from "@/lib/standings";
 import { cn } from "@/lib/utils";
+import { PLAYER_COLORS, SUIT_COLORS } from "@/lib/constants";
 
 export default function HomePage() {
   const [currentTab, setCurrentTab] = useState<NavTab>("league");
@@ -243,10 +244,11 @@ export default function HomePage() {
   // Inline player add
   const handleAddNewPlayerInline = async (name: string, avatar?: string) => {
     try {
+      const assignedColor = (avatar && SUIT_COLORS[avatar]) || PLAYER_COLORS[players.length % PLAYER_COLORS.length];
       const res = await fetch("/api/players", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, avatar, color: "#10b981" }),
+        body: JSON.stringify({ name, avatar, color: assignedColor }),
       });
       if (!res.ok) return null;
       const created = await res.json();

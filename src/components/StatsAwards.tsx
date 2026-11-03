@@ -134,14 +134,26 @@ export function StatsAwards({
   const leadersByPlayed = [...standings].sort((a, b) => b.played - a.played).slice(0, 3);
 
   // 3. Chart Data
-  const winShareData = standings
-    .filter((s) => s.won > 0)
-    .map((s, idx) => ({
+  const winners = standings.filter((s) => s.won > 0);
+  const allSameColor =
+    winners.length > 1 &&
+    winners.every((s) => s.player.color?.toLowerCase() === winners[0].player.color?.toLowerCase());
+  const assignedColors = new Set<string>();
+
+  const winShareData = winners.map((s, idx) => {
+    let color = s.player.color;
+    if (allSameColor || !color || assignedColors.has(color.toLowerCase())) {
+      const available = CHART_COLORS.find((c) => !assignedColors.has(c.toLowerCase()));
+      color = available || CHART_COLORS[idx % CHART_COLORS.length];
+    }
+    assignedColors.add(color.toLowerCase());
+    return {
       name: s.player.name,
       avatar: s.player.avatar,
       value: s.won,
-      color: s.player.color || CHART_COLORS[idx % CHART_COLORS.length],
-    }));
+      color,
+    };
+  });
 
   const gamePopularityData = gameTypes
     .map((g) => ({
