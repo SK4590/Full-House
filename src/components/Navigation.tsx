@@ -103,13 +103,20 @@ export function Navigation({
                     <Icon
                       className={cn(
                         "w-4 h-4 transition-colors",
-                        isActive ? "text-blue-400" : "text-slate-500"
+                        isActive ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-slate-500"
                       )}
                     />
-                    <span>{item.label}</span>
+                    <span className={cn(
+                      "text-xs transition-colors",
+                      isActive
+                        ? "text-slate-900 dark:text-white font-bold"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-medium"
+                    )}>
+                      {item.label}
+                    </span>
                   </div>
                   {isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 shadow-sm shadow-blue-500/50" />
                   )}
                 </button>
               );
@@ -223,19 +230,19 @@ export function Navigation({
               className={cn(
                 "flex-1 min-w-[50px] min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-xs transition-all active:scale-90 select-none relative",
                 isActive
-                  ? "text-blue-400 font-semibold"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "text-blue-600 dark:text-blue-400 font-bold"
+                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >
               <Icon
                 className={cn(
                   "w-4 h-4 mb-0.5 transition-transform",
-                  isActive ? "text-blue-400 stroke-[2.5]" : "text-slate-400"
+                  isActive ? "text-blue-600 dark:text-blue-400 stroke-[2.5]" : "text-slate-400 dark:text-slate-500"
                 )}
               />
               <span className="text-[10px] tracking-tight">{item.label}</span>
               {isActive && (
-                <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-blue-400 shadow-xs shadow-blue-400/50" />
+                <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50" />
               )}
             </button>
           );

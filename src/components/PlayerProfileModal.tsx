@@ -183,10 +183,10 @@ export function PlayerProfileModal({
                   <span
                     className={cn(
                       "px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider",
-                      standing.rank === 1 && "bg-amber-400 text-slate-950 shadow-md",
-                      standing.rank === 2 && "bg-slate-300 text-slate-950",
-                      standing.rank === 3 && "bg-amber-700 text-amber-100",
-                      standing.rank > 3 && "bg-slate-800 text-slate-300"
+                      standing.rank === 1 && "bg-amber-100 dark:bg-amber-400 text-amber-900 dark:text-slate-950 border border-amber-300 dark:border-amber-400 shadow-sm",
+                      standing.rank === 2 && "bg-slate-200 dark:bg-slate-300 text-slate-800 dark:text-slate-950 border border-slate-300 dark:border-slate-400",
+                      standing.rank === 3 && "bg-orange-100 dark:bg-amber-700 text-orange-900 dark:text-amber-100 border border-orange-300 dark:border-amber-600",
+                      standing.rank > 3 && "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                     )}
                   >
                     Rank #{standing.rank}
@@ -196,13 +196,13 @@ export function PlayerProfileModal({
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
                 {standing && standing.currentStreak >= 2 && (
-                  <span className="text-xs bg-red-950/90 text-red-400 border border-red-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center">
-                    <Flame className="w-3.5 h-3.5 mr-1 fill-red-400" />
+                  <span className="text-xs bg-red-100 dark:bg-red-950/90 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center">
+                    <Flame className="w-3.5 h-3.5 mr-1 fill-red-500" />
                     {standing.currentStreak} Game Active Streak
                   </span>
                 )}
                 {standing && standing.longestStreak >= 3 && (
-                  <span className="text-xs bg-amber-950/80 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center">
+                  <span className="text-xs bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center">
                     <Trophy className="w-3.5 h-3.5 mr-1" />
                     Best Streak: {standing.longestStreak}W
                   </span>
@@ -214,35 +214,35 @@ export function PlayerProfileModal({
           {/* Quick Metrics Ticker */}
           {standing && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5">
-              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+              <div className="bg-slate-100 dark:bg-slate-950/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   Total Points
                 </span>
-                <span className="text-xl font-black font-display text-amber-400 tabular-nums">
+                <span className="text-xl font-black font-display text-amber-700 dark:text-amber-400 tabular-nums">
                   {standing.points}
                 </span>
               </div>
-              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+              <div className="bg-slate-100 dark:bg-slate-950/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   Win Rate
                 </span>
-                <span className="text-xl font-black font-display text-emerald-400 tabular-nums">
+                <span className="text-xl font-black font-display text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {formatWinRate(standing.winRate)}
                 </span>
               </div>
-              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+              <div className="bg-slate-100 dark:bg-slate-950/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   Record
                 </span>
-                <span className="text-xl font-black font-display text-slate-200 tabular-nums">
+                <span className="text-xl font-black font-display text-slate-900 dark:text-slate-200 tabular-nums">
                   {standing.won}W - {standing.lost}L
                 </span>
               </div>
-              <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
+              <div className="bg-slate-100 dark:bg-slate-950/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                 <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   Podium Rate
                 </span>
-                <span className="text-xl font-black font-display text-slate-300 tabular-nums">
+                <span className="text-xl font-black font-display text-slate-700 dark:text-slate-300 tabular-nums">
                   {formatWinRate(standing.podiumRate)}
                 </span>
               </div>

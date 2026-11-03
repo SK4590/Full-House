@@ -429,17 +429,23 @@ export function GameStandings({
                   {/* Row 1: Pos + Avatar + Name + Streak + Points */}
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center space-x-2.5 min-w-0">
-                      <span
-                        className={cn(
-                          "font-display font-black tabular-nums text-sm shrink-0 w-6 text-center",
-                          item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
-                          item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
-                          item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
-                          "text-slate-500 dark:text-slate-400"
-                        )}
-                      >
-                        {item.rank}
-                      </span>
+                      {item.rank === 1 ? (
+                        <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
+                          1
+                        </span>
+                      ) : item.rank === 2 ? (
+                        <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
+                          2
+                        </span>
+                      ) : item.rank === 3 ? (
+                        <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
+                          3
+                        </span>
+                      ) : (
+                        <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display shrink-0">
+                          {item.rank}
+                        </span>
+                      )}
 
                       <div
                         className="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
@@ -529,16 +535,26 @@ export function GameStandings({
                     className="group hover:bg-slate-800/40 transition-colors cursor-pointer"
                   >
                     {/* Pos */}
-                    <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center font-bold whitespace-nowrap">
-                      <span className={cn(
-                        "font-black tabular-nums text-xs sm:text-sm font-display",
-                        item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
-                        item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
-                        item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
-                        "text-slate-500 dark:text-slate-400"
-                      )}>
-                        {item.rank}
-                      </span>
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold whitespace-nowrap">
+                      <div className="flex items-center justify-center">
+                        {item.rank === 1 ? (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            1
+                          </span>
+                        ) : item.rank === 2 ? (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            2
+                          </span>
+                        ) : item.rank === 3 ? (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            3
+                          </span>
+                        ) : (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display">
+                            {item.rank}
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     {/* Player */}
@@ -588,24 +604,22 @@ export function GameStandings({
                     </td>
 
                     {/* Pts */}
-                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-800/10 whitespace-nowrap">
+                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-slate-900 dark:text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-500/5 dark:bg-slate-800/10 whitespace-nowrap">
                       {item.points}
                     </td>
 
                     {/* Win % */}
-                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-[11px] sm:text-xs font-semibold text-slate-400 tabular-nums font-display whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums font-display whitespace-nowrap">
                       {formatWinRate(item.winRate)}
                     </td>
 
                     {/* Streak */}
                     <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center whitespace-nowrap">
                       {item.currentStreak >= 2 ? (
-                        <span className="inline-flex items-center text-[9px] sm:text-[10px] bg-amber-950/70 border border-amber-500/30 text-amber-400 font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center text-[9px] sm:text-[10px] bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-400 font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                           🔥 {item.currentStreak}W
                         </span>
-                      ) : (
-                        <span className="text-slate-600 font-bold text-xs">-</span>
-                      )}
+                      ) : null}
                     </td>
                   </tr>
                 ))

@@ -65,7 +65,7 @@ export function LeagueTable({
                 "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer",
                 mobileMode === "table"
                   ? "bg-blue-600 text-white shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
               title="Table View"
             >
@@ -77,7 +77,7 @@ export function LeagueTable({
                 "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer",
                 mobileMode === "cards"
                   ? "bg-blue-600 text-white shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
               title="Cards View"
             >
@@ -118,7 +118,7 @@ export function LeagueTable({
                 "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "all"
                   ? "bg-blue-600 text-white font-bold shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >
               All Time
@@ -129,7 +129,7 @@ export function LeagueTable({
                 "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "season"
                   ? "bg-blue-600 text-white font-bold shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >
               Season
@@ -140,7 +140,7 @@ export function LeagueTable({
                 "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
                 dateFilter === "month"
                   ? "bg-blue-600 text-white font-bold shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >
               Month
@@ -196,27 +196,30 @@ export function LeagueTable({
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center space-x-2.5 min-w-0">
                       {/* Rank & Movement Indicator */}
-                      <div className="flex items-center space-x-1 shrink-0 w-8">
-                        <span
-                          className={cn(
-                            "font-black tabular-nums text-sm font-display",
-                            item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
-                            item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
-                            item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
-                            "text-slate-500 dark:text-slate-400"
-                          )}
-                        >
-                          {item.rank}
-                        </span>
-                        <span className="text-[10px]">
-                          {item.rankChange > 0 ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-black">▲</span>
-                          ) : item.rankChange < 0 ? (
-                            <span className="text-rose-600 dark:text-rose-400 font-black">▼</span>
-                          ) : (
-                            <span className="text-slate-400 dark:text-slate-600 font-bold">–</span>
-                          )}
-                        </span>
+                      <div className="flex items-center space-x-1 shrink-0">
+                        {item.rank === 1 ? (
+                          <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            1
+                          </span>
+                        ) : item.rank === 2 ? (
+                          <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            2
+                          </span>
+                        ) : item.rank === 3 ? (
+                          <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            3
+                          </span>
+                        ) : (
+                          <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display">
+                            {item.rank}
+                          </span>
+                        )}
+                        {item.rankChange > 0 && (
+                          <span className="text-emerald-600 dark:text-emerald-400 font-black text-[10px]">▲</span>
+                        )}
+                        {item.rankChange < 0 && (
+                          <span className="text-rose-600 dark:text-rose-400 font-black text-[10px]">▼</span>
+                        )}
                       </div>
 
                       {/* Player Avatar */}
@@ -324,32 +327,35 @@ export function LeagueTable({
                     className="group transition-colors duration-150 cursor-pointer hover:bg-slate-800/40 active:bg-slate-800/60"
                   >
                     {/* Position Number & Movement Delta */}
-                    <td className="py-2.5 sm:py-3 px-2 sm:px-3 text-center font-bold whitespace-nowrap">
-                      <div className="flex items-center justify-center space-x-0.5 sm:space-x-1">
-                        <span
-                          className={cn(
-                            "font-black tabular-nums text-xs sm:text-sm font-display",
-                            item.rank === 1 ? "text-amber-500 dark:text-amber-400" :
-                            item.rank === 2 ? "text-slate-700 dark:text-slate-200" :
-                            item.rank === 3 ? "text-amber-700 dark:text-amber-600" :
-                            "text-slate-500 dark:text-slate-400"
-                          )}
-                        >
-                          {item.rank}
-                        </span>
-                        <span className="w-2.5 sm:w-3 flex items-center justify-center text-[9px] sm:text-[10px]">
-                          {item.rankChange > 0 ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold" title={`Climbed ${item.rankChange} places`}>
-                              ▲
-                            </span>
-                          ) : item.rankChange < 0 ? (
-                            <span className="text-rose-600 dark:text-rose-400 font-bold" title={`Dropped ${Math.abs(item.rankChange)} places`}>
-                              ▼
-                            </span>
-                          ) : (
-                            <span className="text-slate-400 dark:text-slate-600 font-bold">–</span>
-                          )}
-                        </span>
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold whitespace-nowrap">
+                      <div className="flex items-center justify-center space-x-1">
+                        {item.rank === 1 ? (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            1
+                          </span>
+                        ) : item.rank === 2 ? (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            2
+                          </span>
+                        ) : item.rank === 3 ? (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            3
+                          </span>
+                        ) : (
+                          <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display">
+                            {item.rank}
+                          </span>
+                        )}
+                        {item.rankChange > 0 && (
+                          <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[9px] sm:text-[10px]" title={`Climbed ${item.rankChange} places`}>
+                            ▲
+                          </span>
+                        )}
+                        {item.rankChange < 0 && (
+                          <span className="text-rose-600 dark:text-rose-400 font-bold text-[9px] sm:text-[10px]" title={`Dropped ${Math.abs(item.rankChange)} places`}>
+                            ▼
+                          </span>
+                        )}
                       </div>
                     </td>
 
@@ -408,12 +414,12 @@ export function LeagueTable({
                     </td>
 
                     {/* Points (Prominently Highlighted) */}
-                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-800/10 whitespace-nowrap">
+                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-slate-900 dark:text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-500/5 dark:bg-slate-800/10 whitespace-nowrap">
                       {item.points}
                     </td>
 
                     {/* Win % (Tablet & Desktop) */}
-                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-[11px] sm:text-xs text-slate-400 tabular-nums font-semibold font-display whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 tabular-nums font-semibold font-display whitespace-nowrap">
                       {formatWinRate(item.winRate)}
                     </td>
 
@@ -421,7 +427,7 @@ export function LeagueTable({
                     <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center space-x-1 sm:space-x-1.5">
                         {item.form.length === 0 ? (
-                          <span className="text-xs text-slate-600">–</span>
+                          <span className="text-xs text-slate-400 dark:text-slate-600 font-bold">–</span>
                         ) : (
                           item.form.slice(-5).map((f, fIdx) => (
                             <span
@@ -436,7 +442,7 @@ export function LeagueTable({
                               className={cn(
                                 "w-4 h-4 sm:w-[20px] sm:h-[20px] rounded-full flex items-center justify-center font-black text-[8px] sm:text-[9.5px] select-none transition-transform duration-150 hover:scale-125 cursor-default shadow-xs",
                                 f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
-                                f.result === "P" && "bg-slate-700 text-slate-200 border border-slate-600/50",
+                                f.result === "P" && "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600/50",
                                 f.result === "L" && "bg-rose-600 text-white shadow-rose-600/30"
                               )}
                             >

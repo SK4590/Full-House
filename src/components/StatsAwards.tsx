@@ -249,7 +249,7 @@ export function StatsAwards({
             >
               {/* Header: Icon & Category */}
               <div className="flex items-start justify-between gap-1.5 flex-wrap sm:flex-nowrap">
-                <span className="text-[11px] sm:text-xs font-bold text-slate-300 flex items-center gap-1.5 truncate">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 truncate">
                   <span>{award.icon}</span>
                   <span className="truncate">{award.title}</span>
                 </span>
@@ -264,10 +264,10 @@ export function StatsAwards({
                   <div className="flex items-center space-x-2 pt-1">
                     <span className="text-xl">{award.player.avatar}</span>
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs font-bold text-white block truncate">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
                         {award.player.name}
                       </span>
-                      <span className="text-[10px] text-slate-400 block truncate">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
                         {award.subtitle}
                       </span>
                     </div>
@@ -313,9 +313,9 @@ export function StatsAwards({
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
-                    <span className="font-medium text-slate-200 truncate">{item.player.name}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-slate-300 tabular-nums">{item.points} pts</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">{item.points} pts</span>
                 </div>
               ))}
               {leadersByPoints.length === 0 && (
@@ -339,9 +339,9 @@ export function StatsAwards({
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
-                    <span className="font-medium text-slate-200 truncate">{item.player.name}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-slate-300 tabular-nums">{item.won} wins</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">{item.won} wins</span>
                 </div>
               ))}
               {leadersByWins.length === 0 && (
@@ -368,9 +368,9 @@ export function StatsAwards({
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
-                    <span className="font-medium text-slate-200 truncate">{item.player.name}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-emerald-400 tabular-nums">
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {formatWinRate(item.winRate)}
                   </span>
                 </div>
@@ -396,9 +396,9 @@ export function StatsAwards({
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
-                    <span className="font-medium text-slate-200 truncate">{item.player.name}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-slate-300 tabular-nums">{item.played}</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">{item.played} matches</span>
                 </div>
               ))}
               {leadersByPlayed.length === 0 && (

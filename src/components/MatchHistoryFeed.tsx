@@ -225,21 +225,21 @@ export function MatchHistoryFeed({
                 {winner && (
                   <div
                     onClick={() => onSelectPlayer(winner.playerId)}
-                    className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-slate-900 border border-amber-400/50 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
+                    className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent dark:from-amber-500/15 dark:to-slate-900 border border-amber-300 dark:border-amber-400/50 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
                   >
                     <div className="flex items-center space-x-2 truncate">
-                      <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+                      <Crown className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
                       <span className="text-base">{winner.player.avatar}</span>
-                      <span className="text-xs font-bold text-slate-100 truncate">
+                      <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                         {winner.player.name}
                       </span>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-black text-amber-400 block tabular-nums">
+                      <span className="text-xs font-black text-amber-700 dark:text-amber-400 block tabular-nums">
                         +{calculatePointsForPosition(1, rule, sortedResults.length)} pts
                       </span>
                       {winner.rawScore !== null && winner.rawScore !== undefined && (
-                        <span className="text-[10px] text-emerald-400 block font-mono">
+                        <span className="text-[10px] text-emerald-700 dark:text-emerald-400 block font-mono font-bold">
                           {winner.rawScore > 0 ? `+${winner.rawScore}` : winner.rawScore} chips
                         </span>
                       )}
@@ -251,21 +251,21 @@ export function MatchHistoryFeed({
                 {second && (
                   <div
                     onClick={() => onSelectPlayer(second.playerId)}
-                    className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
+                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
                   >
                     <div className="flex items-center space-x-2 truncate">
-                      <Medal className="w-4 h-4 text-slate-300 shrink-0" />
+                      <Medal className="w-4 h-4 text-slate-500 dark:text-slate-300 shrink-0" />
                       <span className="text-base">{second.player.avatar}</span>
-                      <span className="text-xs font-bold text-slate-200 truncate">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                         {second.player.name}
                       </span>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-bold text-slate-300 block tabular-nums">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block tabular-nums">
                         +{calculatePointsForPosition(2, rule, sortedResults.length)} pts
                       </span>
                       {second.rawScore !== null && second.rawScore !== undefined && (
-                        <span className="text-[10px] text-slate-400 block font-mono">
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
                           {second.rawScore > 0 ? `+${second.rawScore}` : second.rawScore} chips
                         </span>
                       )}
@@ -277,21 +277,21 @@ export function MatchHistoryFeed({
                 {third && (
                   <div
                     onClick={() => onSelectPlayer(third.playerId)}
-                    className="p-2.5 rounded-xl bg-slate-950/80 border border-amber-900/40 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
+                    className="p-2.5 rounded-xl bg-orange-50/50 dark:bg-slate-950/80 border border-orange-200 dark:border-amber-900/40 flex items-center justify-between cursor-pointer active:scale-[0.98] transition"
                   >
                     <div className="flex items-center space-x-2 truncate">
-                      <Medal className="w-4 h-4 text-amber-700 shrink-0" />
+                      <Medal className="w-4 h-4 text-orange-600 dark:text-amber-700 shrink-0" />
                       <span className="text-base">{third.player.avatar}</span>
-                      <span className="text-xs font-bold text-slate-200 truncate">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                         {third.player.name}
                       </span>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-bold text-amber-600 block tabular-nums">
+                      <span className="text-xs font-bold text-orange-700 dark:text-amber-500 block tabular-nums">
                         +{calculatePointsForPosition(3, rule, sortedResults.length)} pts
                       </span>
                       {third.rawScore !== null && third.rawScore !== undefined && (
-                        <span className="text-[10px] text-slate-400 block font-mono">
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
                           {third.rawScore > 0 ? `+${third.rawScore}` : third.rawScore} chips
                         </span>
                       )}
