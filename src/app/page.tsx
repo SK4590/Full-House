@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Navigation, NavTab } from "@/components/Navigation";
 import { LeagueTable } from "@/components/LeagueTable";
 import { AddSessionModal, EditableSession } from "@/components/AddSessionModal";
@@ -70,6 +70,12 @@ export default function HomePage() {
     } catch {}
   }, []);
 
+  // Stable refs to prevent infinite re-fetch loop
+  const seasonsRef = useRef(seasons);
+  seasonsRef.current = seasons;
+  const configRef = useRef(config);
+  configRef.current = config;
+
   // Fetch League Data
   const fetchLeagueData = useCallback(async () => {
     try {
@@ -78,7 +84,12 @@ export default function HomePage() {
       if (selectedSeasonId) {
         params.append("seasonId", selectedSeasonId);
       } else if (dateFilter === "season") {
-        const activeSeason = seasons.find((s) => s.isActive) || (config.activeSeasonId ? seasons.find((s) => s.id === config.activeSeasonId) : null) || seasons[0];
+        const activeSeason =
+          seasonsRef.current.find((s) => s.isActive) ||
+          (configRef.current.activeSeasonId
+            ? seasonsRef.current.find((s) => s.id === configRef.current.activeSeasonId)
+            : null) ||
+          seasonsRef.current[0];
         if (activeSeason) {
           params.append("seasonId", activeSeason.id);
         }
@@ -123,7 +134,7 @@ export default function HomePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedSeasonId, dateFilter, seasons, config]);
+  }, [selectedSeasonId, dateFilter]);
 
   useEffect(() => {
     fetchLeagueData();
@@ -457,7 +468,6 @@ export default function HomePage() {
         }}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        activeSeasonName={activeSeason?.name}
       />
 
       {/* Main Content Area (offset with lg:pl-72 for the fixed desktop sidebar) */}

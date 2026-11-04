@@ -14,7 +14,6 @@ interface NavigationProps {
   onToggleAdminModal: () => void;
   theme?: "dark" | "light";
   onToggleTheme: () => void;
-  activeSeasonName?: string;
 }
 
 export function Navigation({
@@ -25,7 +24,6 @@ export function Navigation({
   onToggleAdminModal,
   theme = "dark",
   onToggleTheme,
-  activeSeasonName,
 }: NavigationProps) {
   const navItems = [
     { id: "league" as NavTab, label: "League", icon: Trophy, badge: "Hero" },
@@ -55,20 +53,6 @@ export function Navigation({
             </div>
           </div>
 
-          {/* Current Season Capsule */}
-          {activeSeasonName && (
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-medium text-slate-300 truncate">
-                  {activeSeasonName}
-                </span>
-              </div>
-              <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                ACTIVE
-              </span>
-            </div>
-          )}
 
           {/* Primary Action: Record Match */}
           <button
@@ -163,16 +147,16 @@ export function Navigation({
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 w-full bg-slate-950/95 border-b border-slate-800/80 backdrop-blur-xl px-4 py-3 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] flex items-center justify-between select-none">
+      <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl px-4 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+0.65rem)] flex items-center justify-between select-none shadow-xs transition-colors">
         <div className="flex items-center space-x-2.5 cursor-pointer active:opacity-80 transition-opacity" onClick={() => onSelectTab("league")}>
-          <div className="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-sm text-blue-400 shadow-sm shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-sm text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
             ♠️
           </div>
           <div>
-            <h1 className="text-sm font-bold tracking-tight text-white">
+            <h1 className="text-sm font-black font-display tracking-tight text-slate-900 dark:text-white leading-tight">
               FULL HOUSE
             </h1>
-            <p className="text-[10px] text-slate-400 font-medium tracking-wide">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wide leading-none">
               Card Game League
             </p>
           </div>
@@ -183,24 +167,24 @@ export function Navigation({
           <button
             onClick={onToggleAdminModal}
             className={cn(
-              "min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs flex items-center space-x-1.5 active:scale-90 transition-transform cursor-pointer",
+              "min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs flex items-center space-x-1.5 active:scale-95 transition-transform cursor-pointer",
               isAdminUnlocked
-                ? "bg-emerald-950/50 border-emerald-500/50 text-emerald-400"
-                : "bg-slate-900 border-slate-800 text-slate-400"
+                ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-500/50 text-emerald-800 dark:text-emerald-400"
+                : "bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400"
             )}
           >
-            {isAdminUnlocked ? <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> : <Shield className="w-3.5 h-3.5" />}
+            {isAdminUnlocked ? <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Shield className="w-3.5 h-3.5 text-slate-500" />}
             <span className="text-[11px] font-semibold">{isAdminUnlocked ? "Admin" : "Unlock"}</span>
           </button>
 
           {/* Theme toggle mobile */}
           <button
             onClick={onToggleTheme}
-            className="w-9 h-9 rounded-xl border border-slate-800 bg-slate-900 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+            className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 flex items-center justify-center active:scale-90 transition-transform cursor-pointer text-slate-700 dark:text-slate-300"
             title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
           >
             {theme === "light" ? (
-              <Moon className="w-4 h-4 text-blue-400" />
+              <Moon className="w-4 h-4 text-blue-600" />
             ) : (
               <Sun className="w-4 h-4 text-amber-400" />
             )}
@@ -212,14 +196,14 @@ export function Navigation({
       <button
         onClick={onOpenAddSession}
         id="btn-floating-add-session"
-        className="fixed right-3.5 sm:right-5 bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] landscape:bottom-[calc(env(safe-area-inset-bottom,0px)+3.6rem)] landscape:right-3.5 lg:hidden z-30 w-11 h-11 sm:w-12 sm:h-12 landscape:w-10 landscape:h-10 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
+        className="fixed right-3.5 sm:right-5 bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] landscape:bottom-[calc(env(safe-area-inset-bottom,0px)+3.6rem)] landscape:right-3.5 lg:hidden z-30 w-12 h-12 landscape:w-10 landscape:h-10 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer group"
         title="Record New Game Match (+)"
       >
-        <Plus className="w-5 h-5 sm:w-6 sm:h-6 landscape:w-4.5 landscape:h-4.5 stroke-[2.5]" />
+        <Plus className="w-6 h-6 landscape:w-4.5 landscape:h-4.5 stroke-[2.5]" />
       </button>
 
       {/* Mobile Sticky Bottom Navigation Bar with Safe Area */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800/90 backdrop-blur-xl px-1 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+0.35rem)] flex items-center justify-around shadow-2xl">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 border-t border-slate-200/90 dark:border-slate-800/90 backdrop-blur-xl px-1 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+0.35rem)] flex items-center justify-around shadow-2xl transition-colors">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;

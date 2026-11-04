@@ -175,6 +175,16 @@ export function AddSessionModal({
     }
   }, [activeGames, selectedGameId]);
 
+  // Auto-select active season when seasons become available
+  useEffect(() => {
+    if (!selectedSeasonId && !editingSession && seasons.length > 0) {
+      const activeSeason = seasons.find((s) => s.isActive);
+      if (activeSeason) {
+        setSelectedSeasonId(activeSeason.id);
+      }
+    }
+  }, [seasons, selectedSeasonId, editingSession]);
+
   // Initialize form state when opened or editing
   useEffect(() => {
     if (editingSession) {

@@ -42,10 +42,16 @@ export async function POST(request: Request) {
 
     // Create session and results in transaction
     const newSession = await prisma.$transaction(async (tx) => {
+      let resolvedSeasonId = seasonId || null;
+      if (!resolvedSeasonId) {
+        const config = await tx.appConfig.findUnique({ where: { id: "global" } });
+        resolvedSeasonId = config?.activeSeasonId || null;
+      }
+
       const session = await tx.session.create({
         data: {
           gameTypeId,
-          seasonId: seasonId || null,
+          seasonId: resolvedSeasonId,
           date: date ? new Date(date) : new Date(),
           notes: notes?.trim() || null,
         },

@@ -32,7 +32,7 @@ export function Podium({ topThree, onSelectPlayer }: PodiumProps) {
             {/* Avatar & Rank badge */}
             <div className="relative mb-1.5 sm:mb-2">
               <div
-                className="w-13 h-13 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-4xl shadow-lg border-2 border-slate-300/80 bg-slate-900 group-hover:scale-105 transition-transform"
+                className="w-13 h-13 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-4xl shadow-lg border-2 border-slate-300/80 dark:bg-slate-900 group-hover:scale-105 transition-transform"
                 style={{ backgroundColor: `${second.player.color}20` }}
               >
                 {second.player.avatar || "🥈"}
@@ -77,7 +77,7 @@ export function Podium({ topThree, onSelectPlayer }: PodiumProps) {
             {/* Avatar & Rank badge */}
             <div className="relative mb-1.5 sm:mb-2">
               <div
-                className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl shadow-2xl border-2 border-amber-400 bg-slate-900 group-hover:scale-105 transition-transform ring-4 ring-amber-500/25 gold-glow"
+                className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl shadow-2xl border-2 border-amber-400 dark:bg-slate-900 group-hover:scale-105 transition-transform ring-4 ring-amber-500/25 gold-glow"
                 style={{ backgroundColor: `${first.player.color}25` }}
               >
                 {first.player.avatar || "👑"}
@@ -127,7 +127,7 @@ export function Podium({ topThree, onSelectPlayer }: PodiumProps) {
             {/* Avatar & Rank badge */}
             <div className="relative mb-1.5 sm:mb-2">
               <div
-                className="w-13 h-13 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-4xl shadow-lg border-2 border-amber-700/80 bg-slate-900 group-hover:scale-105 transition-transform"
+                className="w-13 h-13 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-4xl shadow-lg border-2 border-amber-700/80 dark:bg-slate-900 group-hover:scale-105 transition-transform"
                 style={{ backgroundColor: `${third.player.color}20` }}
               >
                 {third.player.avatar || "🥉"}

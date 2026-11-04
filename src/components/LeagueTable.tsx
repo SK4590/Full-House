@@ -1,10 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Calendar,
   Flame,
   ChevronRight,
+  ChevronDown,
+  Check,
+  Trophy,
+  Globe,
   LayoutGrid,
   List,
 } from "lucide-react";
@@ -38,38 +42,44 @@ export function LeagueTable({
 }: LeagueTableProps) {
   // Mobile display mode: "table" (compact championship table) vs "cards" (touch-friendly cards)
   const [mobileMode, setMobileMode] = useState<"table" | "cards">("table");
+  const [isSeasonDropdownOpen, setIsSeasonDropdownOpen] = useState(false);
+  const seasonDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        seasonDropdownRef.current &&
+        !seasonDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsSeasonDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <div className="space-y-3.5">
       {/* Standings Header & Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 bg-slate-900/80 p-3.5 sm:p-4 rounded-2xl border border-slate-800/80 backdrop-blur-md shadow-lg">
-        {/* Creative Title Lockup: STANDINGS 2026 CHAMPIONSHIP */}
-        <div className="flex items-center justify-between sm:justify-start space-x-3">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-1.5 h-8 sm:h-9 bg-gradient-to-b from-amber-400 via-amber-500 to-amber-600 rounded-full shrink-0" />
-            <div>
-              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.22em] text-amber-400 font-display block leading-tight">
-                2026 CHAMPIONSHIP
-              </span>
-              <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white uppercase leading-none mt-0.5">
-                STANDINGS
-              </h1>
-              <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block mt-1">
-                {dateFilter === "month"
-                  ? `📅 ${new Date().toLocaleString("default", { month: "long", year: "numeric" })} Leaderboard`
-                  : selectedSeasonId || dateFilter === "season"
-                  ? `🏆 ${seasons.find((s) => s.id === selectedSeasonId)?.name || "Season"}`
-                  : "🌐 All-Time Leaderboard"}
-              </span>
-            </div>
+      <div className="relative z-30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-3.5 bg-white/95 dark:bg-slate-900/80 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md shadow-lg transition-colors">
+        {/* Title Lockup: Clean Bold STANDINGS with Radiant Gold Accent Bar */}
+        <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div
+              className="w-1.5 h-5 sm:h-6 rounded-full shrink-0 shadow-xs"
+              style={{ background: "linear-gradient(to bottom, #f59e0b, #d97706)" }}
+            />
+            <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-slate-900 dark:text-white uppercase leading-none">
+              STANDINGS
+            </h1>
           </div>
 
           {/* Mobile view switch toggle (Table vs Cards) */}
-          <div className="flex md:hidden items-center bg-slate-900 p-0.5 rounded-xl border border-slate-800 shrink-0">
+          <div className="flex md:hidden items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0 shadow-2xs">
             <button
               onClick={() => setMobileMode("table")}
               className={cn(
-                "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer",
+                "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer active:scale-95",
                 mobileMode === "table"
                   ? "bg-blue-600 text-white shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -81,7 +91,7 @@ export function LeagueTable({
             <button
               onClick={() => setMobileMode("cards")}
               className={cn(
-                "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer",
+                "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer active:scale-95",
                 mobileMode === "cards"
                   ? "bg-blue-600 text-white shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -95,43 +105,115 @@ export function LeagueTable({
 
         {/* Filters Controls - Optimized for Phone & Desktop */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          {/* Season Selector */}
-          <div className="flex items-center space-x-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 shrink-0 min-h-[38px]">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-slate-400 shrink-0">Season:</span>
-            <select
-              value={selectedSeasonId || (dateFilter === "season" ? (seasons.find((s) => s.isActive)?.id || "all") : "all")}
-              onChange={(e) => {
-                const val = e.target.value === "all" ? null : e.target.value;
-                onSelectSeason(val);
-                if (val) {
-                  onChangeDateFilter("season");
-                } else {
-                  onChangeDateFilter("all");
-                }
-              }}
-              className="bg-transparent text-slate-100 font-semibold focus:outline-none cursor-pointer pr-1 w-full sm:w-auto truncate"
+          {/* Custom Season Dropdown */}
+          <div ref={seasonDropdownRef} className="relative z-40 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setIsSeasonDropdownOpen(!isSeasonDropdownOpen)}
+              className={cn(
+                "flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition border cursor-pointer select-none min-h-[42px] w-full sm:w-auto active:scale-[0.99]",
+                selectedSeasonId
+                  ? "bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300"
+                  : "bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs"
+              )}
             >
-              <option value="all" className="bg-slate-900 text-slate-100">
-                All Seasons
-              </option>
-              {seasons.map((s) => (
-                <option key={s.id} value={s.id} className="bg-slate-900 text-slate-100">
-                  {s.name} {s.isActive ? " (Active)" : ""}
-                </option>
-              ))}
-            </select>
+              <div className="flex items-center gap-2 truncate flex-1 min-w-0">
+                <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span className="text-slate-500 dark:text-slate-400 font-medium shrink-0">Season:</span>
+                <span className="font-bold text-slate-900 dark:text-white truncate">
+                  {selectedSeasonId
+                    ? seasons.find((s) => s.id === selectedSeasonId)?.name || "Selected Season"
+                    : "All Seasons"}
+                </span>
+              </div>
+              <ChevronDown
+                className={cn(
+                  "w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ml-1.5",
+                  isSeasonDropdownOpen && "rotate-180 text-blue-600 dark:text-blue-400"
+                )}
+              />
+            </button>
+
+            {/* Custom Dropdown Floating Menu */}
+            {isSeasonDropdownOpen && (
+              <div className="absolute left-0 right-0 sm:right-0 sm:left-auto top-full mt-1.5 w-full sm:w-64 z-50 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-1.5 animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Filter by Season
+                </div>
+
+                {/* All Seasons Option */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectSeason(null);
+                    onChangeDateFilter("all");
+                    setIsSeasonDropdownOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer text-left",
+                    !selectedSeasonId
+                      ? "bg-blue-50 dark:bg-blue-600/20 text-blue-700 dark:text-blue-300 font-bold"
+                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  )}
+                >
+                  <span className="flex items-center gap-2">
+                    <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                    <span>All Seasons</span>
+                  </span>
+                  {!selectedSeasonId && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />}
+                </button>
+
+                {/* Season Items */}
+                {seasons.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectSeason(s.id);
+                      onChangeDateFilter("season");
+                      setIsSeasonDropdownOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer text-left mt-0.5",
+                      selectedSeasonId === s.id
+                        ? "bg-blue-50 dark:bg-blue-600/20 text-blue-700 dark:text-blue-300 font-bold"
+                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    )}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <span className="truncate">{s.name}</span>
+                      {s.isActive && (
+                        <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider">
+                          Active
+                        </span>
+                      )}
+                    </span>
+                    {selectedSeasonId === s.id && (
+                      <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0 ml-1" />
+                    )}
+                  </button>
+                ))}
+
+                {seasons.length === 0 && (
+                  <div className="px-3 py-2 text-[11px] text-slate-400 dark:text-slate-500 italic">
+                    No individual seasons created yet
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Date Scope Filter Tabs */}
-          <div className="flex items-center space-x-0.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs shrink-0 min-h-[38px] w-full sm:w-auto">
+          <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shrink-0 min-h-[38px] w-full sm:w-auto">
             <button
+              type="button"
               onClick={() => {
                 onSelectSeason(null);
                 onChangeDateFilter("all");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
                 dateFilter === "all" && !selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -140,13 +222,14 @@ export function LeagueTable({
               All Time
             </button>
             <button
+              type="button"
               onClick={() => {
                 const active = seasons.find((s) => s.isActive) || seasons[0];
                 if (active) onSelectSeason(active.id);
                 onChangeDateFilter("season");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
                 dateFilter === "season" || selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -155,12 +238,13 @@ export function LeagueTable({
               Season
             </button>
             <button
+              type="button"
               onClick={() => {
                 onSelectSeason(null);
                 onChangeDateFilter("month");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs",
+                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
                 dateFilter === "month"
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -205,7 +289,7 @@ export function LeagueTable({
       {/* STANDINGS DISPLAY (Championship Table / Mobile Cards)          */}
       {/* ============================================================== */}
       {standings.length > 0 && (
-        <div className="space-y-3">
+        <div className="relative z-10 space-y-3">
           {/* OPTION A: Rich Mobile Cards (Visible ONLY when user chooses cards on mobile) */}
           {mobileMode === "cards" && (
             <div className="md:hidden space-y-2.5">
@@ -213,7 +297,7 @@ export function LeagueTable({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="p-3.5 rounded-2xl border border-slate-800/80 bg-slate-900/80 hover:border-slate-700/80 transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5"
+                  className="p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/80 hover:border-slate-300 dark:hover:border-slate-700/80 transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5"
                 >
                   {/* Card Top Row: Pos + Avatar + Name + Points */}
                   <div className="flex items-center justify-between gap-3">
@@ -247,7 +331,7 @@ export function LeagueTable({
 
                       {/* Player Avatar */}
                       <div
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shadow-xs shrink-0 ring-1 ring-slate-800"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-slate-200 dark:border-slate-700/80 shadow-xs shrink-0 ring-1 ring-slate-100 dark:ring-slate-800"
                         style={{ backgroundColor: `${item.player.color}24` }}
                       >
                         {item.player.avatar || "🃏"}
@@ -255,11 +339,11 @@ export function LeagueTable({
 
                       {/* Player Name & Streak */}
                       <div className="flex items-center space-x-1.5 min-w-0">
-                        <span className="font-bold text-slate-100 text-[14px] font-display tracking-tight truncate">
+                        <span className="font-bold text-slate-900 dark:text-slate-100 text-[14px] font-display tracking-tight truncate">
                           {item.player.name}
                         </span>
                         {item.currentStreak >= 2 && (
-                          <span className="text-[10px] text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full shrink-0 font-bold flex items-center">
+                          <span className="text-[10px] text-amber-800 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full shrink-0 font-bold flex items-center">
                             <Flame className="w-2.5 h-2.5 fill-amber-500 dark:fill-amber-400 mr-0.5" />
                             {item.currentStreak}
                           </span>
@@ -269,18 +353,18 @@ export function LeagueTable({
 
                     {/* Points on top right */}
                     <div className="flex items-baseline space-x-1 shrink-0">
-                      <span className="text-lg font-black text-white tabular-nums tracking-tight font-display">
+                      <span className="text-lg font-black text-slate-900 dark:text-white tabular-nums tracking-tight font-display">
                         {item.points}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">
+                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400">
                         pts
                       </span>
                     </div>
                   </div>
 
                   {/* Card Bottom Row: Detailed Metrics on Left + LAST 5 Badges on Right */}
-                  <div className="flex items-center justify-between border-t border-slate-800/60 pt-2 text-xs gap-2">
-                    <div className="text-[11px] text-slate-400 flex items-center space-x-1 sm:space-x-1.5 font-medium min-w-0 overflow-hidden">
+                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-2 text-xs gap-2">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center space-x-1 sm:space-x-1.5 font-medium min-w-0 overflow-hidden">
                       <span className="shrink-0">{item.played} MP</span>
                       <span>•</span>
                       <span className="shrink-0">{item.won} W</span>
@@ -289,13 +373,13 @@ export function LeagueTable({
                       <span>•</span>
                       <span className="shrink-0">{item.third} 3RD</span>
                       <span>•</span>
-                      <span className="text-slate-300 font-semibold font-display shrink-0">{formatWinRate(item.winRate)}</span>
+                      <span className="text-slate-700 dark:text-slate-300 font-semibold font-display shrink-0">{formatWinRate(item.winRate)}</span>
                     </div>
 
                     {/* All 5 Badges for LAST 5 */}
                     <div className="flex items-center space-x-1 shrink-0">
                       {item.form.length === 0 ? (
-                        <span className="text-[10px] text-slate-600 font-bold">–</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-600 font-bold">–</span>
                       ) : (
                         item.form.slice(-5).map((f, fIdx) => (
                           <span
@@ -304,7 +388,7 @@ export function LeagueTable({
                             className={cn(
                               "w-[20px] h-[20px] rounded-full flex items-center justify-center text-[9px] font-black select-none shadow-xs",
                               f.result === "W" && "bg-emerald-600 text-white",
-                              f.result === "P" && "bg-slate-700 text-slate-200 border border-slate-600/40",
+                              f.result === "P" && "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600/40",
                               f.result === "L" && "bg-rose-600 text-white"
                             )}
                           >
@@ -321,23 +405,26 @@ export function LeagueTable({
 
           {/* MASTER CHAMPIONSHIP TABLE - Zero Horizontal Scroll, No Dividing Lines */}
           <div className={cn(
-            "overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/70 backdrop-blur-md shadow-xl",
+            "overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/70 backdrop-blur-md shadow-xl",
             mobileMode === "cards" ? "hidden md:block" : "block"
           )}>
             <table className="w-full text-left border-collapse table-auto">
               {/* Table Header */}
-              <thead className="bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-400 border-b border-slate-800/80 select-none">
+              <thead className="bg-slate-50 dark:bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800/80 select-none">
                 <tr>
-                  <th className="py-3 px-2 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
-                  <th className="py-3 px-2 sm:px-4 text-left">Player</th>
-                  <th className="py-3 px-1 sm:px-2 text-center w-8 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
-                  <th className="py-3 px-1 sm:px-2 text-center w-7 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
+                  <th className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
+                  <th className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">Player</th>
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-7 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-7 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="2nd Place Finishes">2ND</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="3rd Place Finishes">3RD</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-9 whitespace-nowrap" title="Losses">L</th>
-                  <th className="py-3 px-1.5 sm:px-3 text-center text-white font-black w-9 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center text-slate-900 dark:text-white font-black w-8 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-14 whitespace-nowrap" title="Win Rate %">Win %</th>
-                  <th className="py-3 px-1.5 sm:px-3 text-center w-[88px] sm:w-32 whitespace-nowrap" title="Recent Matches (Last 5)">LAST 5</th>
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center w-[60px] sm:w-32 whitespace-nowrap" title="Recent Matches">
+                    <span className="sm:hidden">FORM</span>
+                    <span className="hidden sm:inline">LAST 5</span>
+                  </th>
                 </tr>
               </thead>
 
@@ -347,7 +434,7 @@ export function LeagueTable({
                   <tr
                     key={item.player.id}
                     onClick={() => onSelectPlayer(item.player.id)}
-                    className="group transition-colors duration-150 cursor-pointer hover:bg-slate-800/40 active:bg-slate-800/60"
+                    className="group transition-colors duration-150 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800/60"
                   >
                     {/* Position Number & Movement Delta */}
                     <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold whitespace-nowrap">
@@ -386,25 +473,25 @@ export function LeagueTable({
                     <td className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">
                       <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
                         <div
-                          className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-sm border border-slate-700/80 shadow-xs shrink-0 ring-1 ring-slate-800"
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[12px] sm:text-sm border border-slate-200 dark:border-slate-700/80 shadow-xs shrink-0 ring-1 ring-slate-100 dark:ring-slate-800"
                           style={{ backgroundColor: `${item.player.color}24` }}
                         >
                           {item.player.avatar || "🃏"}
                         </div>
                         <div className="flex flex-col min-w-0 flex-1">
                           <div className="flex items-center space-x-1.5 min-w-0">
-                            <span className="font-bold text-slate-100 font-display text-xs sm:text-sm group-hover:text-blue-400 transition-colors truncate">
+                            <span className="font-bold text-slate-900 dark:text-slate-100 font-display text-xs sm:text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
                               {item.player.name}
                             </span>
                             {item.currentStreak >= 2 && (
-                              <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full font-bold shrink-0">
+                              <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-800 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full font-bold shrink-0">
                                 <Flame className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-0.5 fill-amber-500 dark:fill-amber-400" />
                                 {item.currentStreak}
                               </span>
                             )}
                           </div>
                           {/* Secondary info shown directly under name on mobile portrait */}
-                          <span className="text-[10px] text-slate-400 font-medium sm:hidden block truncate mt-0.5">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium sm:hidden block truncate mt-0.5">
                             {item.second} 2ND • {item.third} 3RD • {formatWinRate(item.winRate)}
                           </span>
                         </div>
@@ -412,32 +499,32 @@ export function LeagueTable({
                     </td>
 
                     {/* Matches Played */}
-                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-700 dark:text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.played}
                     </td>
 
                     {/* Wins */}
-                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center text-slate-700 dark:text-slate-300 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.won}
                     </td>
 
                     {/* 2ND places (Tablet & Desktop) */}
-                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-500 dark:text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.second}
                     </td>
 
                     {/* 3RD places (Tablet & Desktop) */}
-                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-500 dark:text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.third}
                     </td>
 
                     {/* Losses (Tablet & Desktop) */}
-                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 sm:py-3 px-1.5 sm:px-2 text-center text-slate-500 dark:text-slate-400 font-semibold tabular-nums font-display text-xs sm:text-sm whitespace-nowrap">
                       {item.lost}
                     </td>
 
                     {/* Points (Prominently Highlighted) */}
-                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-black text-slate-900 dark:text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-500/5 dark:bg-slate-800/10 whitespace-nowrap">
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-3 text-center font-black text-slate-900 dark:text-white text-xs sm:text-base tabular-nums font-display tracking-tight bg-slate-100/60 dark:bg-slate-800/10 whitespace-nowrap">
                       {item.points}
                     </td>
 
@@ -446,9 +533,32 @@ export function LeagueTable({
                       {formatWinRate(item.winRate)}
                     </td>
 
-                    {/* Form (Last 5) - Circular Badges */}
-                    <td className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center whitespace-nowrap">
-                      <div className="flex items-center justify-center space-x-1 sm:space-x-1.5">
+                    {/* Form - Last 3 on Mobile (frees up 40px for player name), Full Last 5 on Desktop */}
+                    <td className="py-2.5 sm:py-3 px-1 sm:px-3 text-center whitespace-nowrap">
+                      {/* Mobile: Compact Last 3 */}
+                      <div className="flex sm:hidden items-center justify-center space-x-1">
+                        {item.form.length === 0 ? (
+                          <span className="text-[10px] text-slate-400 dark:text-slate-600 font-bold">–</span>
+                        ) : (
+                          item.form.slice(-3).map((f, fIdx) => (
+                            <span
+                              key={fIdx}
+                              title={`${f.result === "W" ? "Win" : f.result === "P" ? "Podium" : "Loss"}`}
+                              className={cn(
+                                "w-[17px] h-[17px] rounded-full flex items-center justify-center font-black text-[8px] select-none shadow-xs shrink-0",
+                                f.result === "W" && "bg-emerald-600 text-white",
+                                f.result === "P" && "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600/50",
+                                f.result === "L" && "bg-rose-600 text-white"
+                              )}
+                            >
+                              {f.result === "W" ? "W" : f.result === "P" ? "P" : "L"}
+                            </span>
+                          ))
+                        )}
+                      </div>
+
+                      {/* Desktop / Tablet: Full Last 5 */}
+                      <div className="hidden sm:flex items-center justify-center space-x-1.5">
                         {item.form.length === 0 ? (
                           <span className="text-xs text-slate-400 dark:text-slate-600 font-bold">–</span>
                         ) : (
@@ -463,7 +573,7 @@ export function LeagueTable({
                                   : "Loss"
                               } • ${new Date(f.date).toLocaleDateString()}`}
                               className={cn(
-                                "w-4 h-4 sm:w-[20px] sm:h-[20px] rounded-full flex items-center justify-center font-black text-[8px] sm:text-[9.5px] select-none transition-transform duration-150 hover:scale-125 cursor-default shadow-xs",
+                                "w-[20px] h-[20px] rounded-full flex items-center justify-center font-black text-[9.5px] select-none transition-transform duration-150 hover:scale-125 cursor-default shadow-xs shrink-0",
                                 f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
                                 f.result === "P" && "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600/50",
                                 f.result === "L" && "bg-rose-600 text-white shadow-rose-600/30"
