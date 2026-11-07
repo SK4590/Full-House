@@ -3,20 +3,21 @@
 # ♠️ FULL HOUSE ♠️
 ### *Premier League Standings & Sports Analytics for Card Game Nights*
 
-A high-performance, broadcast-grade league table and analytics engine tailored for competitive card games, tabletop strategy leagues, and social game nights (Poker, Spades, Hearts, Bluff, Uno, or any custom rule set). Zero hardcoded rules — fully dynamic, mathematically deterministic, and optimized for both desktop and mobile.
+A high-performance, broadcast-grade league table and analytics engine tailored for competitive card games, tabletop strategy leagues, and social game nights. Zero hardcoded rules — fully dynamic, mathematically deterministic, and optimized for both desktop and mobile.
 
 <br/>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.3-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3.0-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Tests](https://img.shields.io/badge/Unit_Tests-7_Passing-10B981?style=for-the-badge&logo=vitest&logoColor=white)](https://nodejs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.3-black?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.0-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)  
+[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![Tests](https://img.shields.io/badge/Unit_Tests-7_Passing-10B981?style=flat-square&logo=vitest&logoColor=white)](https://nodejs.org/)
 
 <br/>
 
-[ 🌐 Overview ](#-overview) • [ ✨ Features ](#-features) • [ 🧮 Tiebreaker Engine ](#-standings--tiebreaker-rules) • [ 📱 Mobile & Themes ](#-responsive-design--theme-engine) • [ 🚀 Getting Started ](#-getting-started) • [ 🛠️ Tech Stack ](#️-technology-stack)
+[ 🌐 Overview ](#-overview) • [ ✨ Features ](#-features) • [ 🧮 Tiebreaker Engine ](#-standings--tiebreaker-rules)  
+[ 📱 Mobile & Themes ](#-responsive-design--theme-engine) • [ 🚀 Quickstart ](#-getting-started) • [ 🛠️ Tech Stack ](#️-technology-stack)
 
 ---
 
@@ -28,19 +29,16 @@ A high-performance, broadcast-grade league table and analytics engine tailored f
 
 **Full House** brings the prestige, visual flair, and analytical depth of top-tier sports leagues (Premier League, Formula 1) to personal game nights. 
 
-Whether tracking weekly card leagues, strategic Texas Hold'em tournaments, or casual tabletop game nights with friends, **Full House** handles points allocation, rank movements, head-to-head match histories, multi-player form guides, dynamic award ceremonies, and exportable backups in real time.
+Whether tracking weekly card leagues, strategic tournaments, or casual tabletop game nights with friends, **Full House** handles points allocation, rank movements, head-to-head match histories, multi-player form guides, dynamic award ceremonies, and exportable backups in real time.
 
 ```
-                    ┌─────────────────────────────────────────┐
-                    │            ♠️ FULL HOUSE ♠️              │
-                    └────────────────────┬────────────────────┘
-                                         │
-         ┌───────────────────────────────┼───────────────────────────────┐
-         ▼                               ▼                               ▼
-  🏆 LEAGUE ENGINE               📊 ANALYTICS SUITE              ⚡ MATCH MANAGEMENT
-  • Overall Standings Table      • Recharts Points History       • Live Points Preview
-  • Champions / Relegation Zone  • Head-to-Head Matrix           • Precise Match Time Logging
-  • 6-Tier Tiebreaker Order      • Dynamic Awards & Hall of Fame • Chronological Feed
+                 ♠️ FULL HOUSE ♠️
+       ┌────────────────┼────────────────┐
+       ▼                ▼                ▼
+  🏆 LEAGUE        📊 ANALYTICS     ⚡ MATCHES
+  • Overall Table  • Recharts Line  • Quick Entry
+  • Podium Ranks   • H2H Matrix     • Exact Times
+  • 6-Tier Rules   • Hall of Fame   • Live Preview
 ```
 
 ---
@@ -49,46 +47,46 @@ Whether tracking weekly card leagues, strategic Texas Hold'em tournaments, or ca
 
 ### 🏆 Core League Experience
 
-| Feature | Description | Highlights |
-| :--- | :--- | :--- |
-| **Premier League Standings** | Live overall leaderboard with top-3 podium spotlight | Gold/Silver/Bronze crowns, form guide (last 5 W/P/L), rank velocity (`▲ +2`, `▼ -1`, `➖`, `NEW`) |
-| **Zonal Recognition** | Visual indicators for top contenders and lower brackets | Champions Zone (top 3 gold accent) & Relegation Danger Zone (bottom 2 rose tint, togglable) |
-| **Per-Game Standings** | Dedicated leaderboards and scoring metrics per title | Custom game icons, accent palettes, longest win streaks, and dominant champion callouts |
-| **Progression Charts** | Interactive multi-line analytics powered by Recharts | Compare points trajectory across game sessions over custom date ranges and seasons |
+| Feature | Capabilities & Highlights |
+| :--- | :--- |
+| **Premier League Table** | Live overall leaderboard with top-3 podium spotlight, Gold/Silver/Bronze crowns, form guide (last 5 W/P/L), and rank velocity (`▲ +2`, `▼ -1`, `➖`, `NEW`). |
+| **Zonal Recognition** | Champions Zone (top-3 gold glow) & Relegation Danger Zone (bottom-2 rose tint, togglable in Settings). |
+| **Per-Game Standings** | Dedicated leaderboards per title, custom accent palettes, longest win streaks, and dominant champion callouts. |
+| **Progression Charts** | Interactive multi-line analytics powered by Recharts comparing points trajectories over custom dates and seasons. |
 
 <br/>
 
 ### ⚡ Session Recording & Match Feed
 
-| Feature | Description | Highlights |
-| :--- | :--- | :--- |
-| **Quick Record Flow** | Floating Universal `+` action modal accessible everywhere | Step-by-step game picker, participant selection, inline friend addition, and 1-click reordering |
-| **Exact Match Time** | Explicit match time inputs with auto-sort precision | Same-day matches resolve reverse-chronologically with clean formatted timestamps (`Nov 5, 11:42 PM`) |
-| **Live Points Preview** | Real-time calculation feedback before saving results | See exact points earned per player based on active game rules prior to submission |
-| **Celebratory Feedback** | Interactive celebration animation upon recording | Canvas-confetti firework bursts celebrating game night victors |
-| **Match History Feed** | Chronological ledger of all recorded game nights | Full finish breakdowns, podium cards, score differentials, and inline edit/delete controls |
+| Feature | Capabilities & Highlights |
+| :--- | :--- |
+| **Quick Record Flow** | Universal floating `+` button accessible on every screen, inline friend addition, and 1-click position reordering. |
+| **Exact Match Time** | Explicit match time inputs (`HH:mm`) with auto-sort precision. Same-day matches resolve reverse-chronologically with formatted timestamps (`Nov 5, 11:42 PM`). |
+| **Live Points Preview** | Real-time calculation feedback displaying exact points earned per player based on game rules before saving. |
+| **Celebratory Feedback** | Interactive celebration animation with canvas-confetti firework bursts celebrating game night victors. |
+| **Match History Feed** | Chronological ledger of all recorded game nights with podium cards, score differentials, and inline edit/delete controls. |
 
 <br/>
 
 ### 👤 Analytics, Profiles & Hall of Fame
 
-| Feature | Description | Highlights |
-| :--- | :--- | :--- |
-| **Player Dossiers** | Deep-dive statistical profiles for every league member | Cumulative points curve, win rate %, active streak, longest streak, and complete match list |
-| **Head-to-Head Engine** | Direct rival comparison module inside player modal | Shared games played, head-to-head win counts, finish superiority %, and net point differentials |
-| **Dynamic Hall of Fame** | Automated badge engine honoring player playstyles | ♠️ *Poker Face*, 🔥 *Hot Streak*, 🎭 *Bluff Master*, 🎯 *Mr. Consistent*, 🥄 *Wooden Spoon*, 👑 *Comeback King* |
-| **League Distribution** | Visual breakdown of overall game participation | Win-share distribution charts and game popularity analysis |
+| Feature | Capabilities & Highlights |
+| :--- | :--- |
+| **Player Dossiers** | Deep-dive statistical profiles with cumulative points curve, win rate %, active streak, longest streak, and complete match list. |
+| **Head-to-Head Engine** | Direct rival comparator comparing shared matches, head-to-head wins, finish superiority %, and net score differentials. |
+| **Dynamic Hall of Fame** | Automated badge engine honoring player playstyles: ♠️ *Poker Face*, 🔥 *Hot Streak*, 🎭 *Bluff Master*, 🎯 *Mr. Consistent*, 🥄 *Wooden Spoon*, 👑 *Comeback King*. |
+| **League Distribution** | Visual breakdown of overall game participation with win-share distribution charts and game popularity analysis. |
 
 <br/>
 
 ### ⚙️ Administration & Security
 
-| Feature | Description | Highlights |
-| :--- | :--- | :--- |
-| **Admin PIN Protection** | Secure state-mutating actions without blocking viewers | Restrict adding/editing sessions, game types, and league resets behind a 4-digit PIN |
-| **Instant Demo Seeding** | 1-click sandbox deployment for testing and demonstration | Instantly generates 8 realistic players, 4 game types, and 40 match records |
-| **Data Portability** | Full import and export suite for backups and migration | Export complete league database as JSON or download CSV spreadsheets; restore via JSON upload |
-| **Zero-Lag Reset** | Instant league cleanup with automated state refresh | Clear all sessions or perform complete system resets with confirmation safety checks |
+| Feature | Capabilities & Highlights |
+| :--- | :--- |
+| **Admin PIN Protection** | Secure state-mutating actions (adding sessions, creating games, resets) behind a 4-digit PIN while allowing friends to view freely. |
+| **Instant Demo Seeding** | 1-click sandbox deployment generating 8 realistic players, 4 game types, and 40 match records for immediate demonstration. |
+| **Data Portability** | Export complete league database as JSON or download CSV spreadsheets; restore entire leagues via JSON upload. |
+| **Zero-Lag Reset** | Clear all sessions or perform complete system resets with confirmation safety checks and automated state refresh. |
 
 ---
 
@@ -104,19 +102,21 @@ The standings engine (`src/lib/standings.ts`) is an **isolated, side-effect-free
 ### Deterministic 6-Tier Tiebreaker Order
 
 ```
-[ Tier 1: Total Points ] ──▶ [ Tier 2: Total Wins ] ──▶ [ Tier 3: Win Rate % ]
-                                                                     │
-[ Tier 6: Alphabetical ] ◀── [ Tier 5: Head-to-Head ] ◀── [ Tier 4: Score Diff ]
+Tier 1: Total Points ──▶ Tier 2: Total Wins
+                              │
+Tier 3: Win Rate %   ◀────────┘
+      │
+      └──▶ Tier 4: Score Diff ──▶ Tier 5: Head-to-Head ──▶ Tier 6: Name
 ```
 
-| Priority | Evaluation Metric | Sorting Direction | Rationale |
-| :---: | :--- | :---: | :--- |
-| **1** | **Total League Points** | Descending (`DESC`) | Primary league currency earned across all recorded matches |
-| **2** | **Total Wins** | Descending (`DESC`) | Rewards outright victories when total points are equal |
-| **3** | **Win Rate Percentage** | Descending (`DESC`) | Favors efficiency for players with fewer total appearances |
-| **4** | **Raw Score / Score Differential** | Descending (`DESC`) | Margin of victory / cumulative score margin in games with score tracking |
-| **5** | **Head-to-Head Finish Margin** | Descending (`DESC`) | Higher average finishing position across matches played together |
-| **6** | **Alphabetical Player Name** | Ascending (`ASC`) | Fully deterministic fallback ensuring consistent table ordering |
+| Priority | Metric | Sort & Rules |
+| :---: | :--- | :--- |
+| **#1** | **Total League Points** | `DESC` • Primary currency earned across all recorded matches |
+| **#2** | **Total Wins** | `DESC` • Rewards outright victories when total points are equal |
+| **#3** | **Win Rate Percentage** | `DESC` • Favors efficiency for players with fewer total appearances |
+| **#4** | **Score Differential** | `DESC` • Margin of victory / points diff in games with score tracking |
+| **#5** | **Head-to-Head Margin** | `DESC` • Higher average finish position across shared matches |
+| **#6** | **Alphabetical Name** | `ASC` • Fully deterministic fallback ensuring consistent table order |
 
 ---
 
@@ -142,12 +142,12 @@ Full House/
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── config/            # Admin PIN and league preference endpoints
+│   │   │   ├── config/            # Admin PIN & league preferences
 │   │   │   ├── demo/              # 1-click realistic demo seeding & reset
 │   │   │   ├── game-types/        # CRUD for custom game rules & palettes
-│   │   │   ├── league/            # Aggregated standings and analytics API
-│   │   │   ├── players/           # Player profile and dossier management
-│   │   │   ├── seasons/           # League season creation and tracking
+│   │   │   ├── league/            # Aggregated standings & analytics API
+│   │   │   ├── players/           # Player profile & dossier management
+│   │   │   ├── seasons/           # League season creation & tracking
 │   │   │   └── sessions/          # Match recording with timestamp precision
 │   │   ├── globals.css            # Design tokens, theme variables & animations
 │   │   ├── layout.tsx             # Root layout with fonts & metadata
@@ -222,19 +222,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to explore t
 
 ## 🛠️ Technology Stack
 
-| Layer | Technology | Version | Purpose |
-| :--- | :--- | :---: | :--- |
-| **Framework** | [Next.js](https://nextjs.org/) | `16.4.3` | App Router, React Server Components & API routes |
-| **Runtime** | [React](https://react.dev/) | `19.3.0` | Declarative UI, state management & client modals |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) | `5.x` | End-to-end type safety across client and server |
-| **Database ORM** | [Prisma](https://www.prisma.io/) | `6.19.3` | Type-safe queries, relational integrity & migrations |
-| **Database** | [PostgreSQL](https://www.postgresql.org/) | `15+` | Relational storage for sessions, results & players |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | `v4` | Modern utility styling with glassmorphism tokens |
-| **Data Visuals** | [Recharts](https://recharts.org/) | `3.10.1` | Points progression lines & win-share donuts |
-| **Motion** | [Framer Motion](https://www.framer.com/motion/) | `14.6.0` | Fluid layout transitions & modal enter/exit |
-| **Icons** | [Lucide React](https://lucide.dev/) | `1.61.0` | Clean, modern vector icon suite |
-| **Celebrations** | [Canvas Confetti](https://www.npmjs.com/package/canvas-confetti) | `1.9.4` | Interactive fireworks on match submission |
-| **Test Runner** | [Node Native Test + TSX](https://nodejs.org/) | Native | Fast, zero-config pure calculation engine test suite |
+| Layer | Tech & Version | Role |
+| :--- | :--- | :--- |
+| **Framework** | [Next.js](https://nextjs.org/) `16.4.3` | App Router, React Server Components & API routes |
+| **Runtime** | [React](https://react.dev/) `19.3.0` | Declarative UI, state management & client modals |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) `5.x` | End-to-end static type safety across client and server |
+| **Database ORM** | [Prisma](https://www.prisma.io/) `6.19.3` | Type-safe queries, relational integrity & migrations |
+| **Database** | [PostgreSQL](https://www.postgresql.org/) `15+` | Relational storage for sessions, results & players |
+| **Styling** | [Tailwind CSS](https://tailwindcss.com/) `v4` | Modern utility styling with glassmorphism tokens |
+| **Data Visuals** | [Recharts](https://recharts.org/) `3.10.1` | Points progression lines & win-share donuts |
+| **Motion** | [Framer Motion](https://www.framer.com/motion/) `14.6.0` | Fluid layout transitions & modal enter/exit |
+| **Icons** | [Lucide React](https://lucide.dev/) `1.61.0` | Clean, modern vector icon suite |
+| **Celebrations** | [Canvas Confetti](https://www.npmjs.com/package/canvas-confetti) `1.9.4` | Interactive fireworks on match submission |
+| **Test Runner** | [Node Native Test + TSX](https://nodejs.org/) | Fast, zero-config pure calculation engine test suite |
 
 ---
 
