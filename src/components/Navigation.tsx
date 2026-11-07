@@ -36,18 +36,18 @@ export function Navigation({
   return (
     <>
       {/* Desktop Sidebar - Fixed to left viewport so it never scrolls awkwardly */}
-      <aside className="hidden lg:flex flex-col fixed top-0 bottom-0 left-0 w-72 bg-slate-950/95 border-r border-slate-800/80 backdrop-blur-xl h-screen p-5 z-40 justify-between select-none overflow-y-auto no-scrollbar">
+      <aside className="hidden lg:flex flex-col fixed top-0 bottom-0 left-0 w-72 bg-slate-50 dark:bg-slate-950/95 border-r border-slate-200 dark:border-slate-800/80 backdrop-blur-xl h-screen p-5 z-40 justify-between select-none overflow-y-auto no-scrollbar">
         <div className="space-y-6">
           {/* Logo & Brand Header */}
           <div className="flex items-center space-x-3 cursor-pointer group" onClick={() => onSelectTab("league")}>
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-lg text-blue-400 shadow-sm group-hover:border-blue-500/50 transition-colors shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-lg text-blue-600 dark:text-blue-400 shadow-2xs group-hover:border-blue-500/50 transition-colors shrink-0">
               ♠️
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-white group-hover:text-slate-100 transition-colors">
+              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-slate-100 transition-colors">
                 FULL HOUSE
               </h1>
-              <p className="text-[11px] text-slate-400 font-medium">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                 Card Game League
               </p>
             </div>
@@ -79,8 +79,8 @@ export function Navigation({
                   className={cn(
                     "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 cursor-pointer",
                     isActive
-                      ? "bg-slate-800/80 text-white font-semibold shadow-sm border border-slate-700/70"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
+                      ? "bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white font-semibold shadow-xs border border-slate-200 dark:border-slate-700/70"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-900/60"
                   )}
                 >
                   <div className="flex items-center space-x-3">
@@ -109,22 +109,22 @@ export function Navigation({
         </div>
 
         {/* Sleek Sidebar Footer */}
-        <div className="pt-4 pb-8 border-t border-slate-800/60">
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+        <div className="pt-4 pb-8 border-t border-slate-200 dark:border-slate-800/60">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
             {/* Admin Status / Settings shortcut */}
             <button
               onClick={onToggleAdminModal}
               id="btn-admin-status"
-              className="flex items-center space-x-2 text-xs text-slate-300 hover:text-white transition cursor-pointer"
+              className="flex items-center space-x-2 text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
               title={isAdminUnlocked ? "Admin Unlocked (Click to configure)" : "Admin PIN Locked"}
             >
               <span
                 className={cn(
                   "w-2 h-2 rounded-full",
-                  isAdminUnlocked ? "bg-emerald-400" : "bg-slate-500"
+                  isAdminUnlocked ? "bg-emerald-500 dark:bg-emerald-400" : "bg-slate-400 dark:bg-slate-500"
                 )}
               />
-              <span className="font-medium text-slate-300 text-xs">
+              <span className="font-medium text-slate-700 dark:text-slate-300 text-xs">
                 {isAdminUnlocked ? "Admin Mode" : "Admin Locked"}
               </span>
             </button>
@@ -133,11 +133,11 @@ export function Navigation({
             <button
               onClick={onToggleTheme}
               id="btn-theme-toggle"
-              className="w-8 h-8 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-950/80 flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:text-white"
+              className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-950/80 flex items-center justify-center text-xs transition cursor-pointer text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-2xs"
               title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
             >
               {theme === "light" ? (
-                <Moon className="w-4 h-4 text-blue-400" />
+                <Moon className="w-4 h-4 text-blue-600" />
               ) : (
                 <Sun className="w-4 h-4 text-amber-400" />
               )}

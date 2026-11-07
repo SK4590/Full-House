@@ -33,7 +33,7 @@ export async function GET(request: Request) {
           },
           gameType: true,
         },
-        orderBy: { date: "desc" },
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       }),
     ]);
 

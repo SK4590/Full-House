@@ -39,6 +39,7 @@ export interface SessionData {
   gameTypeId: string;
   seasonId?: string | null;
   date: string | Date;
+  createdAt?: string | Date;
   notes?: string | null;
   results: SessionResultData[];
 }
@@ -151,9 +152,14 @@ export function computeHeadToHead(
   const recentMatches: HeadToHeadComparison["recentMatches"] = [];
 
   // Sort sessions chronologically descending for recent matches
-  const sortedSessions = [...sessions].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
+  const sortedSessions = [...sessions].sort((a, b) => {
+    const timeA = new Date(a.date).getTime();
+    const timeB = new Date(b.date).getTime();
+    if (timeA !== timeB) return timeB - timeA;
+    const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return createdB - createdA;
+  });
 
   for (const session of sortedSessions) {
     const resA = session.results.find((r) => r.playerId === playerA.id);
@@ -230,9 +236,14 @@ export function calculateStandings(
   });
 
   // Sort sessions chronologically (oldest to newest)
-  const sortedSessions = [...filteredSessions].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
+  const sortedSessions = [...filteredSessions].sort((a, b) => {
+    const timeA = new Date(a.date).getTime();
+    const timeB = new Date(b.date).getTime();
+    if (timeA !== timeB) return timeA - timeB;
+    const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return createdA - createdB;
+  });
 
   // Accumulate stats per player
   type PlayerStatsAccumulator = {

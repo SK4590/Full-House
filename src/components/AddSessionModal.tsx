@@ -16,6 +16,7 @@ import {
   Trash2,
   Dices,
   ChevronDown,
+  Clock,
 } from "lucide-react";
 import { parseScoringRule, calculatePointsForPosition } from "@/lib/standings";
 import { AvatarPicker } from "@/components/AvatarPicker";
@@ -144,6 +145,7 @@ export function AddSessionModal({
   const [selectedGameId, setSelectedGameId] = useState<string>("");
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("");
   const [sessionDate, setSessionDate] = useState<string>("");
+  const [sessionTime, setSessionTime] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
 
   // Participant selection & ranking
@@ -190,7 +192,11 @@ export function AddSessionModal({
     if (editingSession) {
       setSelectedGameId(editingSession.gameTypeId);
       setSelectedSeasonId(editingSession.seasonId || "");
+      const d = new Date(editingSession.date);
       setSessionDate(editingSession.date.split("T")[0]);
+      const hours = String(d.getHours()).padStart(2, "0");
+      const minutes = String(d.getMinutes()).padStart(2, "0");
+      setSessionTime(`${hours}:${minutes}`);
       setNotes(editingSession.notes || "");
       const sortedResults = [...editingSession.results].sort(
         (a, b) => a.position - b.position
@@ -210,7 +216,14 @@ export function AddSessionModal({
       if (activeSeason) {
         setSelectedSeasonId(activeSeason.id);
       }
-      setSessionDate(new Date().toISOString().split("T")[0]);
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      setSessionDate(`${year}-${month}-${day}`);
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      setSessionTime(`${hours}:${minutes}`);
       setNotes("");
       setSelectedPlayerIds([]);
       setRankedPlayers([]);
@@ -340,11 +353,22 @@ export function AddSessionModal({
     setIsSaving(true);
     setErrorMessage(null);
 
+    let finalDateTimeIso: string;
+    if (sessionDate) {
+      const timeStr = sessionTime || "12:00";
+      const [h, m] = timeStr.split(":").map(Number);
+      const [year, month, day] = sessionDate.split("-").map(Number);
+      const d = new Date(year, month - 1, day, h || 0, m || 0, 0, 0);
+      finalDateTimeIso = d.toISOString();
+    } else {
+      finalDateTimeIso = new Date().toISOString();
+    }
+
     const payload = {
       id: editingSession?.id,
       gameTypeId: selectedGameId,
       seasonId: selectedSeasonId || null,
-      date: sessionDate ? new Date(sessionDate).toISOString() : new Date().toISOString(),
+      date: finalDateTimeIso,
       notes: notes.trim() || null,
       results: rankedPlayers.map((rp, index) => ({
         playerId: rp.playerId,
@@ -554,8 +578,8 @@ export function AddSessionModal({
             )}
           </div>
 
-          {/* 2. Date & Season Selection */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* 2. Date, Time & Season Selection - Mobile Optimized 2-column layout */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-blue-400" />
@@ -565,18 +589,31 @@ export function AddSessionModal({
                 type="date"
                 value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               />
             </div>
 
             <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-blue-400" />
+                <span>Match Time</span>
+              </label>
+              <input
+                type="time"
+                value={sessionTime}
+                onChange={(e) => setSessionTime(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              />
+            </div>
+
+            <div className="col-span-2 sm:col-span-1 space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Season
               </label>
               <select
                 value={selectedSeasonId}
                 onChange={(e) => setSelectedSeasonId(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               >
                 <option value="">No Season Attached</option>
                 {seasons.map((s) => (

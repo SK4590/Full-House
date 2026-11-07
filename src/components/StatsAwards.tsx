@@ -174,10 +174,10 @@ export function StatsAwards({
             <Award className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white tracking-tight">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               Awards & Stats
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               League honors, top performers, and match distribution.
             </p>
           </div>
@@ -291,16 +291,16 @@ export function StatsAwards({
       {/* 2. STAT LEADERS PILLARS (Clean 4-column breakdown) */}
       <div className="space-y-3">
         <div className="flex items-center space-x-2">
-          <Zap className="w-4 h-4 text-blue-400" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             League Leaders
           </h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Points Pillar */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Total Points
             </span>
             <div className="space-y-1.5">

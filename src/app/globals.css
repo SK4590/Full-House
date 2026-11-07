@@ -76,62 +76,64 @@ html.light {
 }
 
 /* =========================================================
-   LIGHT MODE DESIGN SYSTEM
+   LIGHT MODE DESIGN SYSTEM - NATURAL, EYE-FRIENDLY & LAYERED
    ========================================================= */
 html.light,
 html.light body,
 body.light {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important; /* Soothing, eye-friendly slate-100 canvas (prevents blinding glare) */
   color: #0f172a !important;
 }
 
-/* Light mode suit pattern */
+/* Light mode suit pattern - calm, subtle background texture */
 html.light .suit-pattern,
 body.light .suit-pattern {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
   background-image: 
-    radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
-    radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
-    radial-gradient(rgba(100, 116, 139, 0.09) 1px, transparent 1px) !important;
-  background-size: auto, auto, auto, 28px 28px !important;
+    radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.03) 0%, transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px) !important;
+  background-size: auto, auto, auto, 24px 24px !important;
   background-attachment: fixed !important;
 }
 
-/* Sidebar, Header & Navigation in Light Mode */
+/* Sidebar, Header & Navigation in Light Mode - Clean Slate-50 surface */
 html.light aside {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: #f8fafc !important;
   border-right-color: #e2e8f0 !important;
-  box-shadow: 1px 0 10px rgba(0, 0, 0, 0.03);
+  box-shadow: 1px 0 8px rgba(15, 23, 42, 0.03);
 }
 
 html.light header {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: rgba(248, 250, 252, 0.95) !important;
   border-bottom-color: #e2e8f0 !important;
-  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 8px rgba(15, 23, 42, 0.03);
 }
 
 html.light nav.fixed {
-  background-color: rgba(255, 255, 255, 0.97) !important;
+  background-color: rgba(248, 250, 252, 0.96) !important;
   border-top-color: #e2e8f0 !important;
-  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.03);
 }
 
-/* Light Mode Cards & Surfaces */
-html.light [class*="bg-slate-900"],
-html.light [class*="bg-slate-950"],
-html.light [class*="bg-\[#"],
-html.light [class*="bg-[#"],
-html.light .bg-slate-900,
-html.light .bg-slate-900\/40,
-html.light .bg-slate-900\/50,
-html.light .bg-slate-900\/60,
-html.light .bg-slate-900\/70,
-html.light .bg-slate-900\/80,
-html.light .bg-slate-900\/85,
-html.light .bg-slate-900\/90,
-html.light .bg-slate-900\/95,
-html.light .bg-slate-950,
+/* Light Mode Cards - Clean white surfaces floating with depth on the soft canvas */
+html.light .bg-slate-900:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]):not([class*="bg-amber-"]):not([class*="bg-emerald-"]):not([class*="bg-blue-"]):not([class*="bg-rose-"]):not([class*="bg-red-"]),
+html.light .bg-slate-900\/40:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/50:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/60:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/70:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/80:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/85:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/90:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
+html.light .bg-slate-900\/95:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]) {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+}
+
+/* Light Mode Recessed Wells & Inner Panels - Soft slate-50/100 (creates natural optical hierarchy) */
+html.light .bg-slate-950:not([class*="bg-white"]):not([class*="bg-slate-100"]):not([class*="bg-slate-50"]),
 html.light .bg-slate-950\/30,
 html.light .bg-slate-950\/40,
 html.light .bg-slate-950\/50,
@@ -141,8 +143,8 @@ html.light .bg-slate-950\/80,
 html.light .bg-slate-950\/85,
 html.light .bg-slate-950\/90,
 html.light .bg-slate-950\/95 {
-  background-color: #ffffff !important;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
 }
 
 html.light .bg-slate-800,
@@ -172,14 +174,17 @@ html.light .border-slate-700\/80 {
 
 /* Light Mode Typography */
 html.light .text-white,
-html.light .text-slate-100,
-html.light .text-slate-200 {
+html.light .text-slate-100 {
   color: #0f172a !important;
 }
 
-html.light .text-slate-300,
-html.light .text-slate-400 {
+html.light .text-slate-200,
+html.light .text-slate-300 {
   color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #64748b !important;
 }
 
 html.light .text-slate-500 {
@@ -536,11 +541,6 @@ html.light .ring-slate-800 {
   --tw-ring-color: #e2e8f0 !important;
 }
 
-/* Fallback catch-all for any hardcoded hex backgrounds */
-html.light [class*="bg-[#"],
-html.light [class*="bg-\[#"] {
-  background-color: #ffffff !important;
-}
 
 /* Recharts Tooltips and Charts in Light Mode */
 html.light .recharts-default-tooltip {

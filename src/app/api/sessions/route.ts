@@ -11,7 +11,7 @@ export async function GET() {
         },
         gameType: true,
       },
-      orderBy: { date: "desc" },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     });
     return NextResponse.json(sessions);
   } catch (error) {

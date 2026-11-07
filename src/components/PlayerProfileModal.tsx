@@ -144,18 +144,18 @@ export function PlayerProfileModal({
   const recentMatches = [...playerSessions].reverse();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/70 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col">
         {/* Header Hero Banner */}
         <div
-          className="p-4 sm:p-6 relative overflow-hidden border-b border-slate-800 shrink-0"
+          className="p-4 sm:p-6 relative overflow-hidden border-b border-slate-200 dark:border-slate-800 shrink-0 bg-slate-50/70 dark:bg-transparent"
           style={{
-            background: `linear-gradient(135deg, ${player.color}25 0%, rgba(15, 23, 42, 0.95) 75%)`,
+            background: `linear-gradient(135deg, ${player.color}20 0%, transparent 80%)`,
           }}
         >
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 active:scale-90 transition cursor-pointer z-10"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800/80 active:scale-90 transition cursor-pointer z-10"
           >
             <X className="w-5 h-5" />
           </button>
@@ -176,7 +176,7 @@ export function PlayerProfileModal({
             {/* Player Identity & Highlights */}
             <div className="space-y-1.5 flex-1">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h2 className="text-2xl sm:text-3xl font-black font-display text-white">
+                <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white">
                   {player.name}
                 </h2>
                 {standing && (
@@ -254,12 +254,12 @@ export function PlayerProfileModal({
         <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 no-scrollbar">
           {/* 1. Last 5 Matches Badges */}
           {standing && (
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 font-display block">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 font-display block">
                   Last 5 Matches
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   Oldest to newest
                 </span>
               </div>

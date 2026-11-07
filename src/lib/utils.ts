@@ -17,3 +17,19 @@ export function formatDate(dateStr: string | Date): string {
     year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
   });
 }
+
+export function formatTime(dateStr: string | Date): string {
+  const d = new Date(dateStr);
+  return d.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+export function formatDateTime(dateStr: string | Date): string {
+  const d = new Date(dateStr);
+  const dateFormatted = formatDate(d);
+  const timeFormatted = formatTime(d);
+  return `${dateFormatted}, ${timeFormatted}`;
+}
