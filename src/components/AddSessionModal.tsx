@@ -116,10 +116,10 @@ const PRESET_GAMES = [
     }),
   },
   {
-    name: "Rummy",
-    icon: "🎴",
+    name: "Spades",
+    icon: "♠️",
     accentColor: "#2563eb",
-    description: "Classic sets and runs card game",
+    description: "Classic partnership trick-taking card game",
     scoringRule: JSON.stringify({
       pointsByPosition: { "1": 3, "2": 2, "3": 1 },
       isWinLossOnly: false,
@@ -461,7 +461,7 @@ export function AddSessionModal({
                   <div className="sm:col-span-2">
                     <input
                       type="text"
-                      placeholder="e.g. Rummy, Spades, Hearts"
+                      placeholder="e.g. Spades, Hearts, Bridge"
                       value={inlineGameName}
                       onChange={(e) => setInlineGameName(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"

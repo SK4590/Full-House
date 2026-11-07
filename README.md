@@ -3,7 +3,7 @@
 # ♠️ FULL HOUSE ♠️
 ### *Premier League Standings & Sports Analytics for Card Game Nights*
 
-A high-performance, broadcast-grade league table and analytics engine tailored for friend groups playing Poker, Bluff, Uno, Teen Patti, Rummy, or any custom tabletop game. Zero hardcoded rules — fully dynamic, mathematically deterministic, and optimized for both desktop and mobile.
+A high-performance, broadcast-grade league table and analytics engine tailored for competitive card games, tabletop strategy leagues, and social game nights (Poker, Spades, Hearts, Bluff, Uno, or any custom rule set). Zero hardcoded rules — fully dynamic, mathematically deterministic, and optimized for both desktop and mobile.
 
 <br/>
 
@@ -28,7 +28,7 @@ A high-performance, broadcast-grade league table and analytics engine tailored f
 
 **Full House** brings the prestige, visual flair, and analytical depth of top-tier sports leagues (Premier League, Formula 1) to personal game nights. 
 
-Whether tracking casual Uno rounds or high-stakes Texas Hold'em tournaments, **Full House** handles points allocation, rank movements, head-to-head match histories, multi-player form guides, dynamic award ceremonies, and exportable backups in real time.
+Whether tracking weekly card leagues, strategic Texas Hold'em tournaments, or casual tabletop game nights with friends, **Full House** handles points allocation, rank movements, head-to-head match histories, multi-player form guides, dynamic award ceremonies, and exportable backups in real time.
 
 ```
                     ┌─────────────────────────────────────────┐
@@ -66,7 +66,7 @@ Whether tracking casual Uno rounds or high-stakes Texas Hold'em tournaments, **F
 | **Exact Match Time** | Explicit match time inputs with auto-sort precision | Same-day matches resolve reverse-chronologically with clean formatted timestamps (`Nov 5, 11:42 PM`) |
 | **Live Points Preview** | Real-time calculation feedback before saving results | See exact points earned per player based on active game rules prior to submission |
 | **Celebratory Feedback** | Interactive celebration animation upon recording | Canvas-confetti firework bursts celebrating game night victors |
-| **Match History Feed** | Chronological ledger of all recorded game nights | Full finish breakdowns, podium cards, raw chip balances, and inline edit/delete controls |
+| **Match History Feed** | Chronological ledger of all recorded game nights | Full finish breakdowns, podium cards, score differentials, and inline edit/delete controls |
 
 <br/>
 
@@ -99,14 +99,14 @@ The standings engine (`src/lib/standings.ts`) is an **isolated, side-effect-free
 ### Configurable Scoring Systems
 - **Standard Podium**: 1st = 3 pts, 2nd = 2 pts, 3rd = 1 pt (fully customizable per game type).
 - **Binary Win/Loss**: 1st = 3 pts, remaining participants = 0 pts.
-- **Raw Score Differential**: Optional chip balances (e.g., Poker `+350`, `-150`) or margin of victory.
+- **Raw Score Differential**: Optional score differentials (e.g., points margin `+350`, `-150`) or margin of victory.
 
 ### Deterministic 6-Tier Tiebreaker Order
 
 ```
 [ Tier 1: Total Points ] ──▶ [ Tier 2: Total Wins ] ──▶ [ Tier 3: Win Rate % ]
                                                                      │
-[ Tier 6: Alphabetical ] ◀── [ Tier 5: Head-to-Head ] ◀── [ Tier 4: Chip Diff ]
+[ Tier 6: Alphabetical ] ◀── [ Tier 5: Head-to-Head ] ◀── [ Tier 4: Score Diff ]
 ```
 
 | Priority | Evaluation Metric | Sorting Direction | Rationale |
@@ -114,7 +114,7 @@ The standings engine (`src/lib/standings.ts`) is an **isolated, side-effect-free
 | **1** | **Total League Points** | Descending (`DESC`) | Primary league currency earned across all recorded matches |
 | **2** | **Total Wins** | Descending (`DESC`) | Rewards outright victories when total points are equal |
 | **3** | **Win Rate Percentage** | Descending (`DESC`) | Favors efficiency for players with fewer total appearances |
-| **4** | **Raw Score / Chip Differential** | Descending (`DESC`) | Margin of victory / chip accumulation in games with score tracking |
+| **4** | **Raw Score / Score Differential** | Descending (`DESC`) | Margin of victory / cumulative score margin in games with score tracking |
 | **5** | **Head-to-Head Finish Margin** | Descending (`DESC`) | Higher average finishing position across matches played together |
 | **6** | **Alphabetical Player Name** | Ascending (`ASC`) | Fully deterministic fallback ensuring consistent table ordering |
 
@@ -128,7 +128,7 @@ Full House is engineered from the ground up to look stunning on both high-resolu
 | :--- | :--- |
 | **Desktop Layout** | Immersive multi-column dashboard, sticky navigation header, high-density data tables, and expandable slide-over modals. |
 | **Mobile Experience** | 2-column podium spotlight (1st place hero + 2nd/3rd compact row), 2-column Date & Time pickers, thumb-friendly safe-area bottom sheets, zero horizontal scroll. |
-| **♠️ Casino Dark Lounge** | Deep obsidian canvas (`#0b0f17`), emerald and gold highlights, frosted glass cards, and high-contrast glow states. |
+| **♠️ Midnight Emerald Dark** | Deep obsidian canvas (`#0b0f17`), emerald and gold highlights, frosted glass cards, and high-contrast glow states. |
 | **☀️ Calm Slate Light** | Glare-free `#f1f5f9` (Slate-100) canvas, layered `#ffffff` cards, recessed `#f8fafc` wells, and balanced high-contrast typography. |
 
 ---
@@ -153,13 +153,13 @@ Full House/
 │   │   ├── layout.tsx             # Root layout with fonts & metadata
 │   │   └── page.tsx               # Main league dashboard container
 │   ├── components/
-│   │   ├── AddGameTypeModal.tsx   # Custom game wizard with scoring editor
 │   │   ├── AddSessionModal.tsx    # Match logger with live points preview & time inputs
+│   │   ├── GameStandings.tsx      # Per-game standings, charts & game creation wizard
+│   │   ├── LeagueTable.tsx        # Hero Premier League table & form guide
 │   │   ├── MatchHistoryFeed.tsx   # Chronological match cards with podium display
 │   │   ├── Navigation.tsx         # Responsive navbar & mobile bottom sheet
-│   │   ├── OverallStandings.tsx   # Hero Premier League table & podium
-│   │   ├── PerGameStandings.tsx   # Game tabs & Recharts progression chart
 │   │   ├── PlayerProfileModal.tsx # Head-to-Head comparator & dossier
+│   │   ├── Podium.tsx             # Gold/Silver/Bronze hero podium spotlight
 │   │   ├── SettingsModal.tsx      # PIN security, data backup, and theme controls
 │   │   └── StatsAwards.tsx        # Hall of Fame, dynamic badges & win shares
 │   ├── lib/

@@ -658,7 +658,7 @@ export function GameStandings({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Rummy, Spades, Hearts"
+                  placeholder="e.g. Spades, Hearts, Bridge"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500"
