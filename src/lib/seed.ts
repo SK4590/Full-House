@@ -12,10 +12,10 @@ export async function clearAllData() {
 export async function seedDemoData() {
   await clearAllData();
 
-  // 1. Create Default Season
+  // 1. Create Default Semester
   const season = await prisma.season.create({
     data: {
-      name: "Season 1 - Premier Championship",
+      name: "Semester 5",
       startDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000), // 60 days ago
       isActive: true,
     },

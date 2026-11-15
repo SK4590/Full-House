@@ -9,6 +9,7 @@ export async function GET() {
     return NextResponse.json({
       hasAdminPin: Boolean(config?.adminPin),
       activeSeasonId: config?.activeSeasonId,
+      activeSemesterId: config?.activeSeasonId,
       showRelegation: config?.showRelegation ?? true,
       relegationCount: config?.relegationCount ?? 2,
     });
@@ -21,7 +22,8 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { action, pin, newPin, showRelegation, relegationCount, activeSeasonId } = body;
+    const { action, pin, newPin, showRelegation, relegationCount, activeSeasonId, activeSemesterId } = body;
+    const resolvedActiveSeasonId = activeSemesterId !== undefined ? activeSemesterId : activeSeasonId;
 
     const currentConfig = await prisma.appConfig.findFirst({
       where: { id: "global" },
@@ -57,12 +59,12 @@ export async function POST(request: Request) {
         id: "global",
         showRelegation: showRelegation !== undefined ? Boolean(showRelegation) : true,
         relegationCount: relegationCount ? Number(relegationCount) : 2,
-        activeSeasonId: activeSeasonId || null,
+        activeSeasonId: resolvedActiveSeasonId || null,
       },
       update: {
         ...(showRelegation !== undefined && { showRelegation: Boolean(showRelegation) }),
         ...(relegationCount !== undefined && { relegationCount: Number(relegationCount) }),
-        ...(activeSeasonId !== undefined && { activeSeasonId }),
+        ...(resolvedActiveSeasonId !== undefined && { activeSeasonId: resolvedActiveSeasonId }),
       },
     });
 

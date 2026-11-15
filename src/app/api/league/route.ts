@@ -5,7 +5,7 @@ import { calculateStandings, computeLeagueBadges } from "@/lib/standings";
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const seasonId = searchParams.get("seasonId");
+    const seasonId = searchParams.get("semesterId") || searchParams.get("seasonId");
     const gameTypeId = searchParams.get("gameTypeId");
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
@@ -167,6 +167,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       players,
       gameTypes: currentGames,
+      semesters: seasons,
       seasons,
       config: activeConfig,
       sessions,

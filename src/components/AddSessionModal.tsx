@@ -578,7 +578,7 @@ export function AddSessionModal({
             )}
           </div>
 
-          {/* 2. Date, Time & Season Selection - Mobile Optimized 2-column layout */}
+          {/* 2. Date, Time & Semester Selection - Mobile Optimized 2-column layout */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
@@ -608,14 +608,14 @@ export function AddSessionModal({
 
             <div className="col-span-2 sm:col-span-1 space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Season
+                Semester
               </label>
               <select
                 value={selectedSeasonId}
                 onChange={(e) => setSelectedSeasonId(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               >
-                <option value="">No Season Attached</option>
+                <option value="">No Semester Attached</option>
                 {seasons.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} {s.isActive ? " (Active)" : ""}

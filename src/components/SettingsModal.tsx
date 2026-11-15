@@ -222,7 +222,7 @@ export function SettingsModal({
                 League Settings & Admin
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-400">
-                Manage players, games, seasons, backup & access controls
+                Manage players, games, semesters, backup & access controls
               </p>
             </div>
           </div>
@@ -240,7 +240,7 @@ export function SettingsModal({
             { id: "general", label: "General & Demo", icon: RefreshCw },
             { id: "players", label: "Players", icon: Users },
             { id: "games", label: "Games", icon: Dices },
-            { id: "seasons", label: "Seasons", icon: Calendar },
+            { id: "seasons", label: "Semesters", icon: Calendar },
             { id: "security", label: "Admin PIN", icon: Shield },
             { id: "backup", label: "Export / Import", icon: Download },
           ].map((tab) => {
@@ -702,7 +702,7 @@ export function SettingsModal({
             </div>
           )}
 
-          {/* SEASONS TAB */}
+          {/* SEMESTERS TAB */}
           {activeTab === "seasons" && (
             <div className="space-y-4">
               <form
@@ -710,15 +710,15 @@ export function SettingsModal({
                 className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3 text-xs"
               >
                 <span className="font-bold uppercase tracking-wider text-amber-400 block">
-                  Create New Season
+                  Create New Semester
                 </span>
                 <div>
                   <label className="text-[10px] text-slate-400 uppercase block mb-1">
-                    Season Name
+                    Semester Name
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Summer League 2026"
+                    placeholder="e.g. Semester 5, Fall 2026"
                     value={newSeasonName}
                     onChange={(e) => setNewSeasonName(e.target.value)}
                     className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200"
@@ -732,21 +732,21 @@ export function SettingsModal({
                       onChange={(e) => setIsSeasonActive(e.target.checked)}
                       className="accent-blue-500"
                     />
-                    <span className="text-slate-300">Make this the active season</span>
+                    <span className="text-slate-300">Make this the active semester</span>
                   </label>
                   <button
                     type="submit"
                     className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
                   >
-                    + Create Season
+                    + Create Semester
                   </button>
                 </div>
               </form>
 
-              {/* Seasons list */}
+              {/* Semesters list */}
               <div className="space-y-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-                  All Seasons
+                  All Semesters
                 </span>
                 <div className="space-y-1.5">
                   {seasons.map((s) => (

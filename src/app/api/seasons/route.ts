@@ -11,8 +11,8 @@ export async function GET() {
     });
     return NextResponse.json(seasons);
   } catch (error) {
-    console.error("Error fetching seasons:", error);
-    return NextResponse.json({ error: "Failed to fetch seasons" }, { status: 500 });
+    console.error("Error fetching semesters:", error);
+    return NextResponse.json({ error: "Failed to fetch semesters" }, { status: 500 });
   }
 }
 
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const { name, startDate, endDate, makeActive } = body;
 
     if (!name || !name.trim()) {
-      return NextResponse.json({ error: "Season name is required" }, { status: 400 });
+      return NextResponse.json({ error: "Semester name is required" }, { status: 400 });
     }
 
     if (makeActive) {
@@ -50,8 +50,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json(season, { status: 201 });
   } catch (error) {
-    console.error("Error creating season:", error);
-    return NextResponse.json({ error: "Failed to create season" }, { status: 500 });
+    console.error("Error creating semester:", error);
+    return NextResponse.json({ error: "Failed to create semester" }, { status: 500 });
   }
 }
 
@@ -61,7 +61,7 @@ export async function PUT(request: Request) {
     const { id, name, startDate, endDate, isActive } = body;
 
     if (!id) {
-      return NextResponse.json({ error: "Season ID required" }, { status: 400 });
+      return NextResponse.json({ error: "Semester ID required" }, { status: 400 });
     }
 
     if (isActive) {
@@ -88,7 +88,7 @@ export async function PUT(request: Request) {
 
     return NextResponse.json(updated);
   } catch (error) {
-    console.error("Error updating season:", error);
-    return NextResponse.json({ error: "Failed to update season" }, { status: 500 });
+    console.error("Error updating semester:", error);
+    return NextResponse.json({ error: "Failed to update semester" }, { status: 500 });
   }
 }

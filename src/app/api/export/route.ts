@@ -55,6 +55,7 @@ export async function GET(request: Request) {
       exportDate: new Date().toISOString(),
       players,
       gameTypes,
+      semesters: seasons,
       seasons,
       sessions,
     };
@@ -74,7 +75,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const data = await request.json();
-    const { players, gameTypes, seasons, sessions } = data;
+    const { players, gameTypes, seasons, semesters, sessions } = data;
+    const semestersToRestore = semesters || seasons || [];
 
     if (!Array.isArray(players) || !Array.isArray(gameTypes)) {
       return NextResponse.json({ error: "Invalid backup file structure" }, { status: 400 });
@@ -89,9 +91,9 @@ export async function POST(request: Request) {
       await tx.player.deleteMany();
       await tx.season.deleteMany();
 
-      // Restore Seasons
-      if (Array.isArray(seasons)) {
-        for (const s of seasons) {
+      // Restore Semesters
+      if (Array.isArray(semestersToRestore)) {
+        for (const s of semestersToRestore) {
           await tx.season.create({
             data: {
               id: s.id,

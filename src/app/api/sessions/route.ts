@@ -23,7 +23,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { gameTypeId, seasonId, date, notes, results } = body;
+    const { gameTypeId, seasonId, semesterId, date, notes, results } = body;
 
     if (!gameTypeId || !Array.isArray(results)) {
       return NextResponse.json(
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
     // Create session and results in transaction
     const newSession = await prisma.$transaction(async (tx) => {
-      let resolvedSeasonId = seasonId || null;
+      let resolvedSeasonId = semesterId || seasonId || null;
       if (!resolvedSeasonId) {
         const config = await tx.appConfig.findUnique({ where: { id: "global" } });
         resolvedSeasonId = config?.activeSeasonId || null;
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const body = await request.json();
-    const { id, gameTypeId, seasonId, date, notes, results } = body;
+    const { id, gameTypeId, seasonId, semesterId, date, notes, results } = body;
 
     if (!id || !gameTypeId || !Array.isArray(results) || results.length < 2) {
       return NextResponse.json(
@@ -104,11 +104,12 @@ export async function PUT(request: Request) {
     }
 
     await prisma.$transaction(async (tx) => {
+      const resolvedSeasonId = semesterId !== undefined ? semesterId : seasonId;
       await tx.session.update({
         where: { id },
         data: {
           gameTypeId,
-          seasonId: seasonId || null,
+          seasonId: resolvedSeasonId || null,
           date: date ? new Date(date) : new Date(),
           notes: notes?.trim() || null,
         },

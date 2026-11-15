@@ -52,7 +52,7 @@ Whether tracking weekly card leagues, strategic tournaments, or casual tabletop 
 | **Premier League Table** | Live overall leaderboard with top-3 podium spotlight, Gold/Silver/Bronze crowns, form guide (last 5 W/P/L), and rank velocity (`▲ +2`, `▼ -1`, `➖`, `NEW`). |
 | **Zonal Recognition** | Champions Zone (top-3 gold glow) & Relegation Danger Zone (bottom-2 rose tint, togglable in Settings). |
 | **Per-Game Standings** | Dedicated leaderboards per title, custom accent palettes, longest win streaks, and dominant champion callouts. |
-| **Progression Charts** | Interactive multi-line analytics powered by Recharts comparing points trajectories over custom dates and seasons. |
+| **Progression Charts** | Interactive multi-line analytics powered by Recharts comparing points trajectories over custom dates and semesters. |
 
 <br/>
 
@@ -147,7 +147,7 @@ Full House/
 │   │   │   ├── game-types/        # CRUD for custom game rules & palettes
 │   │   │   ├── league/            # Aggregated standings & analytics API
 │   │   │   ├── players/           # Player profile & dossier management
-│   │   │   ├── seasons/           # League season creation & tracking
+│   │   │   ├── seasons/           # League semester creation & tracking
 │   │   │   └── sessions/          # Match recording with timestamp precision
 │   │   ├── globals.css            # Design tokens, theme variables & animations
 │   │   ├── layout.tsx             # Root layout with fonts & metadata

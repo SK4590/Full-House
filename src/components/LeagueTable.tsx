@@ -105,7 +105,7 @@ export function LeagueTable({
 
         {/* Filters Controls - Optimized for Phone & Desktop */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          {/* Custom Season Dropdown */}
+          {/* Custom Semester Dropdown */}
           <div ref={seasonDropdownRef} className="relative z-40 w-full sm:w-auto">
             <button
               type="button"
@@ -119,11 +119,11 @@ export function LeagueTable({
             >
               <div className="flex items-center gap-2 truncate flex-1 min-w-0">
                 <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                <span className="text-slate-500 dark:text-slate-400 font-medium shrink-0">Season:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium shrink-0">Semester:</span>
                 <span className="font-bold text-slate-900 dark:text-white truncate">
                   {selectedSeasonId
-                    ? seasons.find((s) => s.id === selectedSeasonId)?.name || "Selected Season"
-                    : "All Seasons"}
+                    ? seasons.find((s) => s.id === selectedSeasonId)?.name || "Selected Semester"
+                    : "All Semesters"}
                 </span>
               </div>
               <ChevronDown
@@ -138,10 +138,10 @@ export function LeagueTable({
             {isSeasonDropdownOpen && (
               <div className="absolute left-0 right-0 sm:right-0 sm:left-auto top-full mt-1.5 w-full sm:w-64 z-50 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-1.5 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  Filter by Season
+                  Filter by Semester
                 </div>
 
-                {/* All Seasons Option */}
+                {/* All Semesters Option */}
                 <button
                   type="button"
                   onClick={() => {
@@ -158,12 +158,12 @@ export function LeagueTable({
                 >
                   <span className="flex items-center gap-2">
                     <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                    <span>All Seasons</span>
+                    <span>All Semesters</span>
                   </span>
                   {!selectedSeasonId && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />}
                 </button>
 
-                {/* Season Items */}
+                {/* Semester Items */}
                 {seasons.map((s) => (
                   <button
                     key={s.id}
@@ -197,7 +197,7 @@ export function LeagueTable({
 
                 {seasons.length === 0 && (
                   <div className="px-3 py-2 text-[11px] text-slate-400 dark:text-slate-500 italic">
-                    No individual seasons created yet
+                    No individual semesters created yet
                   </div>
                 )}
               </div>
@@ -213,7 +213,7 @@ export function LeagueTable({
                 onChangeDateFilter("all");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
+                "flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-[11px] sm:text-xs select-none",
                 dateFilter === "all" && !selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -229,13 +229,13 @@ export function LeagueTable({
                 onChangeDateFilter("season");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
+                "flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-[11px] sm:text-xs select-none",
                 dateFilter === "season" || selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >
-              Season
+              Semester
             </button>
             <button
               type="button"
@@ -244,7 +244,7 @@ export function LeagueTable({
                 onChangeDateFilter("month");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
+                "flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-[11px] sm:text-xs select-none",
                 dateFilter === "month"
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
