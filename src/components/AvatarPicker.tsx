@@ -57,36 +57,36 @@ export function AvatarPicker({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="h-9 px-2 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-slate-500 hover:bg-slate-800/90 active:scale-95 transition-all flex items-center space-x-1.5 cursor-pointer shadow-sm group"
+        className="h-9 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/90 active:scale-95 transition-all flex items-center space-x-1.5 cursor-pointer shadow-xs group"
         title="Select player avatar"
       >
         <span
-          className="w-6 h-6 rounded-lg flex items-center justify-center text-sm shadow-inner border border-slate-700/60 group-hover:scale-110 transition-transform"
+          className="w-6 h-6 rounded-lg flex items-center justify-center text-sm shadow-inner border border-slate-200 dark:border-slate-700/60 group-hover:scale-110 transition-transform"
           style={{ backgroundColor: `${playerColor}20` }}
         >
           {currentAvatar || "♠️"}
         </span>
-        <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-200 transition-colors" />
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors" />
       </button>
 
       {/* Modern Backdrop & Popover Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
           <div
-            className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl flex flex-col space-y-3.5 animate-in zoom-in-95 duration-150"
+            className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl flex flex-col space-y-3.5 animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
               <div className="flex items-center space-x-2">
-                <span className="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-xs font-bold">
+                <span className="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold">
                   🎴
                 </span>
                 <div>
-                  <h3 className="font-semibold text-xs text-white tracking-wide">
+                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white tracking-wide">
                     Select Avatar
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Pick a card suit, emblem, or lucky charm
                   </p>
                 </div>
@@ -94,7 +94,7 @@ export function AvatarPicker({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center cursor-pointer transition-colors"
+                className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -111,7 +111,7 @@ export function AvatarPicker({
                     "px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition cursor-pointer",
                     activeCategory === cat
                       ? "bg-blue-600 text-white shadow-sm"
-                      : "bg-slate-950 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                      : "bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800/60"
                   )}
                 >
                   {cat}
@@ -131,8 +131,8 @@ export function AvatarPicker({
                     className={cn(
                       "w-11 h-11 rounded-xl flex items-center justify-center text-xl transition-all cursor-pointer relative active:scale-95 group",
                       isSelected
-                        ? "bg-blue-600/20 border-2 border-blue-500 shadow-sm"
-                        : "bg-slate-950 border border-slate-800 hover:border-slate-600 hover:bg-slate-800/80"
+                        ? "bg-blue-50 dark:bg-blue-600/20 border-2 border-blue-500 shadow-sm"
+                        : "bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/80"
                     )}
                   >
                     <span className="group-hover:scale-115 transition-transform">
