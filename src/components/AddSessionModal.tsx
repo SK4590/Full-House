@@ -671,29 +671,31 @@ export function AddSessionModal({
             </div>
 
             {/* Inline Quick Add Player */}
-            <div className="bg-slate-100 dark:bg-slate-900/80 p-2 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center space-x-2">
+            <div className="bg-slate-100 dark:bg-slate-900/80 p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 sm:gap-2">
               <input
                 type="text"
-                placeholder="Add new player (e.g. Liam, Maya)"
+                placeholder="Add new player..."
                 value={newPlayerName}
                 onChange={(e) => setNewPlayerName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreatePlayer()}
-                className="flex-1 bg-transparent text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none px-2"
+                className="flex-1 min-w-0 bg-transparent text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none px-2 py-1"
               />
 
               <AvatarPicker
                 currentAvatar={newPlayerAvatar}
                 onSelectAvatar={setNewPlayerAvatar}
+                className="shrink-0"
               />
 
               <button
                 type="button"
                 onClick={handleCreatePlayer}
                 disabled={isCreatingInline || !newPlayerName.trim()}
-                className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs px-3.5 py-2 rounded-xl font-medium flex items-center space-x-1 transition cursor-pointer shadow-sm active:scale-95"
+                className="shrink-0 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs px-2.5 sm:px-3.5 py-2 rounded-xl font-semibold flex items-center gap-1 transition cursor-pointer shadow-sm active:scale-95 whitespace-nowrap"
               >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Add Player</span>
+                <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                <span>Add</span>
+                <span className="hidden sm:inline">Player</span>
               </button>
             </div>
           </div>

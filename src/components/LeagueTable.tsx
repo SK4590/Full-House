@@ -286,32 +286,34 @@ export function LeagueTable({
                 >
                   {/* Card Top Row: Pos + Avatar + Name + Points */}
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center space-x-2.5 min-w-0">
+                    <div className="flex items-center space-x-2 min-w-0">
                       {/* Rank & Movement Indicator */}
-                      <div className="relative inline-flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-1 shrink-0 min-w-[36px]">
                         {item.rank === 1 ? (
-                          <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                          <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
                             1
                           </span>
                         ) : item.rank === 2 ? (
-                          <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                          <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
                             2
                           </span>
                         ) : item.rank === 3 ? (
-                          <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                          <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
                             3
                           </span>
                         ) : (
-                          <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display">
+                          <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display shrink-0">
                             {item.rank}
                           </span>
                         )}
-                        {item.rankChange > 0 && (
-                          <span className="absolute left-full ml-1 text-emerald-600 dark:text-emerald-400 font-black text-[10px] leading-none">▲</span>
-                        )}
-                        {item.rankChange < 0 && (
-                          <span className="absolute left-full ml-1 text-rose-600 dark:text-rose-400 font-black text-[10px] leading-none">▼</span>
-                        )}
+                        <span className="w-2.5 flex items-center justify-center shrink-0">
+                          {item.rankChange > 0 && (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-black text-[9px] leading-none" title={`Climbed ${item.rankChange} places`}>▲</span>
+                          )}
+                          {item.rankChange < 0 && (
+                            <span className="text-rose-600 dark:text-rose-400 font-black text-[9px] leading-none" title={`Dropped ${Math.abs(item.rankChange)} places`}>▼</span>
+                          )}
+                        </span>
                       </div>
 
                       {/* Player Avatar */}
@@ -397,7 +399,7 @@ export function LeagueTable({
               {/* Table Header */}
               <thead className="bg-slate-50 dark:bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800/80 select-none">
                 <tr>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-11 sm:w-14 whitespace-nowrap">Pos</th>
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-12 sm:w-14 whitespace-nowrap">Pos</th>
                   <th className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">Player</th>
                   <th className="py-2.5 sm:py-3 px-1.5 sm:px-2 text-center w-8 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
                   <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-8 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
@@ -427,36 +429,37 @@ export function LeagueTable({
                     >
                       {/* Position Number & Movement Delta */}
                       <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold whitespace-nowrap">
-                        <div className="relative inline-flex items-center justify-center">
+                        <div className="inline-flex items-center justify-center gap-1 min-w-[36px]">
                           {item.rank === 1 ? (
-                            <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
                               1
                             </span>
                           ) : item.rank === 2 ? (
-                            <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
                               2
                             </span>
                           ) : item.rank === 3 ? (
-                            <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs">
+                            <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
                               3
                             </span>
                           ) : (
-                            <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display">
+                            <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display shrink-0">
                               {item.rank}
                             </span>
                           )}
 
-                          {/* Float arrow outside flow so it never displaces the center of the rank number */}
-                          {item.rankChange > 0 && (
-                            <span className="absolute left-full ml-1 text-emerald-600 dark:text-emerald-400 font-bold text-[9px] sm:text-[10px] leading-none" title={`Climbed ${item.rankChange} places`}>
-                              ▲
-                            </span>
-                          )}
-                          {item.rankChange < 0 && (
-                            <span className="absolute left-full ml-1 text-rose-600 dark:text-rose-400 font-bold text-[9px] sm:text-[10px] leading-none" title={`Dropped ${Math.abs(item.rankChange)} places`}>
-                              ▼
-                            </span>
-                          )}
+                          <span className="w-2.5 flex items-center justify-center shrink-0">
+                            {item.rankChange > 0 && (
+                              <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[9px] sm:text-[10px] leading-none" title={`Climbed ${item.rankChange} places`}>
+                                ▲
+                              </span>
+                            )}
+                            {item.rankChange < 0 && (
+                              <span className="text-rose-600 dark:text-rose-400 font-bold text-[9px] sm:text-[10px] leading-none" title={`Dropped ${Math.abs(item.rankChange)} places`}>
+                                ▼
+                              </span>
+                            )}
+                          </span>
                         </div>
                       </td>
 
