@@ -31,9 +31,9 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   isAdminUnlocked: boolean;
-  onUnlockAdmin: (pin: string) => Promise<boolean>;
-  onLockAdmin: () => void;
-  onSetPin: (oldPin: string, newPin: string) => Promise<boolean>;
+  onUnlockAdmin: (pin: string) => Promise<{ success: boolean; error?: string }>;
+  onLockAdmin: () => Promise<void> | void;
+  onSetPin: (oldPin: string, newPin: string) => Promise<{ success: boolean; error?: string }>;
   hasAdminPin: boolean;
   players: any[];
   gameTypes: any[];
@@ -116,24 +116,26 @@ export function SettingsModal({
   const handleUnlock = async () => {
     setIsVerifyingPin(true);
     setPinError("");
-    const valid = await onUnlockAdmin(pinInput);
+    const result = await onUnlockAdmin(pinInput);
     setIsVerifyingPin(false);
-    if (!valid) {
-      setPinError("Incorrect PIN. Please try again.");
+    if (!result.success) {
+      setPinError(result.error || "Incorrect PIN. Please try again.");
     } else {
       setPinInput("");
     }
   };
 
   const handleSavePin = async () => {
-    const success = await onSetPin(oldPinInput, newPinInput);
-    if (success) {
-      setPinSuccessMsg(newPinInput ? "Admin PIN updated!" : "Admin PIN removed!");
+    setPinError("");
+    setPinSuccessMsg("");
+    const result = await onSetPin(oldPinInput, newPinInput);
+    if (result.success) {
+      setPinSuccessMsg(newPinInput.trim() ? "Admin PIN updated!" : "Admin PIN removed!");
       setOldPinInput("");
       setNewPinInput("");
       setTimeout(() => setPinSuccessMsg(""), 3000);
     } else {
-      setPinError("Failed to update PIN. Check your old PIN.");
+      setPinError(result.error || "Failed to update PIN. Check your old PIN.");
     }
   };
 
@@ -829,8 +831,8 @@ export function SettingsModal({
                   <div className="flex items-center space-x-2 pt-1">
                     <input
                       type="password"
-                      placeholder="Enter 4-digit PIN"
-                      maxLength={8}
+                      placeholder="Enter PIN"
+                      maxLength={16}
                       value={pinInput}
                       onChange={(e) => setPinInput(e.target.value)}
                       className="bg-slate-900 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-xl text-center font-mono tracking-widest text-sm w-36"
@@ -872,10 +874,11 @@ export function SettingsModal({
 
                   <div>
                     <label className="text-[10px] text-slate-400 block mb-0.5">
-                      New PIN (Leave blank to remove PIN protection)
+                      New PIN (4-16 chars; leave blank to remove PIN protection)
                     </label>
                     <input
                       type="password"
+                      maxLength={16}
                       placeholder="New PIN (e.g. 1234)"
                       value={newPinInput}
                       onChange={(e) => setNewPinInput(e.target.value)}

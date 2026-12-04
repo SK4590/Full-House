@@ -10,7 +10,7 @@ import { MatchHistoryFeed } from "@/components/MatchHistoryFeed";
 import { StatsAwards } from "@/components/StatsAwards";
 import { SettingsModal } from "@/components/SettingsModal";
 import { PinUnlockModal } from "@/components/PinUnlockModal";
-import { PlayerStanding, LeagueBadge } from "@/lib/standings";
+import { PlayerStanding, LeagueBadge, SemesterChampionship } from "@/lib/standings";
 import { cn } from "@/lib/utils";
 import { PLAYER_COLORS, SUIT_COLORS } from "@/lib/constants";
 
@@ -25,6 +25,7 @@ export default function HomePage() {
   const [sessions, setSessions] = useState<any[]>([]);
   const [standings, setStandings] = useState<PlayerStanding[]>([]);
   const [badges, setBadges] = useState<LeagueBadge[]>([]);
+  const [championships, setChampionships] = useState<SemesterChampionship[]>([]);
   const [config, setConfig] = useState<any>({
     adminPin: null,
     showRelegation: false,
@@ -61,13 +62,6 @@ export default function HomePage() {
     } catch {
       document.documentElement.classList.add("dark");
     }
-
-    try {
-      const storedUnlock = sessionStorage.getItem("full_house_admin_unlocked");
-      if (storedUnlock === "true") {
-        setIsAdminUnlocked(true);
-      }
-    } catch {}
   }, []);
 
   // Stable refs to prevent infinite re-fetch loop
@@ -112,22 +106,12 @@ export default function HomePage() {
       setSessions(data.sessions || []);
       setStandings(data.standings || []);
       setBadges(data.badges || []);
-      if (data.config) setConfig(data.config);
-
-      // If no admin PIN set, automatically unlock admin
-      if (!data.config?.adminPin) {
-        setIsAdminUnlocked(true);
+      setChampionships(data.championships || []);
+      if (data.config) {
+        setConfig(data.config);
+        setIsAdminUnlocked(Boolean(data.config.isAdminAuthenticated));
       } else {
-        try {
-          const storedUnlock = sessionStorage.getItem("full_house_admin_unlocked");
-          if (storedUnlock === "true") {
-            setIsAdminUnlocked(true);
-          } else {
-            setIsAdminUnlocked(false);
-          }
-        } catch {
-          setIsAdminUnlocked(false);
-        }
+        setIsAdminUnlocked(false);
       }
     } catch (err) {
       console.error("Error fetching league data:", err);
@@ -155,8 +139,19 @@ export default function HomePage() {
     });
   };
 
-  // Admin PIN verification
-  const handleUnlockAdmin = async (pin: string): Promise<boolean> => {
+  const handleUnauthorizedResponse = (res: Response): boolean => {
+    if (res.status === 401) {
+      setIsAdminUnlocked(false);
+      setIsPinModalOpen(true);
+      return true;
+    }
+    return false;
+  };
+
+  // Admin PIN verification (sets server-signed HttpOnly session cookie)
+  const handleUnlockAdmin = async (
+    pin: string
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
       const res = await fetch("/api/config", {
         method: "POST",
@@ -164,28 +159,32 @@ export default function HomePage() {
         body: JSON.stringify({ action: "verify-pin", pin }),
       });
       const data = await res.json();
-      if (data.valid) {
+      if (res.ok && data.valid) {
         setIsAdminUnlocked(true);
-        try {
-          sessionStorage.setItem("full_house_admin_unlocked", "true");
-        } catch {}
-        return true;
+        return { success: true };
       }
-      return false;
+      return {
+        success: false,
+        error: data.error || "Incorrect PIN. Please try again.",
+      };
     } catch {
-      return false;
+      return { success: false, error: "Network error verifying PIN." };
     }
   };
 
-  const handleLockAdmin = () => {
+  const handleLockAdmin = async () => {
     setIsAdminUnlocked(false);
     try {
-      sessionStorage.removeItem("full_house_admin_unlocked");
+      await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
     } catch {}
   };
 
   const handleRequireAdmin = (action: () => void) => {
-    if (config?.adminPin && !isAdminUnlocked) {
+    if ((config?.hasAdminPin || config?.adminPin) && !isAdminUnlocked) {
       setPendingAdminAction(() => action);
       setIsPinModalOpen(true);
       return;
@@ -200,9 +199,11 @@ export default function HomePage() {
     });
   };
 
-  const handlePinModalSuccess = async (pin: string): Promise<boolean> => {
-    const success = await handleUnlockAdmin(pin);
-    if (success) {
+  const handlePinModalSuccess = async (
+    pin: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    const result = await handleUnlockAdmin(pin);
+    if (result.success) {
       setIsPinModalOpen(false);
       if (pendingAdminAction) {
         const actionToRun = pendingAdminAction;
@@ -210,10 +211,13 @@ export default function HomePage() {
         actionToRun();
       }
     }
-    return success;
+    return result;
   };
 
-  const handleSetPin = async (oldPin: string, newPin: string): Promise<boolean> => {
+  const handleSetPin = async (
+    oldPin: string,
+    newPin: string
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
       const res = await fetch("/api/config", {
         method: "POST",
@@ -221,17 +225,22 @@ export default function HomePage() {
         body: JSON.stringify({ action: "set-pin", pin: oldPin, newPin }),
       });
       const data = await res.json();
-      if (data.success) {
-        setConfig((prev: any) => ({ ...prev, adminPin: newPin || null }));
+      if (res.ok && data.success) {
+        setConfig((prev: any) => ({
+          ...prev,
+          adminPin: data.hasAdminPin ? true : null,
+          hasAdminPin: Boolean(data.hasAdminPin),
+          isAdminAuthenticated: true,
+        }));
         setIsAdminUnlocked(true);
-        try {
-          sessionStorage.setItem("full_house_admin_unlocked", "true");
-        } catch {}
-        return true;
+        return { success: true };
       }
-      return false;
+      return {
+        success: false,
+        error: data.error || "Failed to update PIN. Check your current PIN.",
+      };
     } catch {
-      return false;
+      return { success: false, error: "Network error updating PIN." };
     }
   };
 
@@ -244,6 +253,7 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (handleUnauthorizedResponse(res)) return false;
       if (!res.ok) return false;
       await fetchLeagueData();
       return true;
@@ -260,6 +270,7 @@ export default function HomePage() {
       const res = await fetch(`/api/sessions?id=${sessionId}`, {
         method: "DELETE",
       });
+      if (handleUnauthorizedResponse(res)) return;
       if (res.ok) {
         await fetchLeagueData();
       }
@@ -277,6 +288,7 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, avatar, color: assignedColor }),
       });
+      if (handleUnauthorizedResponse(res)) return null;
       if (!res.ok) return null;
       const created = await res.json();
       setPlayers((prev) => [...prev, created]);
@@ -295,6 +307,7 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(playerData),
       });
+      if (handleUnauthorizedResponse(res)) return false;
       if (!res.ok) return false;
       await fetchLeagueData();
       return true;
@@ -306,6 +319,7 @@ export default function HomePage() {
   const handleArchivePlayer = async (playerId: string): Promise<boolean> => {
     try {
       const res = await fetch(`/api/players?id=${playerId}`, { method: "DELETE" });
+      if (handleUnauthorizedResponse(res)) return false;
       if (!res.ok) return false;
       await fetchLeagueData();
       return true;
@@ -317,6 +331,9 @@ export default function HomePage() {
   const handleDeletePlayer = async (playerId: string): Promise<{ success: boolean; error?: string }> => {
     try {
       const res = await fetch(`/api/players?id=${playerId}&permanent=true`, { method: "DELETE" });
+      if (handleUnauthorizedResponse(res)) {
+        return { success: false, error: "Admin authentication required." };
+      }
       const data = await res.json();
       if (!res.ok) {
         return { success: false, error: data.error || "Failed to delete player" };
@@ -336,6 +353,7 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(gameData),
       });
+      if (handleUnauthorizedResponse(res)) return null;
       if (!res.ok) return null;
       const created = await res.json();
       await fetchLeagueData();
@@ -348,6 +366,7 @@ export default function HomePage() {
   const handleArchiveGameType = async (gameId: string): Promise<boolean> => {
     try {
       const res = await fetch(`/api/games?id=${gameId}`, { method: "DELETE" });
+      if (handleUnauthorizedResponse(res)) return false;
       if (!res.ok) return false;
       await fetchLeagueData();
       return true;
@@ -359,6 +378,9 @@ export default function HomePage() {
   const handleDeleteGameType = async (gameId: string): Promise<{ success: boolean; error?: string }> => {
     try {
       const res = await fetch(`/api/games?id=${gameId}&permanent=true`, { method: "DELETE" });
+      if (handleUnauthorizedResponse(res)) {
+        return { success: false, error: "Admin authentication required." };
+      }
       const data = await res.json();
       if (!res.ok) {
         return { success: false, error: data.error || "Failed to delete game" };
@@ -378,6 +400,7 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, makeActive }),
       });
+      if (handleUnauthorizedResponse(res)) return false;
       if (!res.ok) return false;
       await fetchLeagueData();
       return true;
@@ -393,6 +416,7 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: seasonId, isActive: true }),
       });
+      if (handleUnauthorizedResponse(res)) return false;
       if (!res.ok) return false;
       await fetchLeagueData();
       return true;
@@ -420,6 +444,7 @@ export default function HomePage() {
     try {
       setIsLoading(true);
       const res = await fetch("/api/seed", { method: "POST" });
+      if (handleUnauthorizedResponse(res)) return;
       if (res.ok) {
         await fetchLeagueData();
       }
@@ -432,6 +457,7 @@ export default function HomePage() {
     try {
       setIsLoading(true);
       const res = await fetch("/api/seed", { method: "DELETE" });
+      if (handleUnauthorizedResponse(res)) return;
       if (res.ok) {
         await fetchLeagueData();
       }
@@ -460,7 +486,7 @@ export default function HomePage() {
         onOpenAddSession={handleOpenAddSession}
         isAdminUnlocked={isAdminUnlocked}
         onToggleAdminModal={() => {
-          if (isAdminUnlocked || !config?.adminPin) {
+          if (isAdminUnlocked || !(config?.hasAdminPin || config?.adminPin)) {
             setIsSettingsOpen(true);
           } else {
             setIsPinModalOpen(true);
@@ -484,7 +510,7 @@ export default function HomePage() {
             dateFilter={dateFilter}
             onChangeDateFilter={(df) => setDateFilter(df)}
             onOpenAddSession={handleOpenAddSession}
-            onLoadDemoData={handleLoadDemoData}
+            onLoadDemoData={() => handleRequireAdmin(handleLoadDemoData)}
             isLoading={isLoading}
           />
         )}
@@ -498,6 +524,7 @@ export default function HomePage() {
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
             onOpenAddSessionForGame={() => handleOpenAddSession()}
             onAddNewGameType={handleAddNewGameType}
+            onRequireAdmin={handleRequireAdmin}
           />
         )}
 
@@ -540,8 +567,9 @@ export default function HomePage() {
             standings={standings}
             gameTypes={gameTypes}
             sessions={sessions}
+            championships={championships}
             onSelectPlayer={(pId) => setSelectedPlayerId(pId)}
-            onLoadDemoData={handleLoadDemoData}
+            onLoadDemoData={() => handleRequireAdmin(handleLoadDemoData)}
             onOpenAddSession={handleOpenAddSession}
           />
         )}
@@ -573,6 +601,7 @@ export default function HomePage() {
         allPlayers={players}
         gameTypes={gameTypes}
         sessions={sessions}
+        championships={championships}
       />
 
       {/* MODAL 3: SETTINGS & ADMIN MODAL */}

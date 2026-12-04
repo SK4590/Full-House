@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/standings.test.ts",
+    "test": "tsx --test src/lib/standings.test.ts src/lib/auth.test.ts",
     "seed": "tsx src/scripts/seed.ts",
     "postinstall": "prisma generate"
   },

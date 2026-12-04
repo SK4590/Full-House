@@ -4,6 +4,7 @@ import React from "react";
 import {
   Award,
   Crown,
+  Shield,
   Flame,
   PieChart as PieChartIcon,
   BarChart2,
@@ -24,14 +25,21 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { LeagueBadge, PlayerStanding, GameTypeData, SessionData } from "@/lib/standings";
-import { formatWinRate } from "@/lib/utils";
+import {
+  LeagueBadge,
+  PlayerStanding,
+  GameTypeData,
+  SessionData,
+  SemesterChampionship,
+} from "@/lib/standings";
+import { cn, formatWinRate } from "@/lib/utils";
 
 interface StatsAwardsProps {
   badges: LeagueBadge[];
   standings: PlayerStanding[];
   gameTypes: GameTypeData[];
   sessions: SessionData[];
+  championships?: SemesterChampionship[];
   onSelectPlayer: (playerId: string) => void;
   onLoadDemoData?: () => void;
   onOpenAddSession?: () => void;
@@ -52,11 +60,13 @@ export function StatsAwards({
   standings,
   gameTypes,
   sessions,
+  championships = [],
   onSelectPlayer,
   onLoadDemoData,
   onOpenAddSession,
 }: StatsAwardsProps) {
   const hasMatches = sessions.length > 0 && standings.length > 0;
+  const defendingChampion = championships[0] || null;
 
   // 1. Top Accolade Holders
   // League Champion (most points)
@@ -231,8 +241,77 @@ export function StatsAwards({
         </div>
       )}
 
-      {/* 1. TOP 4 KEY ACCOLADES (Hero Cards) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* DEFENDING CHAMPION SPOTLIGHT (Full-width balanced banner, zero truncation on phone & laptop) */}
+      <div
+        onClick={() => {
+          if (defendingChampion?.champion.id) onSelectPlayer(defendingChampion.champion.id);
+        }}
+        className={cn(
+          "p-3.5 sm:p-4 rounded-2xl border transition-all duration-150 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
+          defendingChampion
+            ? "bg-gradient-to-r from-amber-50 via-white to-amber-50/70 dark:from-amber-950/45 dark:via-slate-900/90 dark:to-slate-900 border-amber-400/60 dark:border-amber-500/40 hover:border-amber-400 cursor-pointer shadow-sm"
+            : "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80"
+        )}
+      >
+        <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center text-xl shrink-0 shadow-2xs">
+            {defendingChampion ? defendingChampion.champion.avatar || "♠️" : "🛡️"}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center flex-wrap gap-2">
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                <Shield className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>Defending Champion</span>
+              </span>
+              {defendingChampion && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35 shrink-0">
+                  {defendingChampion.seasonName}
+                </span>
+              )}
+            </div>
+            {defendingChampion ? (
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-base sm:text-lg font-black font-display text-slate-900 dark:text-white truncate">
+                  {defendingChampion.champion.name}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                  {defendingChampion.played} matches played
+                </span>
+              </div>
+            ) : (
+              <span className="text-xs text-slate-500 block mt-0.5">
+                Complete a semester to crown a defending champion
+              </span>
+            )}
+          </div>
+        </div>
+
+        {defendingChampion && (
+          <div className="grid grid-cols-3 gap-2 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-amber-200/70 dark:border-amber-500/20">
+            <div className="bg-white/80 dark:bg-slate-950/70 border border-amber-200/80 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-center">
+              <span className="text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Points</span>
+              <span className="text-xs sm:text-sm font-black font-display text-amber-700 dark:text-amber-400 tabular-nums">
+                {defendingChampion.points}
+              </span>
+            </div>
+            <div className="bg-white/80 dark:bg-slate-950/70 border border-amber-200/80 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-center">
+              <span className="text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Wins</span>
+              <span className="text-xs sm:text-sm font-black font-display text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {defendingChampion.won}
+              </span>
+            </div>
+            <div className="bg-white/80 dark:bg-slate-950/70 border border-amber-200/80 dark:border-slate-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-center">
+              <span className="text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Win %</span>
+              <span className="text-xs sm:text-sm font-black font-display text-slate-800 dark:text-slate-200 tabular-nums">
+                {formatWinRate(defendingChampion.winRate)}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 1. TOP 4 KEY ACCOLADES (Symmetrical 2x2 on Phone/Tablet, 4-col on Desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {keyAwards.map((award) => {
           const hasWinner = Boolean(award.player && award.metric !== "--");
           return (
@@ -241,17 +320,18 @@ export function StatsAwards({
               onClick={() => {
                 if (award.playerId) onSelectPlayer(award.playerId);
               }}
-              className={`p-3.5 rounded-2xl border transition-all duration-150 flex flex-col justify-between space-y-3 ${
+              className={cn(
+                "p-3 sm:p-3.5 rounded-2xl border transition-all duration-150 flex flex-col justify-between space-y-2.5",
                 hasWinner
-                  ? "bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:bg-slate-850 cursor-pointer shadow-sm"
-                  : "bg-slate-950/60 border-slate-800/80"
-              }`}
+                  ? "bg-white/95 dark:bg-slate-900/80 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm"
+                  : "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80"
+              )}
             >
-              {/* Header: Icon & Category */}
-              <div className="flex items-start justify-between gap-1.5 flex-wrap sm:flex-nowrap">
-                <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 truncate">
-                  <span>{award.icon}</span>
-                  <span className="truncate">{award.title}</span>
+              {/* Header: Icon & Category (wrap gracefully on narrow screens instead of ugly truncation) */}
+              <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                  <span className="shrink-0">{award.icon}</span>
+                  <span>{award.title}</span>
                 </span>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${award.badgeColor}`}>
                   {award.metric}
@@ -261,10 +341,10 @@ export function StatsAwards({
               {/* Player / Status */}
               <div>
                 {hasWinner && award.player ? (
-                  <div className="flex items-center space-x-2 pt-1">
-                    <span className="text-xl">{award.player.avatar}</span>
+                  <div className="flex items-center space-x-2 pt-0.5">
+                    <span className="text-xl shrink-0">{award.player.avatar}</span>
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
+                      <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white block truncate">
                         {award.player.name}
                       </span>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
@@ -273,11 +353,11 @@ export function StatsAwards({
                     </div>
                   </div>
                 ) : (
-                  <div className="pt-1">
+                  <div className="pt-0.5">
                     <span className="text-xs text-slate-500 font-medium block">
                       Awaiting leader
                     </span>
-                    <span className="text-[10px] text-slate-600 block">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-600 block">
                       {award.subtitle}
                     </span>
                   </div>
@@ -297,7 +377,7 @@ export function StatsAwards({
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           {/* Points Pillar */}
           <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
@@ -308,14 +388,14 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="flex items-center justify-between p-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-800/60"
+                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">{item.points} pts</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">{item.points} pts</span>
                 </div>
               ))}
               {leadersByPoints.length === 0 && (
@@ -325,8 +405,8 @@ export function StatsAwards({
           </div>
 
           {/* Match Wins Pillar */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Match Wins
             </span>
             <div className="space-y-1.5">
@@ -334,14 +414,14 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="flex items-center justify-between p-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-800/60"
+                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">{item.won} wins</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">{item.won} wins</span>
                 </div>
               ))}
               {leadersByWins.length === 0 && (
@@ -351,9 +431,9 @@ export function StatsAwards({
           </div>
 
           {/* Win Rate Pillar */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Win Rate
               </span>
               <span className="text-[10px] text-slate-500">Min 2 games</span>
@@ -363,14 +443,14 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="flex items-center justify-between p-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-800/60"
+                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
                     {formatWinRate(item.winRate)}
                   </span>
                 </div>
@@ -382,8 +462,8 @@ export function StatsAwards({
           </div>
 
           {/* Matches Played Pillar */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Matches Played
             </span>
             <div className="space-y-1.5">
@@ -391,14 +471,14 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="flex items-center justify-between p-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-800/60"
+                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
                     <span>{item.player.avatar}</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{item.player.name}</span>
                   </div>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">{item.played} matches</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">{item.played} matches</span>
                 </div>
               ))}
               {leadersByPlayed.length === 0 && (
@@ -412,14 +492,14 @@ export function StatsAwards({
       {/* 3. VISUAL INSIGHTS (Clean Charts Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Win Distribution Donut */}
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-3 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <PieChartIcon className="w-3.5 h-3.5 text-blue-400" />
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <PieChartIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Win Share</span>
             </span>
             {winShareData.length > 0 && (
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
                 {winShareData.reduce((acc, c) => acc + c.value, 0)} total wins
               </span>
             )}
@@ -463,9 +543,9 @@ export function StatsAwards({
 
           {/* Quick Winners Legend */}
           {winShareData.length > 0 && (
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 border-t border-slate-800/60">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/60">
               {winShareData.slice(0, 5).map((w) => (
-                <div key={w.name} className="flex items-center space-x-1.5 text-[11px] text-slate-300">
+                <div key={w.name} className="flex items-center space-x-1.5 text-[11px] text-slate-700 dark:text-slate-300">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: w.color }} />
                   <span>{w.name}</span>
                   <span className="text-slate-500">({w.value})</span>
@@ -476,13 +556,13 @@ export function StatsAwards({
         </div>
 
         {/* Sessions per Game Bar Chart */}
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-3 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <BarChart2 className="w-3.5 h-3.5 text-blue-400" />
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <BarChart2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Matches by Game</span>
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
               {sessions.length} matches logged
             </span>
           </div>
@@ -519,12 +599,12 @@ export function StatsAwards({
 
           {/* Games list footer */}
           {gamePopularityData.length > 0 && (
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1 border-t border-slate-800/60 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-800/60 text-[11px] text-slate-500 dark:text-slate-400">
               {gamePopularityData.map((g) => (
                 <div key={g.fullName} className="flex items-center space-x-1">
                   <span>{g.icon}</span>
-                  <span className="text-slate-300">{g.fullName}:</span>
-                  <span className="font-semibold text-white">{g.sessions}</span>
+                  <span className="text-slate-700 dark:text-slate-300">{g.fullName}:</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{g.sessions}</span>
                 </div>
               ))}
             </div>

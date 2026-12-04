@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface PinUnlockModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUnlock: (pin: string) => Promise<boolean>;
+  onUnlock: (pin: string) => Promise<{ success: boolean; error?: string }>;
   title?: string;
   description?: string;
 }
@@ -47,12 +47,12 @@ export function PinUnlockModal({
     setError("");
 
     try {
-      const isValid = await onUnlock(pin.trim());
-      if (isValid) {
+      const result = await onUnlock(pin.trim());
+      if (result.success) {
         setPin("");
         onClose();
       } else {
-        setError("Incorrect PIN. Please try again.");
+        setError(result.error || "Incorrect PIN. Please try again.");
         setPin("");
         inputRef.current?.focus();
       }
@@ -105,8 +105,7 @@ export function PinUnlockModal({
                 ref={inputRef}
                 type="password"
                 inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={8}
+                maxLength={16}
                 value={pin}
                 onChange={(e) => {
                   setPin(e.target.value);

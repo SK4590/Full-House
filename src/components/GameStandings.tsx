@@ -39,6 +39,7 @@ interface GameStandingsProps {
   onSelectPlayer: (playerId: string) => void;
   onOpenAddSessionForGame?: (gameTypeId: string) => void;
   onAddNewGameType: (gameData: any) => Promise<boolean>;
+  onRequireAdmin?: (action: () => void) => void;
 }
 
 export function GameStandings({
@@ -48,6 +49,7 @@ export function GameStandings({
   onSelectPlayer,
   onOpenAddSessionForGame,
   onAddNewGameType,
+  onRequireAdmin,
 }: GameStandingsProps) {
   const activeGames = gameTypes.filter((g) => !g.archived);
   const [selectedGameId, setSelectedGameId] = useState<string>(
@@ -80,7 +82,13 @@ export function GameStandings({
           Create your first card game to track standings.
         </p>
         <button
-          onClick={() => setIsAddGameOpen(true)}
+          onClick={() => {
+            if (onRequireAdmin) {
+              onRequireAdmin(() => setIsAddGameOpen(true));
+            } else {
+              setIsAddGameOpen(true);
+            }
+          }}
           className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition"
         >
           + Add Card Game
@@ -196,7 +204,13 @@ export function GameStandings({
 
         {/* Sleek inline + Add Game pill */}
         <button
-          onClick={() => setIsAddGameOpen(true)}
+          onClick={() => {
+            if (onRequireAdmin) {
+              onRequireAdmin(() => setIsAddGameOpen(true));
+            } else {
+              setIsAddGameOpen(true);
+            }
+          }}
           className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center space-x-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[38px] shadow-2xs"
         >
           <Plus className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />

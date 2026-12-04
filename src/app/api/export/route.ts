@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+
+function escapeCsvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 export async function GET(request: Request) {
   try {
@@ -28,12 +34,12 @@ export async function GET(request: Request) {
       for (const s of sessions) {
         for (const r of s.results) {
           const dateStr = s.date.toISOString().split("T")[0];
-          const escapedNotes = s.notes ? `"${s.notes.replace(/"/g, '""')}"` : "";
+          const escapedNotes = s.notes ? escapeCsvCell(s.notes) : "";
           rows.push([
             s.id,
             dateStr,
-            `"${s.gameType.name}"`,
-            `"${r.player.name}"`,
+            escapeCsvCell(s.gameType.name),
+            escapeCsvCell(r.player.name),
             r.position,
             r.rawScore ?? "",
             escapedNotes,
@@ -74,6 +80,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const data = await request.json();
     const { players, gameTypes, seasons, semesters, sessions } = data;
     const semestersToRestore = semesters || seasons || [];
@@ -166,6 +175,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, message: "Data imported successfully" });
   } catch (error) {
     console.error("Error importing data:", error);
-    return NextResponse.json({ error: "Failed to import data: " + String(error) }, { status: 500 });
+    return NextResponse.json({ error: "Failed to import data. Please check the backup format." }, { status: 500 });
   }
 }

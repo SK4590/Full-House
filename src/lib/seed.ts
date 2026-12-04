@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { hashPin } from "./auth";
 
 export async function clearAllData() {
   await prisma.result.deleteMany();
@@ -26,7 +27,7 @@ export async function seedDemoData() {
     data: {
       id: "global",
       activeSeasonId: season.id,
-      adminPin: "1234",
+      adminPin: hashPin("1234"),
       showRelegation: true,
       relegationCount: 2,
     },

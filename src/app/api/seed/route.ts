@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { seedDemoData, clearAllData } from "@/lib/seed";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const result = await seedDemoData();
     return NextResponse.json(result);
   } catch (error) {
@@ -11,8 +15,11 @@ export async function POST() {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     await clearAllData();
     return NextResponse.json({ success: true, message: "All data cleared successfully" });
   } catch (error) {

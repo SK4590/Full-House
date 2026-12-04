@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -15,11 +16,14 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const body = await request.json();
     const { name, icon, description, scoringRule, accentColor } = body;
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: "Game name is required" }, { status: 400 });
+    if (!name || typeof name !== "string" || !name.trim() || name.trim().length > 60) {
+      return NextResponse.json({ error: "Game name must be 1 to 60 characters" }, { status: 400 });
     }
 
     const game = await prisma.gameType.create({
@@ -46,6 +50,9 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const body = await request.json();
     const { id, name, icon, description, scoringRule, accentColor, archived } = body;
 
@@ -76,6 +83,9 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     const permanent = searchParams.get("permanent") === "true";

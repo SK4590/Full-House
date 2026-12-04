@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { calculateStandings, computeLeagueBadges } from "@/lib/standings";
+import { isAdminRequestAuthenticated } from "@/lib/auth";
+import {
+  calculateStandings,
+  computeLeagueBadges,
+  computeSemesterChampionships,
+} from "@/lib/standings";
 
 export async function GET(request: Request) {
   try {
@@ -123,24 +128,27 @@ export async function GET(request: Request) {
       })),
     }));
 
+    const formattedPlayers = players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      avatar: p.avatar,
+      color: p.color,
+      active: p.active,
+      createdAt: p.createdAt,
+    }));
+    const formattedGames = currentGames.map((g) => ({
+      id: g.id,
+      name: g.name,
+      icon: g.icon,
+      description: g.description,
+      scoringRule: g.scoringRule,
+      accentColor: g.accentColor,
+      archived: g.archived,
+    }));
+
     const standings = calculateStandings(
-      players.map((p) => ({
-        id: p.id,
-        name: p.name,
-        avatar: p.avatar,
-        color: p.color,
-        active: p.active,
-        createdAt: p.createdAt,
-      })),
-      currentGames.map((g) => ({
-        id: g.id,
-        name: g.name,
-        icon: g.icon,
-        description: g.description,
-        scoringRule: g.scoringRule,
-        accentColor: g.accentColor,
-        archived: g.archived,
-      })),
+      formattedPlayers,
+      formattedGames,
       formattedSessions,
       {
         seasonId: seasonId || undefined,
@@ -153,16 +161,23 @@ export async function GET(request: Request) {
     const badges = computeLeagueBadges(
       standings,
       formattedSessions,
-      currentGames.map((g) => ({
-        id: g.id,
-        name: g.name,
-        icon: g.icon,
-        description: g.description,
-        scoringRule: g.scoringRule,
-        accentColor: g.accentColor,
-        archived: g.archived,
+      formattedGames
+    );
+
+    const championships = computeSemesterChampionships(
+      formattedPlayers,
+      formattedGames,
+      formattedSessions,
+      seasons.map((s) => ({
+        id: s.id,
+        name: s.name,
+        startDate: s.startDate,
+        endDate: s.endDate,
+        isActive: s.isActive,
       }))
     );
+
+    const isAdminAuthenticated = isAdminRequestAuthenticated(request, activeConfig.adminPin);
 
     return NextResponse.json({
       players,
@@ -173,6 +188,7 @@ export async function GET(request: Request) {
         id: activeConfig.id,
         adminPin: activeConfig.adminPin ? true : null,
         hasAdminPin: Boolean(activeConfig.adminPin),
+        isAdminAuthenticated,
         activeSeasonId: activeConfig.activeSeasonId,
         showRelegation: activeConfig.showRelegation,
         relegationCount: activeConfig.relegationCount,
@@ -180,6 +196,7 @@ export async function GET(request: Request) {
       sessions,
       standings,
       badges,
+      championships,
     });
   } catch (error) {
     console.error("Error in GET /api/league:", error);

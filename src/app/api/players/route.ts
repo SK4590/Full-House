@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 import { PLAYER_COLORS, SUIT_COLORS } from "@/lib/constants";
 
 export async function GET() {
@@ -16,11 +17,14 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const body = await request.json();
     const { name, avatar, color } = body;
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: "Player name is required" }, { status: 400 });
+    if (!name || typeof name !== "string" || !name.trim() || name.trim().length > 50) {
+      return NextResponse.json({ error: "Player name must be 1 to 50 characters" }, { status: 400 });
     }
 
     const existing = await prisma.player.findUnique({
@@ -65,11 +69,17 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const body = await request.json();
     const { id, name, avatar, color, active } = body;
 
     if (!id) {
       return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
+    }
+    if (name !== undefined && (typeof name !== "string" || !name.trim() || name.trim().length > 50)) {
+      return NextResponse.json({ error: "Player name must be 1 to 50 characters" }, { status: 400 });
     }
 
     const updated = await prisma.player.update({
@@ -92,6 +102,9 @@ export async function PUT(request: Request) {
 // DELETE archives or permanently deletes the player
 export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     const permanent = searchParams.get("permanent") === "true";

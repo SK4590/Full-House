@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -22,6 +23,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const body = await request.json();
     const { gameTypeId, seasonId, semesterId, date, notes, results } = body;
 
@@ -32,10 +36,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const validResults = results.filter((r) => r && r.playerId && String(r.playerId).trim() !== "");
-    if (validResults.length < 2) {
+    const validResults = results.filter(
+      (r) =>
+        r &&
+        r.playerId &&
+        String(r.playerId).trim() !== "" &&
+        Number.isFinite(Number(r.position)) &&
+        Number(r.position) >= 1
+    );
+    const uniquePlayerIds = new Set(validResults.map((r) => String(r.playerId).trim()));
+    if (validResults.length < 2 || uniquePlayerIds.size !== validResults.length) {
       return NextResponse.json(
-        { error: "At least 2 valid player participants are required." },
+        { error: "At least 2 distinct valid player participants with valid positions are required." },
         { status: 400 }
       );
     }
@@ -93,12 +105,31 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const body = await request.json();
     const { id, gameTypeId, seasonId, semesterId, date, notes, results } = body;
 
     if (!id || !gameTypeId || !Array.isArray(results) || results.length < 2) {
       return NextResponse.json(
         { error: "Invalid session update payload." },
+        { status: 400 }
+      );
+    }
+
+    const validResults = results.filter(
+      (r) =>
+        r &&
+        r.playerId &&
+        String(r.playerId).trim() !== "" &&
+        Number.isFinite(Number(r.position)) &&
+        Number(r.position) >= 1
+    );
+    const uniquePlayerIds = new Set(validResults.map((r) => String(r.playerId).trim()));
+    if (validResults.length < 2 || uniquePlayerIds.size !== validResults.length) {
+      return NextResponse.json(
+        { error: "At least 2 distinct valid player participants with valid positions are required." },
         { status: 400 }
       );
     }
@@ -120,11 +151,11 @@ export async function PUT(request: Request) {
         where: { sessionId: id },
       });
 
-      for (const res of results) {
+      for (const res of validResults) {
         await tx.result.create({
           data: {
             sessionId: id,
-            playerId: res.playerId,
+            playerId: String(res.playerId).trim(),
             position: Number(res.position),
             rawScore: res.rawScore !== undefined && res.rawScore !== null && res.rawScore !== ""
               ? Number(res.rawScore)
@@ -154,6 +185,9 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin(request);
+    if (!auth.authorized) return auth.response;
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 

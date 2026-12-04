@@ -4,11 +4,13 @@ import {
   calculateStandings,
   computeHeadToHead,
   computeLeagueBadges,
+  computeSemesterChampionships,
   parseScoringRule,
   calculatePointsForPosition,
   PlayerData,
   GameTypeData,
   SessionData,
+  SeasonData,
 } from "./standings";
 
 describe("Standings Pure Calculation Engine", () => {
@@ -338,5 +340,101 @@ describe("Standings Pure Calculation Engine", () => {
     assert.equal(streakBadge.playerName, "Alice");
     assert.ok(woodenSpoon);
     assert.equal(woodenSpoon.playerName, "Bob");
+  });
+
+  test("excludes players with 0 matches in filtered season or game", () => {
+    const newJoiner: PlayerData = {
+      id: "p5",
+      name: "Adesh",
+      avatar: "⚡",
+      color: "#8b5cf6",
+      active: true,
+    };
+
+    const sessions: SessionData[] = [
+      {
+        id: "sem5_1",
+        gameTypeId: "g1",
+        seasonId: "sem5",
+        date: "2026-10-26T10:00:00Z",
+        results: [
+          { playerId: "p1", position: 1 },
+          { playerId: "p2", position: 2 },
+        ],
+      },
+      {
+        id: "sem6_1",
+        gameTypeId: "g1",
+        seasonId: "sem6",
+        date: "2026-12-02T10:00:00Z",
+        results: [
+          { playerId: "p1", position: 2 },
+          { playerId: "p5", position: 1 },
+        ],
+      },
+    ];
+
+    const allPlayers = [dummyPlayers[0], dummyPlayers[1], newJoiner];
+
+    // Semester 5: Adesh has 0 matches, must NOT appear
+    const sem5Standings = calculateStandings(allPlayers, [standardGame], sessions, {
+      seasonId: "sem5",
+    });
+    assert.equal(sem5Standings.length, 2);
+    assert.equal(sem5Standings.some((s) => s.player.id === "p5"), false);
+
+    // Semester 6: Adesh played, Alice played, Bob did NOT play -> Bob must NOT appear
+    const sem6Standings = calculateStandings(allPlayers, [standardGame], sessions, {
+      seasonId: "sem6",
+    });
+    assert.equal(sem6Standings.length, 2);
+    assert.equal(sem6Standings[0].player.name, "Adesh");
+    assert.equal(sem6Standings.some((s) => s.player.id === "p2"), false);
+
+    // All Time: all 3 players appear
+    const allTimeStandings = calculateStandings(allPlayers, [standardGame], sessions);
+    assert.equal(allTimeStandings.length, 3);
+  });
+
+  test("computes completed semester championships and defending champion", () => {
+    const seasons: SeasonData[] = [
+      { id: "sem5", name: "Semester 5", startDate: "2026-10-26T00:00:00Z", isActive: false },
+      { id: "sem6", name: "Semester 6", startDate: "2026-12-02T00:00:00Z", isActive: true },
+    ];
+    const sessions: SessionData[] = [
+      {
+        id: "s5_1",
+        gameTypeId: "g1",
+        seasonId: "sem5",
+        date: "2026-11-01T10:00:00Z",
+        results: [
+          { playerId: "p1", position: 1 }, // Alice 3pts
+          { playerId: "p2", position: 2 }, // Bob 2pts
+        ],
+      },
+      {
+        id: "s6_1",
+        gameTypeId: "g1",
+        seasonId: "sem6",
+        date: "2026-12-02T10:00:00Z",
+        results: [
+          { playerId: "p2", position: 1 }, // Bob leads active Semester 6
+          { playerId: "p1", position: 2 },
+        ],
+      },
+    ];
+
+    const champs = computeSemesterChampionships(
+      [dummyPlayers[0], dummyPlayers[1]],
+      [standardGame],
+      sessions,
+      seasons
+    );
+
+    // Only completed Semester 5 is crowned; active Semester 6 is excluded
+    assert.equal(champs.length, 1);
+    assert.equal(champs[0].seasonName, "Semester 5");
+    assert.equal(champs[0].champion.id, "p1");
+    assert.equal(champs[0].points, 3);
   });
 });

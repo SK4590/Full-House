@@ -74,6 +74,25 @@ export interface PlayerStanding {
   bestFinish: number | null;
 }
 
+export interface SeasonData {
+  id: string;
+  name: string;
+  startDate: string | Date;
+  endDate?: string | Date | null;
+  isActive: boolean;
+}
+
+export interface SemesterChampionship {
+  seasonId: string;
+  seasonName: string;
+  startDate: string;
+  champion: PlayerData;
+  points: number;
+  won: number;
+  played: number;
+  winRate: number;
+}
+
 export interface HeadToHeadComparison {
   playerA: PlayerData;
   playerB: PlayerData;
@@ -212,6 +231,7 @@ export function calculateStandings(
     startDate?: Date | string | null;
     endDate?: Date | string | null;
     includeArchivedPlayers?: boolean;
+    includeZeroPlayed?: boolean;
     baselineSessions?: SessionData[]; // Prior sessions to compare rank changes
     skipBaseline?: boolean;
   }
@@ -341,8 +361,10 @@ export function calculateStandings(
     stats.form = stats.form.slice(-5);
   }
 
-  // Convert to intermediate standings array
-  const standingsRaw = Array.from(statsMap.values()).map((acc) => {
+  // Convert to intermediate standings array, excluding players with 0 matches in the filtered scope
+  const standingsRaw = Array.from(statsMap.values())
+    .filter((acc) => options?.includeZeroPlayed || acc.played > 0)
+    .map((acc) => {
     const winRate = acc.played > 0 ? (acc.won / acc.played) * 100 : 0;
     const podiumRate = acc.played > 0 ? ((acc.won + acc.second + acc.third) / acc.played) * 100 : 0;
 
@@ -632,4 +654,45 @@ export function computeLeagueBadges(
   }
 
   return badges;
+}
+
+/**
+ * Determine the #1 champion for every completed (inactive) semester that has at least one match.
+ * Ordered newest-first so index 0 is the current defending champion.
+ */
+export function computeSemesterChampionships(
+  players: PlayerData[],
+  gameTypes: GameTypeData[],
+  sessions: SessionData[],
+  seasons: SeasonData[]
+): SemesterChampionship[] {
+  const completedSeasons = [...seasons]
+    .filter((s) => !s.isActive)
+    .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+
+  const championships: SemesterChampionship[] = [];
+
+  for (const season of completedSeasons) {
+    const seasonStandings = calculateStandings(players, gameTypes, sessions, {
+      seasonId: season.id,
+      includeArchivedPlayers: true,
+      skipBaseline: true,
+    });
+
+    if (seasonStandings.length > 0) {
+      const winner = seasonStandings[0];
+      championships.push({
+        seasonId: season.id,
+        seasonName: season.name,
+        startDate: new Date(season.startDate).toISOString(),
+        champion: winner.player,
+        points: winner.points,
+        won: winner.won,
+        played: winner.played,
+        winRate: winner.winRate,
+      });
+    }
+  }
+
+  return championships;
 }
