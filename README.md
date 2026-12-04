@@ -1,256 +1,193 @@
 <div align="center">
 
-# ♠️ FULL HOUSE ♠️
-### *Premier League Standings & Sports Analytics for Card Game Nights*
+# Full House
 
-A high-performance, broadcast-grade league table and analytics engine tailored for competitive card games, tabletop strategy leagues, and social game nights. Zero hardcoded rules — fully dynamic, mathematically deterministic, and optimized for both desktop and mobile.
+### Championship Standings & Analytics Platform for Competitive Card Leagues
+
+A full-stack Next.js and PostgreSQL league platform built for multi-semester card tournaments, per-game leaderboards, and head-to-head statistical analysis — backed by a deterministic tiebreaker engine and server-enforced commissioner authentication.
 
 <br/>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.3-black?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.3.0-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)  
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Tests](https://img.shields.io/badge/Unit_Tests-7_Passing-10B981?style=flat-square&logo=vitest&logoColor=white)](https://nodejs.org/)
+[![Tests](https://img.shields.io/badge/Tests-15_Passing-10B981?style=flat-square)](./src/lib/standings.test.ts)
 
 <br/>
 
-[ 🌐 Overview ](#-overview) • [ ✨ Features ](#-features) • [ 🧮 Tiebreaker Engine ](#-standings--tiebreaker-rules)  
-[ 📱 Mobile & Themes ](#-responsive-design--theme-engine) • [ 🚀 Quickstart ](#-getting-started) • [ 🛠️ Tech Stack ](#️-technology-stack)
-
----
+[Overview](#overview) · [Features](#features) · [Scoring & Tiebreakers](#scoring--tiebreaker-engine) · [Security](#security-architecture) · [Architecture](#project-architecture) · [Getting Started](#getting-started)
 
 </div>
 
-<br/>
+---
 
-## 🌐 Overview
+## Overview
 
-**Full House** brings the prestige, visual flair, and analytical depth of top-tier sports leagues (Premier League, Formula 1) to personal game nights. 
+**Full House** brings broadcast-style standings, season history, and analytics to recurring card leagues — supporting classic formats such as **Texas Hold'em**, **Omaha Hold'em**, **Blackjack**, **Bridge**, **Spades**, and **Hearts**.
 
-Whether tracking weekly card leagues, strategic tournaments, or casual tabletop game nights with friends, **Full House** handles points allocation, rank movements, head-to-head match histories, multi-player form guides, dynamic award ceremonies, and exportable backups in real time.
-
-```
-                 ♠️ FULL HOUSE ♠️
-       ┌────────────────┼────────────────┐
-       ▼                ▼                ▼
-  🏆 LEAGUE        📊 ANALYTICS     ⚡ MATCHES
-  • Overall Table  • Recharts Line  • Quick Entry
-  • Podium Ranks   • H2H Matrix     • Exact Times
-  • 6-Tier Rules   • Hall of Fame   • Live Preview
-```
+The platform separates **public read-only viewing** from **PIN-authenticated commissioner administration**, allowing any player to inspect live tables, semester champions, and head-to-head matchups from desktop or mobile while locking all write operations behind server-verified sessions.
 
 ---
 
-## ✨ Features
+## Features
 
-### 🏆 Core League Experience
+### League & Season Standings
+- **Semester & All-Time Views:** Filter standings across active semesters, archived semesters, or all-time records. Players with zero matches in a given semester or game are automatically omitted from that table.
+- **Completed Season Champion Spotlight:** Past semester winners (`rank #1` in completed semesters) are highlighted with a full-row championship spotlight banner while preserving table geometry across viewports.
+- **Form & Movement Tracking:** Displays last-5 match badges (`W` / `P` / `L`), active win streaks, and rank deltas (`▲` / `▼`) computed against rolling prior snapshots.
+- **Relegation Zone Indicator:** Configurable bottom-table danger zone markers managed from League Settings.
 
-| Feature | Capabilities & Highlights |
-| :--- | :--- |
-| **Premier League Table** | Live overall leaderboard with top-3 podium spotlight, Gold/Silver/Bronze crowns, form guide (last 5 W/P/L), and rank velocity (`▲ +2`, `▼ -1`, `➖`, `NEW`). |
-| **Zonal Recognition** | Champions Zone (top-3 gold glow) & Relegation Danger Zone (bottom-2 rose tint, togglable in Settings). |
-| **Per-Game Standings** | Dedicated leaderboards per title, custom accent palettes, longest win streaks, and dominant champion callouts. |
-| **Progression Charts** | Interactive multi-line analytics powered by Recharts comparing points trajectories over custom dates and semesters. |
+### Per-Game Leaderboards & Match Ledger
+- **Custom Game Rulesets:** Define custom card games with podium point distributions (e.g., `5 / 3 / 1` or `3 / 2 / 1`), winner-takes-all scoring, and optional chip/raw-score tiebreakers.
+- **Interactive Points Progression:** Multi-player cumulative point curves and per-game dominance stats powered by Recharts.
+- **Timestamped Match Feed:** Chronological session history with participant rankings, chip margins, match notes, and edit/delete controls.
 
-<br/>
+### Player Profiles & Awards
+- **Player Dossiers:** Cumulative points chart, win rate, podium rate, active/best win streaks, per-game breakdowns, and a **Championships** counter listing every won semester title.
+- **Head-to-Head Matrix:** Direct 1v1 comparison showing shared matches, higher-finish counts, and head-to-head points earned.
+- **Awards & Stats:** Features the current **Defending Champion** spotlight banner alongside seasonal accolade cards, top-3 category pillars, win-share distribution, and game-popularity charts.
 
-### ⚡ Session Recording & Match Feed
-
-| Feature | Capabilities & Highlights |
-| :--- | :--- |
-| **Quick Record Flow** | Universal floating `+` button accessible on every screen, inline friend addition, and 1-click position reordering. |
-| **Exact Match Time** | Explicit match time inputs (`HH:mm`) with auto-sort precision. Same-day matches resolve reverse-chronologically with formatted timestamps (`Nov 5, 11:42 PM`). |
-| **Live Points Preview** | Real-time calculation feedback displaying exact points earned per player based on game rules before saving. |
-| **Celebratory Feedback** | Interactive celebration animation with canvas-confetti firework bursts celebrating game night victors. |
-| **Match History Feed** | Chronological ledger of all recorded game nights with podium cards, score differentials, and inline edit/delete controls. |
-
-<br/>
-
-### 👤 Analytics, Profiles & Hall of Fame
-
-| Feature | Capabilities & Highlights |
-| :--- | :--- |
-| **Player Dossiers** | Deep-dive statistical profiles with cumulative points curve, win rate %, active streak, longest streak, and complete match list. |
-| **Head-to-Head Engine** | Direct rival comparator comparing shared matches, head-to-head wins, finish superiority %, and net score differentials. |
-| **Dynamic Hall of Fame** | Automated badge engine honoring player playstyles: ♠️ *Poker Face*, 🔥 *Hot Streak*, 🎭 *Bluff Master*, 🎯 *Mr. Consistent*, 🥄 *Wooden Spoon*, 👑 *Comeback King*. |
-| **League Distribution** | Visual breakdown of overall game participation with win-share distribution charts and game popularity analysis. |
-
-<br/>
-
-### ⚙️ Administration & Security
-
-| Feature | Capabilities & Highlights |
-| :--- | :--- |
-| **Admin PIN Protection** | Secure state-mutating actions (adding sessions, creating games, resets) behind a 4-digit PIN while allowing friends to view freely. |
-| **Instant Demo Seeding** | 1-click sandbox deployment generating 8 realistic players, 4 game types, and 40 match records for immediate demonstration. |
-| **Data Portability** | Export complete league database as JSON or download CSV spreadsheets; restore entire leagues via JSON upload. |
-| **Zero-Lag Reset** | Clear all sessions or perform complete system resets with confirmation safety checks and automated state refresh. |
+### Mobile-First & Theme Support
+- **Responsive Phone & Desktop Layouts:** Desktop sidebar navigation, thumb-friendly mobile bottom bar with safe-area padding, switchable **Table** / **Cards** mobile standings modes, and zero-horizontal-scroll layouts tested down to `360px` viewports.
+- **Dark & Light Themes:** Dual theme system switching seamlessly between obsidian dark mode and high-contrast slate light mode.
 
 ---
 
-## 🧮 Standings & Tiebreaker Rules
+## Scoring & Tiebreaker Engine
 
-The standings engine (`src/lib/standings.ts`) is an **isolated, side-effect-free, purely functional calculation core** verified by automated unit tests.
+All ranking logic lives in a pure, side-effect-free TypeScript module ([src/lib/standings.ts](./src/lib/standings.ts)) covered by automated unit tests ([src/lib/standings.test.ts](./src/lib/standings.test.ts)).
 
-### Configurable Scoring Systems
-- **Standard Podium**: 1st = 3 pts, 2nd = 2 pts, 3rd = 1 pt (fully customizable per game type).
-- **Binary Win/Loss**: 1st = 3 pts, remaining participants = 0 pts.
-- **Raw Score Differential**: Optional score differentials (e.g., points margin `+350`, `-150`) or margin of victory.
-
-### Deterministic 6-Tier Tiebreaker Order
-
-```
-Tier 1: Total Points ──▶ Tier 2: Total Wins
-                              │
-Tier 3: Win Rate %   ◀────────┘
-      │
-      └──▶ Tier 4: Score Diff ──▶ Tier 5: Head-to-Head ──▶ Tier 6: Name
-```
-
-| Priority | Metric | Sort & Rules |
-| :---: | :--- | :--- |
-| **#1** | **Total League Points** | `DESC` • Primary currency earned across all recorded matches |
-| **#2** | **Total Wins** | `DESC` • Rewards outright victories when total points are equal |
-| **#3** | **Win Rate Percentage** | `DESC` • Favors efficiency for players with fewer total appearances |
-| **#4** | **Score Differential** | `DESC` • Margin of victory / points diff in games with score tracking |
-| **#5** | **Head-to-Head Margin** | `DESC` • Higher average finish position across shared matches |
-| **#6** | **Alphabetical Name** | `ASC` • Fully deterministic fallback ensuring consistent table order |
+| Priority | Criterion | Direction | Description |
+| :---: | :--- | :---: | :--- |
+| **1** | **Total Points** | `DESC` | Primary points accumulated under each game's scoring rule |
+| **2** | **Total Wins** | `DESC` | Total 1st-place finishes across the selected scope |
+| **3** | **Win Rate %** | `DESC` | Percentage of matches won (`won / played`) |
+| **4** | **Score Differential** | `DESC` | Cumulative raw score / chip total for games enabling chip tiebreakers |
+| **5** | **Head-to-Head** | `DESC` | Direct finish superiority across matches played together |
+| **6** | **Player Name** | `ASC` | Deterministic alphabetical fallback |
 
 ---
 
-## 📱 Responsive Design & Theme Engine
+## Security Architecture
 
-Full House is engineered from the ground up to look stunning on both high-resolution desktop monitors and mobile devices.
+Full House enforces security server-side in [src/lib/auth.ts](./src/lib/auth.ts) across all API handlers:
 
-| Viewport / Theme | Design Specifications |
-| :--- | :--- |
-| **Desktop Layout** | Immersive multi-column dashboard, sticky navigation header, high-density data tables, and expandable slide-over modals. |
-| **Mobile Experience** | 2-column podium spotlight (1st place hero + 2nd/3rd compact row), 2-column Date & Time pickers, thumb-friendly safe-area bottom sheets, zero horizontal scroll. |
-| **♠️ Midnight Emerald Dark** | Deep obsidian canvas (`#0b0f17`), emerald and gold highlights, frosted glass cards, and high-contrast glow states. |
-| **☀️ Calm Slate Light** | Glare-free `#f1f5f9` (Slate-100) canvas, layered `#ffffff` cards, recessed `#f8fafc` wells, and balanced high-contrast typography. |
+- **Authenticated Write Endpoints:** All `POST`, `PUT`, and `DELETE` routes (`/api/sessions`, `/api/players`, `/api/games`, `/api/seasons`, `/api/semesters`, `/api/seed`, `/api/export` import, and `/api/config` settings updates) require a verified admin session and return `401 Unauthorized` otherwise.
+- **Signed `HttpOnly` Session Cookies:** Admin authentication issues an HMAC-SHA256 signed `HttpOnly`, `SameSite=Strict` cookie bound to the server secret and current PIN hash fingerprint. Changing or removing the PIN invalidates all previously issued sessions immediately.
+- **Salted `scrypt` PIN Storage:** Admin PINs (4–16 characters) are salted and hashed with `crypto.scryptSync` and verified via constant-time comparison (`crypto.timingSafeEqual`). Raw PIN values are never returned in API responses.
+- **Distributed Brute-Force Protection:** Failed PIN verification and PIN-change attempts are rate-limited both per IP (`5` attempts / 5 min) and globally in PostgreSQL (`8` attempts / 10 min → 5 min `429 Too Many Requests` lockout across serverless instances).
+- **CSRF & Transport Hardening:** Origin / `Sec-Fetch-Site` validation rejects cross-site mutating requests (`403 Forbidden`), CSV exports neutralize spreadsheet formula prefixes, and [next.config.ts](./next.config.ts) sets `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy` headers.
 
 ---
 
-## 🏗️ Project Architecture
+## Project Architecture
 
-```
-Full House/
+```text
+.
 ├── prisma/
-│   └── schema.prisma              # PostgreSQL schema (Player, GameType, Season, Session, Result)
+│   └── schema.prisma               # PostgreSQL models: Player, GameType, Season, Session, Result, AppConfig
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── config/            # Admin PIN & league preferences
-│   │   │   ├── demo/              # 1-click realistic demo seeding & reset
-│   │   │   ├── game-types/        # CRUD for custom game rules & palettes
-│   │   │   ├── league/            # Aggregated standings & analytics API
-│   │   │   ├── players/           # Player profile & dossier management
-│   │   │   ├── seasons/           # League semester creation & tracking
-│   │   │   └── sessions/          # Match recording with timestamp precision
-│   │   ├── globals.css            # Design tokens, theme variables & animations
-│   │   ├── layout.tsx             # Root layout with fonts & metadata
-│   │   └── page.tsx               # Main league dashboard container
+│   │   │   ├── config/route.ts     # PIN auth, logout, hashing, rate limiting & league preferences
+│   │   │   ├── export/route.ts     # Safe CSV/JSON export & admin-only JSON restore
+│   │   │   ├── games/route.ts      # Card game ruleset CRUD & archiving
+│   │   │   ├── league/route.ts     # Aggregated standings, badges, championships & session data
+│   │   │   ├── players/route.ts    # Player roster CRUD & archiving
+│   │   │   ├── seasons/route.ts    # Semester management & active season switching
+│   │   │   ├── semesters/route.ts  # Semester route alias
+│   │   │   ├── seed/route.ts       # Admin-gated demo seed & database reset
+│   │   │   └── sessions/route.ts   # Transactional match & result CRUD
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   └── page.tsx                # Dashboard shell & client state coordinator
 │   ├── components/
-│   │   ├── AddSessionModal.tsx    # Match logger with live points preview & time inputs
-│   │   ├── GameStandings.tsx      # Per-game standings, charts & game creation wizard
-│   │   ├── LeagueTable.tsx        # Hero Premier League table & form guide
-│   │   ├── MatchHistoryFeed.tsx   # Chronological match cards with podium display
-│   │   ├── Navigation.tsx         # Responsive navbar & mobile bottom sheet
-│   │   ├── PlayerProfileModal.tsx # Head-to-Head comparator & dossier
-│   │   ├── Podium.tsx             # Gold/Silver/Bronze hero podium spotlight
-│   │   ├── SettingsModal.tsx      # PIN security, data backup, and theme controls
-│   │   └── StatsAwards.tsx        # Hall of Fame, dynamic badges & win shares
+│   │   ├── AddSessionModal.tsx     # Match recording modal with live points preview
+│   │   ├── AvatarPicker.tsx        # Categorized suit & emblem selector
+│   │   ├── GameStandings.tsx       # Per-game leaderboards & progression charts
+│   │   ├── LeagueTable.tsx         # Standings table, mobile cards & champion spotlight
+│   │   ├── MatchHistoryFeed.tsx    # Filterable chronological match feed
+│   │   ├── Navigation.tsx          # Responsive desktop sidebar & mobile bottom navigation
+│   │   ├── PinUnlockModal.tsx      # Admin PIN prompt with lockout feedback
+│   │   ├── PlayerProfileModal.tsx  # Player dossier, H2H comparator & Championships column
+│   │   ├── Podium.tsx              # Top-3 podium display
+│   │   ├── SettingsModal.tsx       # Roster, games, semesters, security & backup controls
+│   │   └── StatsAwards.tsx         # Defending champion banner, accolades & distribution charts
 │   ├── lib/
-│   │   ├── prisma.ts              # Global Prisma client instance
-│   │   ├── standings.ts           # Pure calculation & tiebreaker engine
-│   │   ├── standings.test.ts      # Automated unit test suite
-│   │   └── utils.ts               # Date/time formatters, clsx & badge helpers
+│   │   ├── auth.ts                 # scrypt hashing, HMAC cookies, CSRF & DB rate limiting
+│   │   ├── auth.test.ts            # Unit tests for auth & security primitives
+│   │   ├── constants.ts            # Suit & player color palettes
+│   │   ├── prisma.ts               # Singleton Prisma Client
+│   │   ├── seed.ts                 # Sample league data generator
+│   │   ├── standings.ts            # Pure standings, badges, H2H & championships engine
+│   │   ├── standings.test.ts       # Unit tests for scoring, tiebreakers & championships
+│   │   └── utils.ts                # Formatting & Tailwind class helpers
 │   └── scripts/
-│       └── seed.ts                # Standalone database seed script
-└── package.json                   # Next.js 16, React 19, Tailwind v4, Prisma
+│       └── seed.ts                 # CLI seed runner
+└── next.config.ts
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher (tested on Node v20 / v24)
-- **Database**: PostgreSQL (Prisma Postgres, Supabase, Neon, or local instance)
-- **Package Manager**: `npm`, `pnpm`, or `yarn`
+- **Node.js** `18+` (tested on Node `20` / `24`)
+- **PostgreSQL** `15+` (Neon, Supabase, Prisma Postgres, or local instance)
 
 ### 1. Clone & Install
 ```bash
-# Clone the repository
 git clone https://github.com/SK4590/Full-House.git
-cd "Full-House"
-
-# Install all dependencies
+cd Full-House
 npm install
 ```
 
-### 2. Configure Environment Variables
-Create a `.env` file in the project root:
+### 2. Configure Environment
+Create a `.env` file in the repository root:
+
 ```env
-# PostgreSQL connection string
 DATABASE_URL="postgresql://user:password@host:5432/fullhouse?sslmode=require"
+
+# Optional dedicated secret for signing admin session cookies
+# (defaults to an HMAC key derived from DATABASE_URL)
+ADMIN_SESSION_SECRET="replace-with-a-random-32-byte-secret"
 ```
 
-### 3. Initialize Database Schema
+### 3. Initialize Database & Run Locally
 ```bash
-# Push Prisma schema to your PostgreSQL database
+# Sync Prisma schema to PostgreSQL
 npx prisma db push
 
-# (Optional) Seed realistic demo players, games, and match records
+# (Optional) Populate sample players, games, and matches
 npm run seed
-```
 
-### 4. Run Unit Tests & Launch
-```bash
-# Verify the pure calculation engine
+# Run unit tests (standings + auth security)
 npm test
 
-# Start the local development server
+# Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to explore the league dashboard.
+Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 🛠️ Technology Stack
+## Tech Stack
 
-| Layer | Tech & Version | Role |
-| :--- | :--- | :--- |
-| **Framework** | [Next.js](https://nextjs.org/) `16.4.3` | App Router, React Server Components & API routes |
-| **Runtime** | [React](https://react.dev/) `19.3.0` | Declarative UI, state management & client modals |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) `5.x` | End-to-end static type safety across client and server |
-| **Database ORM** | [Prisma](https://www.prisma.io/) `6.19.3` | Type-safe queries, relational integrity & migrations |
-| **Database** | [PostgreSQL](https://www.postgresql.org/) `15+` | Relational storage for sessions, results & players |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) `v4` | Modern utility styling with glassmorphism tokens |
-| **Data Visuals** | [Recharts](https://recharts.org/) `3.10.1` | Points progression lines & win-share donuts |
-| **Motion** | [Framer Motion](https://www.framer.com/motion/) `14.6.0` | Fluid layout transitions & modal enter/exit |
-| **Icons** | [Lucide React](https://lucide.dev/) `1.61.0` | Clean, modern vector icon suite |
-| **Celebrations** | [Canvas Confetti](https://www.npmjs.com/package/canvas-confetti) `1.9.4` | Interactive fireworks on match submission |
-| **Test Runner** | [Node Native Test + TSX](https://nodejs.org/) | Fast, zero-config pure calculation engine test suite |
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js `16.4.6` (App Router, Turbopack) |
+| **UI & Language** | React `19.3.0`, TypeScript `5`, Tailwind CSS `v4` |
+| **Database & ORM** | PostgreSQL, Prisma `6.19.3` |
+| **Visualizations** | Recharts `3.10.1`, Lucide Icons, Canvas Confetti |
+| **Testing** | Node.js Test Runner (`node:test`) via `tsx` |
 
 ---
 
-## 📦 Deployment to Vercel
+## Deployment (Vercel)
 
-1. Push your repository to GitHub.
-2. Import the project into [Vercel](https://vercel.com).
-3. Set your production `DATABASE_URL` in **Project Settings > Environment Variables**.
-4. The `postinstall` script (`prisma generate`) automatically prepares the Prisma Client during build.
-5. Hit **Deploy** and your league is live with global CDN distribution!
-
----
-
-<div align="center">
-
-**♠️ FULL HOUSE • CRAFTED FOR UNFORGETTABLE GAME NIGHTS ♠️**  
-*Play hard. Keep score. Settle the debates.*
-
-</div>
+1. Push the repository to GitHub and import it into **Vercel**.
+2. Configure `DATABASE_URL` (and optionally `ADMIN_SESSION_SECRET`) in **Project Settings → Environment Variables**.
+3. `npm install` automatically triggers `prisma generate` via `postinstall`, and `next build` builds the production bundle.
