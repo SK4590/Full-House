@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Navigation, NavTab } from "@/components/Navigation";
 import { LeagueTable } from "@/components/LeagueTable";
 import { AddSessionModal, EditableSession } from "@/components/AddSessionModal";
@@ -10,7 +10,11 @@ import { MatchHistoryFeed } from "@/components/MatchHistoryFeed";
 import { StatsAwards } from "@/components/StatsAwards";
 import { SettingsModal } from "@/components/SettingsModal";
 import { PinUnlockModal } from "@/components/PinUnlockModal";
-import { PlayerStanding, LeagueBadge, SemesterChampionship } from "@/lib/standings";
+import {
+  SemesterChampionship,
+  calculateStandings,
+  computeLeagueBadges,
+} from "@/lib/standings";
 import { cn } from "@/lib/utils";
 import { PLAYER_COLORS, SUIT_COLORS } from "@/lib/constants";
 
@@ -23,8 +27,6 @@ export default function HomePage() {
   const [gameTypes, setGameTypes] = useState<any[]>([]);
   const [seasons, setSeasons] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
-  const [standings, setStandings] = useState<PlayerStanding[]>([]);
-  const [badges, setBadges] = useState<LeagueBadge[]>([]);
   const [championships, setChampionships] = useState<SemesterChampionship[]>([]);
   const [config, setConfig] = useState<any>({
     adminPin: null,
@@ -64,39 +66,11 @@ export default function HomePage() {
     }
   }, []);
 
-  // Stable refs to prevent infinite re-fetch loop
-  const seasonsRef = useRef(seasons);
-  seasonsRef.current = seasons;
-  const configRef = useRef(config);
-  configRef.current = config;
-
-  // Fetch League Data
+  // Fetch League Data once on mount & after mutations (filtering happens instantly client-side)
   const fetchLeagueData = useCallback(async () => {
     try {
       setIsLoading(true);
-      const params = new URLSearchParams();
-      if (selectedSeasonId) {
-        params.append("seasonId", selectedSeasonId);
-      } else if (dateFilter === "season") {
-        const activeSeason =
-          seasonsRef.current.find((s) => s.isActive) ||
-          (configRef.current.activeSeasonId
-            ? seasonsRef.current.find((s) => s.id === configRef.current.activeSeasonId)
-            : null) ||
-          seasonsRef.current[0];
-        if (activeSeason) {
-          params.append("seasonId", activeSeason.id);
-        }
-      }
-
-      if (dateFilter === "month") {
-        // Filter to current calendar month (from 1st of month at 00:00:00 local time)
-        const now = new Date();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-        params.append("startDate", startOfMonth.toISOString());
-      }
-
-      const res = await fetch(`/api/league?${params.toString()}`);
+      const res = await fetch("/api/league");
       if (!res.ok) throw new Error("Failed to load league data");
       const data = await res.json();
 
@@ -104,8 +78,6 @@ export default function HomePage() {
       setGameTypes(data.gameTypes || []);
       setSeasons(data.seasons || []);
       setSessions(data.sessions || []);
-      setStandings(data.standings || []);
-      setBadges(data.badges || []);
       setChampionships(data.championships || []);
       if (data.config) {
         setConfig(data.config);
@@ -118,11 +90,39 @@ export default function HomePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedSeasonId, dateFilter]);
+  }, []);
 
   useEffect(() => {
     fetchLeagueData();
   }, [fetchLeagueData]);
+
+  // Compute filtered standings & badges instantaneously in-memory when switching semesters/filters
+  const { standings, badges } = useMemo(() => {
+    let effectiveSeasonId: string | undefined = selectedSeasonId || undefined;
+    if (!effectiveSeasonId && dateFilter === "season") {
+      const fallbackActive =
+        seasons.find((s) => s.isActive) ||
+        (config?.activeSeasonId
+          ? seasons.find((s) => s.id === config.activeSeasonId)
+          : null) ||
+        seasons[0];
+      effectiveSeasonId = fallbackActive?.id;
+    }
+
+    let effectiveStartDate: string | undefined;
+    if (dateFilter === "month") {
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+      effectiveStartDate = startOfMonth.toISOString();
+    }
+
+    const computedStandings = calculateStandings(players, gameTypes, sessions, {
+      seasonId: effectiveSeasonId,
+      startDate: effectiveStartDate,
+    });
+    const computedBadges = computeLeagueBadges(computedStandings, sessions, gameTypes);
+    return { standings: computedStandings, badges: computedBadges };
+  }, [players, gameTypes, sessions, seasons, config?.activeSeasonId, selectedSeasonId, dateFilter]);
 
   // Theme toggle (Dark Mode vs Light Mode)
   const handleToggleTheme = () => {

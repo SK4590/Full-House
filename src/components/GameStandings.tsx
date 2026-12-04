@@ -12,8 +12,6 @@ import {
   X,
   Palette,
   Sparkles,
-  List,
-  LayoutGrid,
 } from "lucide-react";
 import {
   LineChart,
@@ -68,7 +66,6 @@ export function GameStandings({
   const [pos2Points, setPos2Points] = useState(2);
   const [pos3Points, setPos3Points] = useState(1);
   const [isCreatingGame, setIsCreatingGame] = useState(false);
-  const [mobileMode, setMobileMode] = useState<"table" | "cards">("table");
 
   const currentGame =
     activeGames.find((g) => g.id === selectedGameId) || activeGames[0];
@@ -393,137 +390,14 @@ export function GameStandings({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Mobile Switch: Table vs Cards */}
-            <div className="flex md:hidden items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0 shadow-2xs">
-              <button
-                onClick={() => setMobileMode("table")}
-                className={cn(
-                  "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer active:scale-95",
-                  mobileMode === "table"
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
-                )}
-                title="Table View"
-              >
-                <List className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setMobileMode("cards")}
-                className={cn(
-                  "p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer active:scale-95",
-                  mobileMode === "cards"
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
-                )}
-                title="Cards View"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-              </button>
-            </div>
             <span className="text-xs text-slate-500 dark:text-slate-400 sm:hidden">
               {gameStandings.length} Ranked
             </span>
           </div>
         </div>
 
-        {/* Mobile Stacked Cards (Visible ONLY when user chooses cards on mobile) */}
-        {mobileMode === "cards" && (
-          <div className="md:hidden p-3 space-y-2.5">
-            {gameStandings.length === 0 ? (
-              <div className="py-8 text-center text-slate-500 text-xs">
-                No matches played for this game yet.
-              </div>
-            ) : (
-              gameStandings.map((item) => (
-                <div
-                  key={item.player.id}
-                  onClick={() => onSelectPlayer(item.player.id)}
-                  className={cn(
-                    "p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] shadow-sm space-y-2.5",
-                    item.rank === 1
-                      ? "border-amber-300 dark:border-amber-500/40 bg-gradient-to-r from-amber-50 dark:from-amber-500/10 via-white dark:via-slate-900 to-white dark:to-slate-900 shadow-amber-500/5"
-                      : "border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/80 hover:border-slate-300 dark:hover:border-slate-700/80"
-                  )}
-                >
-                  {/* Row 1: Pos + Avatar + Name + Streak + Points */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center space-x-2.5 min-w-0">
-                      {item.rank === 1 ? (
-                        <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
-                          1
-                        </span>
-                      ) : item.rank === 2 ? (
-                        <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
-                          2
-                        </span>
-                      ) : item.rank === 3 ? (
-                        <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
-                          3
-                        </span>
-                      ) : (
-                        <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display shrink-0">
-                          {item.rank}
-                        </span>
-                      )}
-
-                      <div
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-slate-700/80 shrink-0 shadow-xs ring-1 ring-slate-800"
-                        style={{ backgroundColor: `${item.player.color}24` }}
-                      >
-                        {item.player.avatar || "🃏"}
-                      </div>
-
-                      <div className="flex items-center space-x-1.5 min-w-0">
-                        <span className="font-display font-bold text-[14px] text-slate-100 tracking-tight truncate">
-                          {item.player.name}
-                        </span>
-                        {item.currentStreak >= 2 && (
-                          <span className="text-[10px] text-amber-400 font-bold shrink-0 flex items-center">
-                            🔥{item.currentStreak}W
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-baseline space-x-1 shrink-0">
-                      <span className="text-lg font-black text-white tabular-nums tracking-tight font-display">
-                        {item.points}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">
-                        pts
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Row 2: Detailed Stats & Win % */}
-                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-2 text-xs">
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center space-x-1.5 font-medium">
-                      <span>{item.played} MP</span>
-                      <span>•</span>
-                      <span>{item.won} W</span>
-                      <span>•</span>
-                      <span>{item.second} 2ND</span>
-                      <span>•</span>
-                      <span>{item.third} 3RD</span>
-                      <span>•</span>
-                      <span>{item.lost} L</span>
-                    </div>
-
-                    <span className="text-slate-700 dark:text-slate-300 font-semibold font-display text-[11px] shrink-0">
-                      {formatWinRate(item.winRate)}
-                    </span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
         {/* Master Game Standings Table - Zero Horizontal Scroll, No Dividing Lines */}
-        <div className={cn(
-          "w-full",
-          mobileMode === "cards" ? "hidden md:block" : "block"
-        )}>
+        <div className="w-full">
           <table className="w-full text-left border-collapse table-auto">
             <thead className="bg-slate-50 dark:bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800/80 select-none">
               <tr>
