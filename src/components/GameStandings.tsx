@@ -342,10 +342,10 @@ export function GameStandings({
           </div>
 
           <div className="h-40 sm:h-48 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                 <XAxis dataKey="match" stroke="#64748b" fontSize={10} tickLine={false} />
-                <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={10} tickLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "#0f172a",
@@ -367,6 +367,7 @@ export function GameStandings({
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                       activeDot={{ r: 5 }}
+                      isAnimationActive={false}
                     />
                   );
                 })}
@@ -464,8 +465,10 @@ export function GameStandings({
                             {item.player.name}
                           </span>
                           {/* Secondary info shown directly under name on mobile portrait */}
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium sm:hidden block truncate mt-0.5">
-                            {item.second} 2ND • {item.third} 3RD • {formatWinRate(item.winRate)}
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium sm:hidden block truncate mt-0.5 tabular-nums">
+                            {parsedRule.isWinLossOnly
+                              ? `${item.played - item.won}L • ${formatWinRate(item.winRate)}`
+                              : `${item.second} 2ND • ${item.third} 3RD • ${formatWinRate(item.winRate)}`}
                           </span>
                         </div>
                       </div>
@@ -512,7 +515,11 @@ export function GameStandings({
                         <span className="inline-flex items-center text-[9px] sm:text-[10px] bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-400 font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                           🔥 {item.currentStreak}W
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-600">
+                          –
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))

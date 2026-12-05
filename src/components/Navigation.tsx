@@ -40,8 +40,10 @@ export function Navigation({
         <div className="space-y-6">
           {/* Logo & Brand Header */}
           <div className="flex items-center space-x-3 cursor-pointer group" onClick={() => onSelectTab("league")}>
-            <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-lg text-blue-600 dark:text-blue-400 shadow-2xs group-hover:border-blue-500/50 transition-colors shrink-0">
-              ♠️
+            <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 shadow-2xs group-hover:border-amber-500/50 transition-colors shrink-0">
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C9 6.5 4 10 4 14.5C4 17.5 6.4 19.5 9 19.5C10.4 19.5 11.4 18.8 12 17.8C12.6 18.8 13.6 19.5 15 19.5C17.6 19.5 20 17.5 20 14.5C20 10 15 6.5 12 2ZM10.6 17.2L9 22H15L13.4 17.2Z" />
+              </svg>
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-slate-100 transition-colors">
@@ -149,8 +151,10 @@ export function Navigation({
       {/* Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 dark:bg-slate-950/95 border-b border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl px-4 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+0.65rem)] flex items-center justify-between select-none shadow-xs transition-colors">
         <div className="flex items-center space-x-2.5 cursor-pointer active:opacity-80 transition-opacity" onClick={() => onSelectTab("league")}>
-          <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-sm text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
-            ♠️
+          <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 shadow-2xs shrink-0">
+            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C9 6.5 4 10 4 14.5C4 17.5 6.4 19.5 9 19.5C10.4 19.5 11.4 18.8 12 17.8C12.6 18.8 13.6 19.5 15 19.5C17.6 19.5 20 17.5 20 14.5C20 10 15 6.5 12 2ZM10.6 17.2L9 22H15L13.4 17.2Z" />
+            </svg>
           </div>
           <div>
             <h1 className="text-sm font-black font-display tracking-tight text-slate-900 dark:text-white leading-tight">

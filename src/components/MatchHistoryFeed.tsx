@@ -178,10 +178,10 @@ export function MatchHistoryFeed({
               className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/70 backdrop-blur-md shadow-xs space-y-3 transition-all hover:border-slate-300 dark:hover:border-slate-700/80"
             >
               {/* Card Header: Game & Date & Actions */}
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-2.5">
-                <div className="flex items-center space-x-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5">
+                <div className="flex items-center space-x-2.5 min-w-0 flex-1">
                   <span
-                    className="w-9 h-9 rounded-xl flex items-center justify-center text-lg border shadow-xs"
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-lg border shadow-xs shrink-0"
                     style={{
                       backgroundColor: `${session.gameType.accentColor}25`,
                       borderColor: `${session.gameType.accentColor}50`,
@@ -189,10 +189,10 @@ export function MatchHistoryFeed({
                   >
                     {session.gameType.icon}
                   </span>
-                  <div>
-                    <h4 className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                      <span>{session.gameType.name}</span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-500 font-normal">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5 min-w-0">
+                      <span className="truncate">{session.gameType.name}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-500 font-normal shrink-0">
                         ({sortedResults.length} players)
                       </span>
                     </h4>
@@ -204,7 +204,7 @@ export function MatchHistoryFeed({
                 </div>
 
                 {isAdminUnlocked && (
-                  <div className="flex items-center space-x-1.5">
+                  <div className="flex items-center space-x-1.5 shrink-0">
                     <button
                       onClick={() => onEditSession(session)}
                       className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-600 dark:text-slate-300 transition cursor-pointer"
@@ -225,7 +225,7 @@ export function MatchHistoryFeed({
 
               {/* Notes callout if present */}
               {session.notes && (
-                <p className="text-xs text-amber-200/90 italic bg-amber-500/5 border border-amber-500/20 px-3 py-1.5 rounded-xl">
+                <p className="text-xs text-amber-800 dark:text-amber-200/90 italic bg-amber-50 dark:bg-amber-500/5 border border-amber-200 dark:border-amber-500/20 px-3 py-1.5 rounded-xl">
                   "{session.notes}"
                 </p>
               )}
@@ -318,7 +318,7 @@ export function MatchHistoryFeed({
                     onClick={() =>
                       setExpandedSessionId(isExpanded ? null : session.id)
                     }
-                    className="w-full min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 active:scale-[0.99] text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-between cursor-pointer transition"
+                    className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 active:scale-[0.99] text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-between cursor-pointer transition"
                   >
                     <span>
                       {isExpanded

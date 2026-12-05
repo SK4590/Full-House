@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Shield, Lock, X, KeyRound, AlertCircle, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Lock, X, KeyRound, AlertCircle, Loader2, Eye, EyeOff } from "lucide-react";
 
 interface PinUnlockModalProps {
   isOpen: boolean;
@@ -17,9 +16,10 @@ export function PinUnlockModal({
   onClose,
   onUnlock,
   title = "Commissioner PIN Required",
-  description = "Enter your 4-digit PIN to record matches, edit history, or manage league settings.",
+  description = "Enter your commissioner PIN or passcode to record matches, edit history, or manage league settings.",
 }: PinUnlockModalProps) {
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
   const [error, setError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -27,6 +27,7 @@ export function PinUnlockModal({
   useEffect(() => {
     if (isOpen) {
       setPin("");
+      setShowPin(false);
       setError("");
       setIsVerifying(false);
       // Auto-focus input when opened
@@ -103,18 +104,25 @@ export function PinUnlockModal({
               <KeyRound className="absolute left-3.5 w-4 h-4 text-slate-500 pointer-events-none" />
               <input
                 ref={inputRef}
-                type="password"
-                inputMode="numeric"
+                type={showPin ? "text" : "password"}
                 maxLength={16}
                 value={pin}
                 onChange={(e) => {
                   setPin(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="Enter 4-digit PIN"
-                className="w-full bg-slate-950/90 border border-slate-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 rounded-xl pl-10 pr-4 py-2.5 text-center font-mono tracking-[0.3em] text-lg text-white placeholder:text-slate-600 placeholder:text-xs placeholder:tracking-normal placeholder:font-sans transition"
+                placeholder="Enter PIN or passcode"
+                className="w-full bg-slate-950/90 border border-slate-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 rounded-xl pl-10 pr-10 py-2.5 text-center font-mono tracking-[0.2em] text-base sm:text-lg text-white placeholder:text-slate-600 placeholder:text-xs placeholder:tracking-normal placeholder:font-sans transition"
                 autoComplete="off"
               />
+              <button
+                type="button"
+                onClick={() => setShowPin((prev) => !prev)}
+                aria-label={showPin ? "Hide PIN" : "Show PIN"}
+                className="absolute right-2.5 p-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer"
+              >
+                {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
             {error && (
               <div className="flex items-center justify-center space-x-1.5 text-rose-400 text-xs pt-0.5 animate-in fade-in duration-150">

@@ -140,6 +140,9 @@ export function AddSessionModal({
   editingSession,
 }: AddSessionModalProps) {
   const activeGames = gameTypes.filter((g) => !g.archived);
+  const selectableGames = editingSession
+    ? gameTypes.filter((g) => !g.archived || g.id === editingSession.gameTypeId)
+    : activeGames;
   const activePlayers = players.filter((p) => p.active);
 
   const [selectedGameId, setSelectedGameId] = useState<string>("");
@@ -193,7 +196,10 @@ export function AddSessionModal({
       setSelectedGameId(editingSession.gameTypeId);
       setSelectedSeasonId(editingSession.seasonId || "");
       const d = new Date(editingSession.date);
-      setSessionDate(editingSession.date.split("T")[0]);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      setSessionDate(`${year}-${month}-${day}`);
       const hours = String(d.getHours()).padStart(2, "0");
       const minutes = String(d.getMinutes()).padStart(2, "0");
       setSessionTime(`${hours}:${minutes}`);
@@ -278,6 +284,8 @@ export function AddSessionModal({
         setSelectedGameId(created.id);
         setShowInlineGameCreator(false);
         setInlineGameName("");
+      } else {
+        setErrorMessage("Could not create game (the name may already exist).");
       }
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to create game");
@@ -546,8 +554,21 @@ export function AddSessionModal({
             ) : (
               /* When games DO exist: Show Selectable Game Cards Grid */
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {activeGames.map((game) => {
+                {selectableGames.map((game) => {
                   const isSelected = selectedGameId === game.id;
+                  const rule = parseScoringRule(game.scoringRule);
+                  const winPts = rule.pointsByPosition["1"] ?? 3;
+                  const ordinal = (pos: string) =>
+                    pos === "1" ? "1st" : pos === "2" ? "2nd" : pos === "3" ? "3rd" : `${pos}th`;
+                  const sortedPositions = Object.entries(rule.pointsByPosition)
+                    .sort((a, b) => Number(a[0]) - Number(b[0]))
+                    .slice(0, 3);
+                  const scoringSummary = rule.isWinLossOnly
+                    ? `Win/Loss (${winPts}pt)`
+                    : sortedPositions.length > 0
+                    ? `${sortedPositions.map(([pos, pts]) => `${ordinal(pos)}: ${pts}`).join(", ")} pts`
+                    : "1st: 3, 2nd: 2, 3rd: 1 pts";
+
                   return (
                     <button
                       key={game.id}
@@ -565,10 +586,8 @@ export function AddSessionModal({
                         <span className="text-xs font-bold font-display block text-slate-900 dark:text-slate-200 truncate">
                           {game.name}
                         </span>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
-                          {parseScoringRule(game.scoringRule).isWinLossOnly
-                            ? "Win/Loss (3pt)"
-                            : "1st: 3pt, 2nd: 2pt..."}
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block tabular-nums leading-snug">
+                          {scoringSummary}
                         </span>
                       </div>
                     </button>
@@ -728,7 +747,7 @@ export function AddSessionModal({
                     <div
                       key={rp.playerId}
                       className={cn(
-                        "flex items-center justify-between p-3 rounded-xl border transition-all",
+                        "flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl border transition-all",
                         pos === 1 && "bg-blue-50/80 dark:bg-blue-950/20 border-blue-200 dark:border-blue-500/40 shadow-xs",
                         pos === 2 && "bg-slate-50 dark:bg-slate-900/80 border-slate-200 dark:border-slate-800",
                         pos === 3 && "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800",
@@ -736,10 +755,10 @@ export function AddSessionModal({
                       )}
                     >
                       {/* Position & Player Avatar */}
-                      <div className="flex items-center space-x-3">
+                      <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
                         <span
                           className={cn(
-                            "w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold font-display",
+                            "w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold font-display shrink-0",
                             pos === 1 && "bg-blue-600 text-white",
                             pos === 2 && "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200",
                             pos === 3 && "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300",
@@ -749,28 +768,28 @@ export function AddSessionModal({
                           {pos}
                         </span>
 
-                        <span className="text-xl">{player.avatar}</span>
-                        <div>
-                          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 block">
+                        <span className="text-lg sm:text-xl shrink-0">{player.avatar}</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 block truncate">
                             {player.name}
                           </span>
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block truncate">
                             +{pts} pts {pos === 1 ? "🏆 Winner" : ""}
                           </span>
                         </div>
                       </div>
 
                       {/* Optional Raw Score (Chips) + Order Controls */}
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
                         <div className="flex flex-col items-end">
                           <input
                             type="number"
-                            placeholder="Chips/score"
+                            placeholder="Chips"
                             value={rp.rawScore}
                             onChange={(e) =>
                               handleRawScoreChange(rp.playerId, e.target.value)
                             }
-                            className="w-20 sm:w-24 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-200 px-2 py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-16 sm:w-24 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-200 px-2 py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-blue-500"
                             title="Optional raw score / chips won"
                           />
                         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Trophy,
@@ -52,8 +52,22 @@ export function PlayerProfileModal({
   gameTypes,
   sessions,
   championships = [],
-  onSelectOtherPlayer,
 }: PlayerProfileModalProps) {
+  // Keep hook calls unconditional; sync rival whenever player changes
+  const otherPlayers = allPlayers.filter((p) => p.id !== player?.id && p.active);
+  const firstOtherId = otherPlayers[0]?.id || "";
+  const [rivalId, setRivalId] = useState<string>(firstOtherId);
+
+  useEffect(() => {
+    if (!player) return;
+    const isStillValid = allPlayers.some(
+      (p) => p.id === rivalId && p.id !== player.id && p.active
+    );
+    if (!isStillValid) {
+      setRivalId(firstOtherId);
+    }
+  }, [player?.id, isOpen, rivalId, firstOtherId, allPlayers]);
+
   if (!isOpen || !player) return null;
 
   const playerChampionships = championships.filter(
@@ -62,13 +76,7 @@ export function PlayerProfileModal({
 
   const gameTypesMap = new Map(gameTypes.map((g) => [g.id, g]));
 
-  // Other players for Head-to-Head selector
-  const otherPlayers = allPlayers.filter((p) => p.id !== player.id && p.active);
-  const [rivalId, setRivalId] = useState<string>(
-    otherPlayers[0]?.id || ""
-  );
-
-  const rivalPlayer = allPlayers.find((p) => p.id === rivalId) || otherPlayers[0];
+  const rivalPlayer = otherPlayers.find((p) => p.id === rivalId) || otherPlayers[0];
 
   // Compute Head-to-Head
   const h2h = rivalPlayer
@@ -302,7 +310,7 @@ export function PlayerProfileModal({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 no-scrollbar">
+        <div className="p-4 sm:p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:pb-6 space-y-5 overflow-y-auto flex-1 no-scrollbar">
           {/* 1. Last 5 Matches Badges */}
           {standing && (
             <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -326,7 +334,7 @@ export function PlayerProfileModal({
                       className={cn(
                         "w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs select-none shadow-xs transition-transform hover:scale-110 cursor-help",
                         f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
-                        f.result === "P" && "bg-slate-700 text-slate-200 border border-slate-600/40",
+                        f.result === "P" && "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600/40",
                         f.result === "L" && "bg-rose-600 text-white shadow-rose-600/30"
                       )}
                     >
@@ -352,10 +360,10 @@ export function PlayerProfileModal({
               </div>
 
               <div className="h-36 sm:h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <LineChart data={progressionData}>
                     <XAxis dataKey="match" stroke="#64748b" fontSize={10} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
+                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#0f172a",
@@ -372,6 +380,7 @@ export function PlayerProfileModal({
                       strokeWidth={3}
                       dot={{ r: 3 }}
                       activeDot={{ r: 5 }}
+                      isAnimationActive={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>

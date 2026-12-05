@@ -267,19 +267,19 @@ export function SettingsModal({
         </div>
 
         {/* Body content */}
-        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5 no-scrollbar">
+        <div className="p-4 sm:p-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:pb-5 overflow-y-auto flex-1 space-y-5 no-scrollbar">
           {hasAdminPin && !isAdminUnlocked && activeTab !== "security" && (
             <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <Lock className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>
-                  <strong>Admin Mode is Locked.</strong> Enter the 4-digit PIN to edit players, games, or reset data.
+                  <strong>Admin Mode is Locked.</strong> Enter your Admin PIN to edit players, games, or reset data.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab("security")}
-                className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition"
+                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition"
               >
                 Enter PIN
               </button>
@@ -549,27 +549,27 @@ export function SettingsModal({
                     <div
                       key={p.id}
                       className={cn(
-                        "flex items-center justify-between p-2.5 rounded-xl border text-xs",
+                        "flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs",
                         p.active
                           ? "bg-slate-950/60 border-slate-800"
                           : "bg-slate-950/30 border-slate-800/40 opacity-60"
                       )}
                     >
-                      <div className="flex items-center space-x-2.5">
-                        <span className="text-base">{p.avatar}</span>
-                        <div>
-                          <span className="font-bold text-slate-200 block">
+                      <div className="flex items-center space-x-2.5 min-w-0 flex-1">
+                        <span className="text-base shrink-0">{p.avatar}</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="font-bold text-slate-200 block truncate">
                             {p.name}
                           </span>
                           {!p.active && (
-                            <span className="text-[10px] text-slate-500 uppercase font-semibold">
+                            <span className="text-[10px] text-slate-500 uppercase font-semibold block truncate">
                               Archived (Past History Preserved)
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -582,10 +582,10 @@ export function SettingsModal({
                             setPlayerAvatar(p.avatar);
                             setPlayerColor(p.color);
                           }}
-                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                          className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer active:scale-95 transition"
                           title="Edit player"
                         >
-                          <Edit2 className="w-3 h-3" />
+                          <Edit2 className="w-3.5 h-3.5" />
                         </button>
 
                         <button
@@ -597,10 +597,10 @@ export function SettingsModal({
                             }
                             onArchivePlayer(p.id);
                           }}
-                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                          className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer active:scale-95 transition"
                           title={p.active ? "Archive player" : "Reactivate player"}
                         >
-                          <Archive className="w-3 h-3" />
+                          <Archive className="w-3.5 h-3.5" />
                         </button>
 
                         {onDeletePlayer && (
@@ -618,10 +618,10 @@ export function SettingsModal({
                                 }
                               }
                             }}
-                            className="p-1 rounded bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 cursor-pointer transition"
+                            className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 flex items-center justify-center cursor-pointer active:scale-95 transition"
                             title="Permanently delete player"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         )}
                       </div>
@@ -642,26 +642,26 @@ export function SettingsModal({
                 {gameTypes.map((game) => (
                   <div
                     key={game.id}
-                    className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between text-xs"
+                    className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2 text-xs"
                   >
-                    <div className="flex items-center space-x-3">
-                      <span className="text-2xl">{game.icon}</span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-200">{game.name}</span>
+                    <div className="flex items-center space-x-3 min-w-0 flex-1">
+                      <span className="text-2xl shrink-0">{game.icon}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-slate-200 truncate">{game.name}</span>
                           {game.archived && (
-                            <span className="text-[9px] bg-slate-800 text-slate-400 px-1.5 rounded">
+                            <span className="text-[9px] bg-slate-800 text-slate-400 px-1.5 rounded shrink-0">
                               Archived
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-400 block">
+                        <span className="text-[11px] text-slate-400 block truncate">
                           {game.description || "Competitive card game"}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -671,7 +671,7 @@ export function SettingsModal({
                           }
                           onArchiveGameType(game.id);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer transition"
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer active:scale-95 transition"
                       >
                         {game.archived ? "Restore" : "Archive"}
                       </button>
@@ -691,7 +691,7 @@ export function SettingsModal({
                               }
                             }
                           }}
-                          className="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 cursor-pointer transition flex items-center justify-center"
+                          className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 cursor-pointer active:scale-95 transition flex items-center justify-center"
                           title={`Permanently delete ${game.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -815,14 +815,14 @@ export function SettingsModal({
                   </span>
                 </div>
                 <p className="text-slate-400 leading-relaxed">
-                  Anyone can view standings and player analytics. Setting a 4-digit PIN ensures only league commissioners can record matches, edit games, or delete history.
+                  Anyone can view standings and player analytics. Setting a commissioner PIN (4–16 characters) ensures only league admins can record matches, edit games, or delete history.
                 </p>
 
                 {isAdminUnlocked ? (
                   <button
                     type="button"
                     onClick={onLockAdmin}
-                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-1.5 rounded-xl flex items-center space-x-1.5"
+                    className="min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-1.5 rounded-xl flex items-center space-x-1.5 cursor-pointer active:scale-95 transition"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Lock Admin Mode Now</span>
@@ -835,7 +835,7 @@ export function SettingsModal({
                       maxLength={16}
                       value={pinInput}
                       onChange={(e) => setPinInput(e.target.value)}
-                      className="bg-slate-900 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-xl text-center font-mono tracking-widest text-sm w-36"
+                      className="flex-1 sm:flex-none bg-slate-900 border border-slate-800 text-slate-200 px-3 py-2 rounded-xl text-center font-mono tracking-widest text-sm sm:w-40"
                     />
                     <button
                       type="button"
@@ -864,6 +864,7 @@ export function SettingsModal({
                       </label>
                       <input
                         type="password"
+                        maxLength={16}
                         placeholder="Current PIN"
                         value={oldPinInput}
                         onChange={(e) => setOldPinInput(e.target.value)}
