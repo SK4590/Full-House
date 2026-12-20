@@ -96,46 +96,62 @@ export function MatchHistoryFeed({
   });
 
   return (
-    <div className="space-y-5">
-      {/* Filters Bar - Compact 2-column grid on phone */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white/95 dark:bg-slate-900/60 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md shadow-xs">
-        <div className="grid grid-cols-2 gap-2 w-full sm:w-auto flex-1">
-          {/* Game filter */}
-          <div className="flex items-center space-x-1.5 w-full">
-            <Filter className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0 hidden xs:block" />
-            <select
-              value={selectedGameFilter}
-              onChange={(e) => setSelectedGameFilter(e.target.value)}
-              className="w-full min-h-[38px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-blue-500 font-medium truncate"
-            >
-              <option value="all">All Games</option>
-              {gameTypes.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.icon} {g.name}
-                </option>
-              ))}
-            </select>
+    <div className="space-y-4 sm:space-y-5">
+      {/* Header & Filters Bar (Matches STANDINGS & AWARDS & STATS) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/90 dark:bg-slate-900/75 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface transition-colors">
+        <div className="flex items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div
+              className="w-1.5 h-5 sm:h-6 rounded-full shrink-0 shadow-xs"
+              style={{ background: "linear-gradient(to bottom, #f59e0b, #d97706)" }}
+            />
+            <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight text-slate-900 dark:text-white uppercase leading-none">
+              Matches
+            </h1>
           </div>
 
-          {/* Player filter */}
-          <div className="flex items-center space-x-1.5 w-full">
-            <select
-              value={selectedPlayerFilter}
-              onChange={(e) => setSelectedPlayerFilter(e.target.value)}
-              className="w-full min-h-[38px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-blue-500 font-medium truncate"
-            >
-              <option value="all">All Players</option>
-              {players.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.avatar} {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <span className="md:hidden text-[10px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2 py-1 rounded-lg tabular-nums shrink-0">
+            {filteredSessions.length} {filteredSessions.length === 1 ? "Match" : "Matches"}
+          </span>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end space-x-2 text-xs text-slate-500 dark:text-slate-400 pt-0.5 sm:pt-0">
-          <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 md:justify-end">
+          <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[300px]">
+            {/* Game filter */}
+            <div className="flex items-center space-x-1.5 w-full">
+              <Filter className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0 hidden sm:block" />
+              <select
+                value={selectedGameFilter}
+                onChange={(e) => setSelectedGameFilter(e.target.value)}
+                className="w-full min-h-[42px] sm:min-h-[38px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm sm:text-xs text-slate-800 dark:text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-blue-500 font-medium truncate cursor-pointer"
+              >
+                <option value="all">All Games</option>
+                {gameTypes.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.icon} {g.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Player filter */}
+            <div className="flex items-center space-x-1.5 w-full">
+              <select
+                value={selectedPlayerFilter}
+                onChange={(e) => setSelectedPlayerFilter(e.target.value)}
+                className="w-full min-h-[42px] sm:min-h-[38px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm sm:text-xs text-slate-800 dark:text-slate-200 rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-blue-500 font-medium truncate cursor-pointer"
+              >
+                <option value="all">All Players</option>
+                {players.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.avatar} {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <span className="hidden md:inline-flex text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 rounded-xl tabular-nums shrink-0">
             {filteredSessions.length} {filteredSessions.length === 1 ? "Match" : "Matches"} Logged
           </span>
         </div>
@@ -175,7 +191,7 @@ export function MatchHistoryFeed({
           return (
             <div
               key={session.id}
-              className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/70 backdrop-blur-md shadow-xs space-y-3 transition-all hover:border-slate-300 dark:hover:border-slate-700/80"
+              className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl fh-surface space-y-3 transition-all hover:border-slate-300 dark:hover:border-slate-700/80"
             >
               {/* Card Header: Game & Date & Actions */}
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5">
@@ -207,14 +223,14 @@ export function MatchHistoryFeed({
                   <div className="flex items-center space-x-1.5 shrink-0">
                     <button
                       onClick={() => onEditSession(session)}
-                      className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                      className="w-10 h-10 sm:w-8 sm:h-8 min-w-[40px] min-h-[40px] sm:min-w-[32px] sm:min-h-[32px] rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-600 dark:text-slate-300 transition cursor-pointer"
                       title="Edit session"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => onDeleteSession(session.id)}
-                      className="w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-100 dark:hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                      className="w-10 h-10 sm:w-8 sm:h-8 min-w-[40px] min-h-[40px] sm:min-w-[32px] sm:min-h-[32px] rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-100 dark:hover:bg-rose-950 active:scale-90 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                       title="Delete session"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -262,22 +278,25 @@ export function MatchHistoryFeed({
                 {second && (
                   <div
                     onClick={() => onSelectPlayer(second.playerId)}
-                    className="col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between cursor-pointer active:scale-[0.98] transition shadow-2xs"
+                    className="col-span-1 p-2 sm:p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/90 dark:border-slate-800/80 flex items-center justify-between gap-1 cursor-pointer active:scale-[0.98] hover:border-slate-300 dark:hover:border-slate-700 transition min-w-0"
                   >
-                    <div className="flex items-center space-x-1.5 sm:space-x-2 truncate min-w-0">
+                    <div className="flex items-center space-x-1 sm:space-x-2 truncate min-w-0">
                       <Medal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-300 shrink-0" />
-                      <span className="text-sm sm:text-base">{second.player.avatar}</span>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                      <span className="text-sm sm:text-base shrink-0">{second.player.avatar}</span>
+                      <span className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                         {second.player.name}
                       </span>
                     </div>
-                    <div className="text-right shrink-0 ml-1">
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block tabular-nums">
-                        +{calculatePointsForPosition(2, rule, sortedResults.length)} pts
+                    <div className="text-right shrink-0">
+                      <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 block tabular-nums">
+                        +{calculatePointsForPosition(2, rule, sortedResults.length)}
+                        <span className="hidden min-[380px]:inline"> pts</span>
+                        <span className="min-[380px]:hidden">p</span>
                       </span>
                       {second.rawScore !== null && second.rawScore !== undefined && (
                         <span className="text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
-                          {second.rawScore > 0 ? `+${second.rawScore}` : second.rawScore} chips
+                          {second.rawScore > 0 ? `+${second.rawScore}` : second.rawScore}
+                          <span className="hidden sm:inline"> chips</span>
                         </span>
                       )}
                     </div>
@@ -288,22 +307,25 @@ export function MatchHistoryFeed({
                 {third && (
                   <div
                     onClick={() => onSelectPlayer(third.playerId)}
-                    className="col-span-1 p-2.5 rounded-xl bg-orange-50/50 dark:bg-slate-950/80 border border-orange-200 dark:border-amber-900/40 flex items-center justify-between cursor-pointer active:scale-[0.98] transition shadow-2xs"
+                    className="col-span-1 p-2 sm:p-2.5 rounded-xl bg-orange-50/60 dark:bg-slate-950/60 border border-orange-200/80 dark:border-amber-900/35 flex items-center justify-between gap-1 cursor-pointer active:scale-[0.98] hover:border-orange-300 dark:hover:border-amber-700/50 transition min-w-0"
                   >
-                    <div className="flex items-center space-x-1.5 sm:space-x-2 truncate min-w-0">
+                    <div className="flex items-center space-x-1 sm:space-x-2 truncate min-w-0">
                       <Medal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-600 dark:text-amber-700 shrink-0" />
-                      <span className="text-sm sm:text-base">{third.player.avatar}</span>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                      <span className="text-sm sm:text-base shrink-0">{third.player.avatar}</span>
+                      <span className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                         {third.player.name}
                       </span>
                     </div>
-                    <div className="text-right shrink-0 ml-1">
-                      <span className="text-xs font-bold text-orange-700 dark:text-amber-500 block tabular-nums">
-                        +{calculatePointsForPosition(3, rule, sortedResults.length)} pts
+                    <div className="text-right shrink-0">
+                      <span className="text-[11px] sm:text-xs font-bold text-orange-700 dark:text-amber-500 block tabular-nums">
+                        +{calculatePointsForPosition(3, rule, sortedResults.length)}
+                        <span className="hidden min-[380px]:inline"> pts</span>
+                        <span className="min-[380px]:hidden">p</span>
                       </span>
                       {third.rawScore !== null && third.rawScore !== undefined && (
                         <span className="text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
-                          {third.rawScore > 0 ? `+${third.rawScore}` : third.rawScore} chips
+                          {third.rawScore > 0 ? `+${third.rawScore}` : third.rawScore}
+                          <span className="hidden sm:inline"> chips</span>
                         </span>
                       )}
                     </div>

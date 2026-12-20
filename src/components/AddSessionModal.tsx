@@ -407,7 +407,11 @@ export function AddSessionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col text-slate-900 dark:text-white">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92dvh] sm:max-h-[90vh] flex flex-col text-slate-900 dark:text-white">
+        {/* Mobile sheet drag indicator */}
+        <div className="sm:hidden flex justify-center pt-2 pb-0.5 bg-slate-50 dark:bg-slate-950/80 shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
         {/* Header */}
         <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2.5">
@@ -655,13 +659,13 @@ export function AddSessionModal({
 
             {/* Search filter */}
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 sm:top-2.5" />
               <input
                 type="text"
                 placeholder="Search players..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-200 pl-9 pr-3 py-2 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-200 pl-9 pr-3 py-2 text-base sm:text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
 
@@ -697,7 +701,7 @@ export function AddSessionModal({
                 value={newPlayerName}
                 onChange={(e) => setNewPlayerName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreatePlayer()}
-                className="flex-1 min-w-0 bg-transparent text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none px-2 py-1"
+                className="flex-1 min-w-0 bg-transparent text-base sm:text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none px-2 py-1"
               />
 
               <AvatarPicker
@@ -784,12 +788,13 @@ export function AddSessionModal({
                         <div className="flex flex-col items-end">
                           <input
                             type="number"
+                            inputMode="numeric"
                             placeholder="Chips"
                             value={rp.rawScore}
                             onChange={(e) =>
                               handleRawScoreChange(rp.playerId, e.target.value)
                             }
-                            className="w-16 sm:w-24 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-200 px-2 py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-18 sm:w-24 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-base sm:text-xs text-slate-900 dark:text-slate-200 px-2 py-1 sm:py-1.5 rounded-lg text-right focus:outline-none focus:ring-1 focus:ring-blue-500"
                             title="Optional raw score / chips won"
                           />
                         </div>
@@ -833,7 +838,7 @@ export function AddSessionModal({
               placeholder="e.g. Crazy river bluff, full house over flush"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-200 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-200 text-base sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
             />
           </div>
         </div>

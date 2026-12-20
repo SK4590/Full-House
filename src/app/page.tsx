@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Navigation, NavTab } from "@/components/Navigation";
+import { RetroGrid } from "@/components/RetroGrid";
 import { LeagueTable } from "@/components/LeagueTable";
 import { AddSessionModal, EditableSession } from "@/components/AddSessionModal";
 import { GameStandings } from "@/components/GameStandings";
@@ -58,6 +59,9 @@ export default function HomePage() {
         setTheme(savedTheme);
         document.documentElement.classList.toggle("light", savedTheme === "light");
         document.documentElement.classList.toggle("dark", savedTheme === "dark");
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", savedTheme === "light" ? "#e9e3d8" : "#070a13");
       } else {
         document.documentElement.classList.add("dark");
       }
@@ -134,6 +138,9 @@ export default function HomePage() {
         } catch {}
         document.documentElement.classList.toggle("light", next === "light");
         document.documentElement.classList.toggle("dark", next === "dark");
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", next === "light" ? "#e9e3d8" : "#070a13");
       }
       return next;
     });
@@ -472,7 +479,10 @@ export default function HomePage() {
   const selectedPlayerStanding = standings.find((s) => s.player.id === selectedPlayerId) || null;
 
   return (
-    <div className={cn("min-h-screen suit-pattern", theme)}>
+    <div className={cn("min-h-screen min-h-[100dvh] relative suit-pattern", theme)}>
+      {/* Animated 3D Retro Grid Background */}
+      <RetroGrid />
+
       {/* Navigation (Fixed desktop sidebar, mobile header + sticky bottom bar) */}
       <Navigation
         currentTab={currentTab}
@@ -497,8 +507,8 @@ export default function HomePage() {
       />
 
       {/* Main Content Area (offset with lg:pl-72 for the fixed desktop sidebar) */}
-      <div className="lg:pl-72 flex-1 flex flex-col min-w-0">
-        <main className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] lg:pb-12 overflow-x-hidden">
+      <div className="lg:pl-72 flex-1 flex flex-col min-w-0 relative z-10">
+        <main className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] lg:pb-12 overflow-x-hidden">
         {/* TAB 1: OVERALL LEAGUE VIEW */}
         {currentTab === "league" && (
           <LeagueTable

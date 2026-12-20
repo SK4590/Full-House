@@ -11,6 +11,7 @@ import {
   Globe,
 } from "lucide-react";
 import { PlayerStanding } from "@/lib/standings";
+import { SparklesText } from "@/components/SparklesText";
 import { cn, formatWinRate } from "@/lib/utils";
 
 interface LeagueTableProps {
@@ -62,7 +63,7 @@ export function LeagueTable({
   return (
     <div className="space-y-3.5">
       {/* Standings Header & Filters */}
-      <div className="relative z-30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-3.5 bg-white/95 dark:bg-slate-900/80 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md shadow-lg transition-colors">
+      <div className="relative z-30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-3.5 bg-white/90 dark:bg-slate-900/75 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface transition-colors">
         {/* Title Lockup: Clean Bold STANDINGS with Radiant Gold Accent Bar */}
         <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0">
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -178,7 +179,7 @@ export function LeagueTable({
           )}
 
           {/* Date Scope Filter Tabs */}
-          <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shrink-0 min-h-[38px] w-full sm:w-auto">
+          <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shrink-0 min-h-[42px] w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -186,7 +187,7 @@ export function LeagueTable({
                 onChangeDateFilter("all");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
+                "flex-1 sm:flex-none min-h-[34px] px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
                 dateFilter === "all" && !selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -202,7 +203,7 @@ export function LeagueTable({
                 onChangeDateFilter("season");
               }}
               className={cn(
-                "flex-1 sm:flex-none px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
+                "flex-1 sm:flex-none min-h-[34px] px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-center active:scale-95 text-xs select-none",
                 dateFilter === "season" || selectedSeasonId
                   ? "bg-blue-600 text-white font-bold shadow-xs"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -268,21 +269,21 @@ export function LeagueTable({
       {standings.length > 0 && (
         <div className="relative z-10 space-y-3">
           {/* MASTER CHAMPIONSHIP TABLE - Zero Horizontal Scroll, No Dividing Lines */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/70 backdrop-blur-md shadow-xl">
+          <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl fh-surface">
             <table className="w-full text-left border-collapse table-auto">
               {/* Table Header */}
               <thead className="bg-slate-50 dark:bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800/80 select-none">
                 <tr>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-12 sm:w-14 whitespace-nowrap">Pos</th>
-                  <th className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">Player</th>
-                  <th className="py-2.5 sm:py-3 px-1.5 sm:px-2 text-center w-8 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-8 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
+                  <th className="py-2.5 sm:py-3 px-0.5 min-[390px]:px-1 sm:px-2 text-center w-10 min-[390px]:w-12 sm:w-14 whitespace-nowrap">Pos</th>
+                  <th className="py-2.5 sm:py-3 px-1.5 min-[390px]:px-2 sm:px-4 text-left">Player</th>
+                  <th className="py-2.5 sm:py-3 px-1 min-[390px]:px-1.5 sm:px-2 text-center w-7 min-[390px]:w-8 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
+                  <th className="py-2.5 sm:py-3 px-0.5 min-[390px]:px-1 sm:px-2 text-center w-6 min-[390px]:w-8 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="2nd Place Finishes">2ND</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="3rd Place Finishes">3RD</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-9 whitespace-nowrap" title="Losses">L</th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center text-slate-900 dark:text-white font-black w-10 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center text-slate-900 dark:text-white font-black w-9 min-[390px]:w-10 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
                   <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-14 whitespace-nowrap" title="Win Rate %">Win %</th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center w-[92px] sm:w-32 whitespace-nowrap" title="Recent Matches">
+                  <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center w-[80px] min-[390px]:w-[92px] sm:w-32 whitespace-nowrap" title="Recent Matches">
                     <span className="sm:hidden">FORM</span>
                     <span className="hidden sm:inline">LAST 5</span>
                   </th>
@@ -292,8 +293,6 @@ export function LeagueTable({
               {/* Table Body */}
               <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/50 text-xs sm:text-sm">
                 {standings.map((item) => {
-                  const isBlackSuit = item.player.avatar === "♠️" || item.player.avatar === "♣️";
-                  const isRedSuit = item.player.avatar === "♥️" || item.player.avatar === "♦️";
                   const isChampionRow = isCompletedSeasonView && item.rank === 1;
 
                   return (
@@ -304,16 +303,18 @@ export function LeagueTable({
                         "group transition-all duration-150 cursor-pointer",
                         isChampionRow
                           ? "bg-gradient-to-r from-[#090d16] via-[#3b1b0a] to-[#92400e] dark:from-[#060913] dark:via-[#451a03] dark:to-[#b45309] text-white border-l-4 border-l-amber-400 shadow-[inset_0_1px_0_rgba(251,191,36,0.35),inset_0_-1px_0_rgba(251,191,36,0.2)] hover:brightness-110"
-                          : "hover:bg-slate-50 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800/60"
+                          : item.rank === 1
+                          ? "bg-amber-500/[0.03] dark:bg-amber-400/[0.035] hover:bg-amber-50/70 dark:hover:bg-slate-800/45 active:bg-slate-100 dark:active:bg-slate-800/60"
+                          : "hover:bg-slate-50/90 dark:hover:bg-slate-800/45 active:bg-slate-100 dark:active:bg-slate-800/60"
                       )}
                     >
                       {/* Position Number & Movement Delta */}
-                      <td className="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold whitespace-nowrap">
-                        <div className="inline-flex items-center justify-center gap-1 min-w-[36px]">
+                      <td className="py-2.5 sm:py-3 px-0.5 min-[390px]:px-1 sm:px-2 text-center font-bold whitespace-nowrap">
+                        <div className="inline-flex items-center justify-center gap-0.5 min-[390px]:gap-1 min-w-[30px] min-[390px]:min-w-[36px]">
                           {item.rank === 1 ? (
                             <span
                               className={cn(
-                                "w-6 h-6 rounded-full border flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0",
+                                "w-5.5 h-5.5 min-[390px]:w-6 min-[390px]:h-6 rounded-full border flex items-center justify-center font-black text-[11px] min-[390px]:text-xs font-display shadow-xs shrink-0",
                                 isChampionRow
                                   ? "bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/30"
                                   : "bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-500/40"
@@ -322,15 +323,15 @@ export function LeagueTable({
                               1
                             </span>
                           ) : item.rank === 2 ? (
-                            <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
+                            <span className="w-5.5 h-5.5 min-[390px]:w-6 min-[390px]:h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600/70 flex items-center justify-center font-black text-[11px] min-[390px]:text-xs font-display shadow-xs shrink-0">
                               2
                             </span>
                           ) : item.rank === 3 ? (
-                            <span className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-xs font-display shadow-xs shrink-0">
+                            <span className="w-5.5 h-5.5 min-[390px]:w-6 min-[390px]:h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-300 dark:border-orange-500/40 flex items-center justify-center font-black text-[11px] min-[390px]:text-xs font-display shadow-xs shrink-0">
                               3
                             </span>
                           ) : (
-                            <span className="w-6 h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display shrink-0">
+                            <span className="w-5.5 h-5.5 min-[390px]:w-6 min-[390px]:h-6 flex items-center justify-center font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums font-display shrink-0">
                               {item.rank}
                             </span>
                           )}
@@ -351,40 +352,48 @@ export function LeagueTable({
                       </td>
 
                       {/* Player Avatar, Name & Streak */}
-                      <td className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">
-                        <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
-                          {/* High-contrast Avatar container: Silver pill for Spade & Club in Dark Mode */}
+                      <td className="py-2.5 sm:py-3 px-1.5 min-[390px]:px-2 sm:px-4 text-left">
+                        <div className="flex items-center space-x-1.5 min-[390px]:space-x-2 sm:space-x-2.5 min-w-0">
+                          {/* Unified Player Identity Avatar Medallion */}
                           <div
                             className={cn(
-                              "w-8 h-8 rounded-full flex items-center justify-center text-[14px] shrink-0 shadow-xs ring-1 transition-transform group-hover:scale-105",
-                              isChampionRow && isBlackSuit
-                                ? "bg-slate-100 text-slate-900 border border-amber-300 ring-amber-400/60"
-                                : isChampionRow && isRedSuit
-                                ? "bg-red-50 text-red-600 border border-amber-300 ring-amber-400/60"
-                                : isChampionRow
+                              "w-7 h-7 min-[390px]:w-8 min-[390px]:h-8 rounded-full flex items-center justify-center text-[13px] min-[390px]:text-[14px] shrink-0 shadow-xs ring-1 transition-transform group-hover:scale-105",
+                              isChampionRow
                                 ? "bg-amber-400/20 border border-amber-300/70 ring-amber-400/50"
-                                : isBlackSuit
-                                ? "bg-slate-200 text-slate-900 border border-slate-300 dark:border-slate-400 ring-slate-300 dark:ring-slate-400/50"
-                                : isRedSuit
-                                ? "bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 ring-red-500/20"
                                 : "border border-slate-200 dark:border-slate-700/80 ring-slate-100 dark:ring-slate-800"
                             )}
-                            style={!isBlackSuit && !isRedSuit && !isChampionRow ? { backgroundColor: `${item.player.color}24` } : undefined}
+                            style={
+                              !isChampionRow
+                                ? {
+                                    backgroundColor: `${item.player.color}22`,
+                                    borderColor: `${item.player.color}50`,
+                                  }
+                                : undefined
+                            }
                           >
                             {item.player.avatar || "🃏"}
                           </div>
                           <div className="flex flex-col min-w-0 flex-1">
                             <div className="flex items-center space-x-1.5 min-w-0">
-                              <span
-                                className={cn(
-                                  "font-bold font-display text-xs sm:text-sm transition-colors truncate",
-                                  isChampionRow
-                                    ? "text-white group-hover:text-amber-200"
-                                    : "text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400"
-                                )}
-                              >
-                                {item.player.name}
-                              </span>
+                              {item.rank === 1 ? (
+                                <SparklesText
+                                  isChampion={isChampionRow}
+                                  className="font-bold font-display text-xs sm:text-sm"
+                                >
+                                  {item.player.name}
+                                </SparklesText>
+                              ) : (
+                                <span
+                                  className={cn(
+                                    "font-bold font-display text-xs sm:text-sm transition-colors truncate",
+                                    isChampionRow
+                                      ? "text-white group-hover:text-amber-200"
+                                      : "text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                                  )}
+                                >
+                                  {item.player.name}
+                                </span>
+                              )}
                               {item.currentStreak >= 2 && (
                                 <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-800 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full font-bold shrink-0">
                                   <Flame className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-0.5 fill-amber-500 dark:fill-amber-400" />
@@ -494,7 +503,7 @@ export function LeagueTable({
                                     : "Loss"
                                 } • ${new Date(f.date).toLocaleDateString()}`}
                                 className={cn(
-                                  "w-[16px] h-[16px] sm:w-[20px] sm:h-[20px] rounded-full flex items-center justify-center font-black text-[7.5px] sm:text-[9.5px] select-none shadow-2xs shrink-0 transition-transform hover:scale-115",
+                                  "w-[14px] h-[14px] min-[390px]:w-[16px] min-[390px]:h-[16px] sm:w-[20px] sm:h-[20px] rounded-full flex items-center justify-center font-black text-[7px] min-[390px]:text-[7.5px] sm:text-[9.5px] select-none shadow-2xs shrink-0 transition-transform hover:scale-115",
                                   f.result === "W" && "bg-emerald-600 text-white shadow-emerald-600/30",
                                   f.result === "P" &&
                                     (isChampionRow

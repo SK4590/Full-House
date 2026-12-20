@@ -19,6 +19,7 @@ import {
   Cell,
   BarChart,
   Bar,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -180,7 +181,7 @@ export function StatsAwards({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header (matches STANDINGS header bar across the app) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-white/95 dark:bg-slate-900/80 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-white/90 dark:bg-slate-900/75 p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface transition-colors">
         <div className="flex items-center justify-between gap-2.5 min-w-0">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <div
@@ -257,7 +258,7 @@ export function StatsAwards({
           if (defendingChampion?.champion.id) onSelectPlayer(defendingChampion.champion.id);
         }}
         className={cn(
-          "p-3.5 sm:p-4 rounded-2xl border border-l-4 transition-all duration-150 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/95 dark:bg-slate-900/80 backdrop-blur-md shadow-sm",
+          "p-3.5 sm:p-4 rounded-2xl border border-l-4 transition-all duration-150 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl fh-surface",
           defendingChampion
             ? "border-slate-200/90 dark:border-slate-800/80 border-l-amber-500 dark:border-l-amber-400 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer active:scale-[0.99]"
             : "border-slate-200/90 dark:border-slate-800/80 border-l-slate-300 dark:border-l-slate-700"
@@ -338,9 +339,9 @@ export function StatsAwards({
                 if (award.playerId) onSelectPlayer(award.playerId);
               }}
               className={cn(
-                "p-3 sm:p-3.5 rounded-2xl border transition-all duration-150 flex flex-col justify-between gap-2 sm:gap-2.5",
+                "p-3 sm:p-3.5 rounded-2xl border backdrop-blur-xl fh-surface transition-all duration-150 flex flex-col justify-between gap-2 sm:gap-2.5",
                 hasWinner
-                  ? "bg-white/95 dark:bg-slate-900/80 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm active:scale-[0.98]"
+                  ? "bg-white/90 dark:bg-slate-900/75 border-slate-200/90 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer active:scale-[0.98]"
                   : "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80"
               )}
             >
@@ -392,18 +393,23 @@ export function StatsAwards({
         })}
       </div>
 
-      {/* 2. STAT LEADERS PILLARS (Clean 4-column breakdown) */}
+      {/* 2. STAT LEADERS PILLARS (Horizontal peek carousel on phone, 4-col grid on desktop) */}
       <div className="space-y-3">
-        <div className="flex items-center space-x-2">
-          <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            League Leaders
-          </h3>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-2">
+            <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              League Leaders
+            </h3>
+          </div>
+          <span className="sm:hidden text-[10px] font-medium text-slate-500 dark:text-slate-400">
+            Swipe cards →
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className="flex sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1 sm:pb-0 no-scrollbar touch-scroll-x">
           {/* Points Pillar */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+          <div className="w-[82vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface space-y-2.5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Total Points
             </span>
@@ -412,7 +418,7 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
+                  className="min-h-[42px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
@@ -429,7 +435,7 @@ export function StatsAwards({
           </div>
 
           {/* Match Wins Pillar */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+          <div className="w-[82vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface space-y-2.5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Match Wins
             </span>
@@ -438,7 +444,7 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
+                  className="min-h-[42px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
@@ -455,7 +461,7 @@ export function StatsAwards({
           </div>
 
           {/* Win Rate Pillar */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+          <div className="w-[82vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 Win Rate
@@ -467,7 +473,7 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
+                  className="min-h-[42px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
@@ -486,7 +492,7 @@ export function StatsAwards({
           </div>
 
           {/* Matches Played Pillar */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-2.5 shadow-xs">
+          <div className="w-[82vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface space-y-2.5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Matches Played
             </span>
@@ -495,7 +501,7 @@ export function StatsAwards({
                 <div
                   key={item.player.id}
                   onClick={() => onSelectPlayer(item.player.id)}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
+                  className="min-h-[42px] flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.99] transition cursor-pointer text-xs border border-slate-200/80 dark:border-slate-800/60"
                 >
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-[10px] font-bold text-slate-500 w-3.5">{idx + 1}</span>
@@ -516,7 +522,7 @@ export function StatsAwards({
       {/* 3. VISUAL INSIGHTS (Clean Charts Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Win Distribution Donut */}
-        <div className="p-4 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-3 shadow-xs">
+        <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <PieChartIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -529,36 +535,46 @@ export function StatsAwards({
             )}
           </div>
 
-          <div className="h-52 w-full flex items-center justify-center">
+          <div className="relative h-48 sm:h-52 w-full flex items-center justify-center">
             {winShareData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                <PieChart>
-                  <Pie
-                    data={winShareData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={3}
-                    dataKey="value"
-                    isAnimationActive={false}
-                  >
-                    {winShareData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#090d16",
-                      borderColor: "#1e293b",
-                      borderRadius: "10px",
-                      fontSize: "11px",
-                      color: "#f8fafc",
-                    }}
-                    formatter={(val: any, name: any) => [`${val} wins`, name]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <>
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <PieChart>
+                    <Pie
+                      data={winShareData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={75}
+                      paddingAngle={3}
+                      dataKey="value"
+                      isAnimationActive={false}
+                    >
+                      {winShareData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#090d16",
+                        borderColor: "#1e293b",
+                        borderRadius: "10px",
+                        fontSize: "11px",
+                        color: "#f8fafc",
+                      }}
+                      formatter={(val: any, name: any) => [`${val} wins`, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-xl font-black font-display text-slate-900 dark:text-white tabular-nums leading-none">
+                    {winShareData.reduce((acc, c) => acc + c.value, 0)}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">
+                    Wins
+                  </span>
+                </div>
+              </>
             ) : (
               <div className="text-center py-6 text-xs text-slate-500">
                 No match wins recorded yet
@@ -583,7 +599,7 @@ export function StatsAwards({
         </div>
 
         {/* Sessions per Game: Clean horizontal bars on phone, full Recharts bar chart on sm:+ */}
-        <div className="p-4 rounded-2xl bg-white/95 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 space-y-3 shadow-xs">
+        <div className="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl fh-surface space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <BarChart2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -630,6 +646,7 @@ export function StatsAwards({
                 <div className="h-52 w-full flex items-center justify-center">
                   <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <BarChart data={gamePopularityData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b8" strokeOpacity={0.14} />
                       <XAxis dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} interval={0} />
                       <YAxis stroke="#64748b" fontSize={10} tickLine={false} allowDecimals={false} />
                       <Tooltip

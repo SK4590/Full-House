@@ -212,11 +212,15 @@ export function SettingsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden my-0 sm:my-auto max-h-[92dvh] sm:max-h-[90vh] flex flex-col">
+        {/* Mobile sheet drag indicator */}
+        <div className="sm:hidden flex justify-center pt-2 pb-0.5 bg-slate-950/80 shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-700" />
+        </div>
         {/* Header */}
         <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600/15 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/80 text-slate-300 border border-slate-700/80 flex items-center justify-center shrink-0">
               <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
@@ -237,7 +241,7 @@ export function SettingsModal({
         </div>
 
         {/* Tab switcher with smooth swipe on phone */}
-        <div className="flex border-b border-slate-800/80 bg-slate-950/40 px-2 sm:px-3 overflow-x-auto no-scrollbar touch-scroll-x shrink-0">
+        <div className="flex border-b border-slate-800/80 bg-slate-950/40 px-2 sm:px-3 overflow-x-auto no-scrollbar touch-scroll-x shrink-0 [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:[mask-image:none] pr-6 sm:pr-3">
           {[
             { id: "general", label: "General & Demo", icon: RefreshCw },
             { id: "players", label: "Players", icon: Users },
@@ -255,7 +259,7 @@ export function SettingsModal({
                 className={cn(
                   "flex items-center space-x-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap transition cursor-pointer active:scale-95 shrink-0 min-h-[42px]",
                   isActive
-                    ? "border-blue-500 text-blue-400 font-bold"
+                    ? "border-slate-300 text-white font-bold"
                     : "border-transparent text-slate-400 hover:text-slate-200"
                 )}
               >
@@ -269,17 +273,17 @@ export function SettingsModal({
         {/* Body content */}
         <div className="p-4 sm:p-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:pb-5 overflow-y-auto flex-1 space-y-5 no-scrollbar">
           {hasAdminPin && !isAdminUnlocked && activeTab !== "security" && (
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-700/80 text-slate-300 text-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                 <span>
-                  <strong>Admin Mode is Locked.</strong> Enter your Admin PIN to edit players, games, or reset data.
+                  <strong className="text-slate-100">Admin Mode is Locked.</strong> Enter your Admin PIN to edit players, games, or reset data.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab("security")}
-                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition"
+                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs shrink-0 cursor-pointer active:scale-95 transition"
               >
                 Enter PIN
               </button>
@@ -291,14 +295,14 @@ export function SettingsModal({
             <div className="space-y-5">
               {/* Demo Data Management */}
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-400 block">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
                   Demo Data & Reset
                 </span>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Start fresh or load a realistic sample league with 8 players, 4 game types (Texas Hold'em, Omaha, Bluff, Uno), and 40 chronological match sessions.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={async () => {
@@ -313,9 +317,9 @@ export function SettingsModal({
                       }
                     }}
                     disabled={isBusy}
-                    className="min-h-[40px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer active:scale-95 shadow-sm"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] justify-center bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer active:scale-95 shadow-2xs"
                   >
-                    <RefreshCw className={cn("w-3.5 h-3.5", isBusy && "animate-spin")} />
+                    <RefreshCw className={cn("w-3.5 h-3.5 text-slate-400 shrink-0", isBusy && "animate-spin")} />
                     <span>Load Demo Data (8 Players, ~40 Matches)</span>
                   </button>
 
@@ -333,9 +337,9 @@ export function SettingsModal({
                       }
                     }}
                     disabled={isBusy}
-                    className="min-h-[40px] bg-rose-950/80 hover:bg-rose-900 border border-rose-500/30 text-rose-300 font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition cursor-pointer active:scale-95"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-rose-400 font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center space-x-1.5 transition cursor-pointer active:scale-95"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Clear All Data</span>
                   </button>
                 </div>
@@ -344,22 +348,22 @@ export function SettingsModal({
 
               {/* Appearance & Theme Mode */}
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex items-start sm:items-center justify-between gap-2">
+                  <div className="min-w-0">
                     <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                       {theme === "light" ? (
-                        <Sun className="w-3.5 h-3.5 text-amber-500" />
+                        <Sun className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       ) : (
-                        <Moon className="w-3.5 h-3.5 text-blue-400" />
+                        <Moon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       )}
                       <span>Appearance & Theme</span>
                     </span>
-                    <span className="text-[11px] text-slate-400">
-                      Choose between sleek Dark mode or bright, crisp Light mode
+                    <span className="text-[11px] text-slate-400 block mt-0.5 leading-snug">
+                      Switch between Dark mode and Warm Paper Light mode
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300">
-                    {theme === "light" ? "☀️ Light Mode" : "🌙 Dark Mode"}
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 shrink-0">
+                    {theme === "light" ? "Light" : "Dark"}
                   </span>
                 </div>
 
@@ -372,8 +376,8 @@ export function SettingsModal({
                     className={cn(
                       "p-3 rounded-xl border flex items-center justify-between transition cursor-pointer text-left",
                       theme === "dark"
-                        ? "bg-blue-600/15 border-blue-500/50 text-white shadow-sm ring-1 ring-blue-500/30"
-                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                        ? "bg-slate-800/80 border-slate-500/80 text-white shadow-xs"
+                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                     )}
                   >
                     <div className="flex items-center space-x-2.5 min-w-0">
@@ -381,7 +385,7 @@ export function SettingsModal({
                         className={cn(
                           "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border",
                           theme === "dark"
-                            ? "bg-blue-600/20 border-blue-500/40 text-blue-400"
+                            ? "bg-slate-800 border-slate-600 text-slate-100"
                             : "bg-slate-800 border-slate-700 text-slate-400"
                         )}
                       >
@@ -393,7 +397,7 @@ export function SettingsModal({
                       </div>
                     </div>
                     {theme === "dark" && (
-                      <span className="w-2 h-2 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />
                     )}
                   </button>
 
@@ -405,8 +409,8 @@ export function SettingsModal({
                     className={cn(
                       "p-3 rounded-xl border flex items-center justify-between transition cursor-pointer text-left",
                       theme === "light"
-                        ? "bg-amber-500/15 border-amber-500/50 text-slate-900 font-bold shadow-sm ring-1 ring-amber-500/30"
-                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                        ? "bg-slate-800/80 border-slate-500/80 text-slate-100 font-bold shadow-xs"
+                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                     )}
                   >
                     <div className="flex items-center space-x-2.5 min-w-0">
@@ -414,7 +418,7 @@ export function SettingsModal({
                         className={cn(
                           "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border",
                           theme === "light"
-                            ? "bg-amber-500/20 border-amber-500/40 text-amber-500"
+                            ? "bg-slate-800 border-slate-600 text-slate-100"
                             : "bg-slate-800 border-slate-700 text-slate-400"
                         )}
                       >
@@ -422,11 +426,11 @@ export function SettingsModal({
                       </div>
                       <div className="truncate">
                         <span className="text-xs font-bold block truncate">Light Mode</span>
-                        <span className="text-[10px] text-slate-400 block truncate">Daylight Clean</span>
+                        <span className="text-[10px] text-slate-400 block truncate">Warm Paper</span>
                       </div>
                     </div>
                     {theme === "light" && (
-                      <span className="w-2 h-2 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-slate-500 shrink-0" />
                     )}
                   </button>
                 </div>
@@ -443,7 +447,7 @@ export function SettingsModal({
                 className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
                     {editingPlayer ? `Edit Player: ${editingPlayer.name}` : "Add New Player"}
                   </span>
                   {editingPlayer && (
@@ -470,7 +474,7 @@ export function SettingsModal({
                       placeholder="e.g. Maya Chen"
                       value={playerName}
                       onChange={(e) => setPlayerName(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-xs"
+                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-base sm:text-xs"
                     />
                   </div>
 
@@ -515,7 +519,7 @@ export function SettingsModal({
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                     {editingPlayer && (
                       <button
                         type="button"
@@ -524,14 +528,14 @@ export function SettingsModal({
                           setPlayerName("");
                           setPlayerColor(PLAYER_COLORS[players.length % PLAYER_COLORS.length] || "#3b82f6");
                         }}
-                        className="min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-3 py-1.5 rounded-xl text-xs transition cursor-pointer"
+                        className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-3 py-1.5 rounded-xl text-xs transition cursor-pointer"
                       >
                         Cancel
                       </button>
                     )}
                     <button
                       type="submit"
-                      className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
+                      className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-2xs"
                     >
                       {editingPlayer ? "Save Changes" : "+ Add Player"}
                     </button>
@@ -618,7 +622,7 @@ export function SettingsModal({
                                 }
                               }
                             }}
-                            className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 flex items-center justify-center cursor-pointer active:scale-95 transition"
+                            className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-700/80 flex items-center justify-center cursor-pointer active:scale-95 transition"
                             title="Permanently delete player"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -691,7 +695,7 @@ export function SettingsModal({
                               }
                             }
                           }}
-                          className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 hover:text-rose-200 border border-rose-500/20 cursor-pointer active:scale-95 transition flex items-center justify-center"
+                          className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-700/80 cursor-pointer active:scale-95 transition flex items-center justify-center"
                           title={`Permanently delete ${game.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -711,7 +715,7 @@ export function SettingsModal({
                 onSubmit={handleSeasonSubmit}
                 className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3 text-xs"
               >
-                <span className="font-bold uppercase tracking-wider text-amber-400 block">
+                <span className="font-bold uppercase tracking-wider text-slate-300 block">
                   Create New Semester
                 </span>
                 <div>
@@ -723,22 +727,22 @@ export function SettingsModal({
                     placeholder="e.g. Semester 5, Fall 2026"
                     value={newSeasonName}
                     onChange={(e) => setNewSeasonName(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200"
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-base sm:text-xs"
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center space-x-2 cursor-pointer">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <label className="flex items-center space-x-2 cursor-pointer min-h-[36px]">
                     <input
                       type="checkbox"
                       checked={isSeasonActive}
                       onChange={(e) => setIsSeasonActive(e.target.checked)}
-                      className="accent-blue-500"
+                      className="accent-slate-400"
                     />
                     <span className="text-slate-300">Make this the active semester</span>
                   </label>
                   <button
                     type="submit"
-                    className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-2xs"
                   >
                     + Create Semester
                   </button>
@@ -760,7 +764,7 @@ export function SettingsModal({
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-200">{s.name}</span>
                           {s.isActive && (
-                            <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2 rounded-full font-bold">
+                            <span className="text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-2 rounded-full font-bold">
                               ACTIVE
                             </span>
                           )}
@@ -780,7 +784,7 @@ export function SettingsModal({
                             }
                             onSetActiveSeason(s.id);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
                         >
                           Set Active
                         </button>
@@ -798,17 +802,17 @@ export function SettingsModal({
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <Shield className="w-4 h-4 text-amber-400" />
+                    <Shield className="w-4 h-4 text-slate-400" />
                     <span className="font-bold uppercase tracking-wider text-slate-200">
                       Admin Protection Status
                     </span>
                   </div>
                   <span
                     className={cn(
-                      "px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase",
+                      "px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase border",
                       isAdminUnlocked
-                        ? "bg-emerald-950 text-emerald-400 border border-emerald-500/30"
-                        : "bg-slate-800 text-slate-400"
+                        ? "bg-slate-800 text-emerald-400/90 border-slate-700"
+                        : "bg-slate-800 text-slate-400 border-slate-700"
                     )}
                   >
                     {isAdminUnlocked ? "Unlocked (Editing Enabled)" : "Locked (View Only)"}
@@ -822,7 +826,7 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={onLockAdmin}
-                    className="min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-1.5 rounded-xl flex items-center space-x-1.5 cursor-pointer active:scale-95 transition"
+                    className="min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-1.5 rounded-xl flex items-center space-x-1.5 cursor-pointer active:scale-95 transition border border-slate-700"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Lock Admin Mode Now</span>
@@ -835,13 +839,13 @@ export function SettingsModal({
                       maxLength={16}
                       value={pinInput}
                       onChange={(e) => setPinInput(e.target.value)}
-                      className="flex-1 sm:flex-none bg-slate-900 border border-slate-800 text-slate-200 px-3 py-2 rounded-xl text-center font-mono tracking-widest text-sm sm:w-40"
+                      className="flex-1 min-w-0 sm:flex-none bg-slate-900 border border-slate-800 text-slate-200 px-3 py-2 rounded-xl text-center font-mono tracking-widest text-base sm:text-sm sm:w-40"
                     />
                     <button
                       type="button"
                       onClick={handleUnlock}
                       disabled={isVerifyingPin || !pinInput}
-                      className="min-h-[38px] bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-sm disabled:opacity-40"
+                      className="min-h-[42px] sm:min-h-[38px] shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold px-4 py-1.5 rounded-xl text-xs transition cursor-pointer active:scale-95 shadow-2xs disabled:opacity-40"
                     >
                       Unlock
                     </button>
@@ -852,7 +856,7 @@ export function SettingsModal({
 
               {/* Set or Change PIN */}
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
-                <span className="font-bold uppercase tracking-wider text-amber-400 block">
+                <span className="font-bold uppercase tracking-wider text-slate-300 block">
                   {hasAdminPin ? "Change or Remove Admin PIN" : "Setup Admin PIN"}
                 </span>
 
@@ -890,7 +894,7 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={handleSavePin}
-                    className="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 mt-1"
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-xl text-xs border border-slate-700 mt-1 cursor-pointer active:scale-95 transition"
                   >
                     Save PIN Settings
                   </button>
@@ -906,29 +910,29 @@ export function SettingsModal({
           {activeTab === "backup" && (
             <div className="space-y-5 text-xs">
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
-                <span className="font-bold uppercase tracking-wider text-amber-400 block">
+                <span className="font-bold uppercase tracking-wider text-slate-300 block">
                   Download Backups
                 </span>
                 <p className="text-slate-400">
                   Export all players, games, match history, and results for safekeeping or spreadsheet analysis.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={handleExportJSON}
-                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 border border-slate-700"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] justify-center bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-xl flex items-center space-x-1.5 border border-slate-700 cursor-pointer active:scale-95 transition"
                   >
-                    <Download className="w-3.5 h-3.5 text-amber-400" />
+                    <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>Download JSON Backup</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleExportCSV}
-                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl flex items-center space-x-1.5 border border-slate-700"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] justify-center bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-xl flex items-center space-x-1.5 border border-slate-700 cursor-pointer active:scale-95 transition"
                   >
-                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>Download CSV Spreadsheet</span>
                   </button>
                 </div>
@@ -947,14 +951,14 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={() => setActiveTab("security")}
-                    className="inline-flex items-center space-x-2 bg-slate-800/80 hover:bg-slate-800 text-amber-400 font-bold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] justify-center inline-flex items-center space-x-2 bg-slate-800/80 hover:bg-slate-800 text-slate-200 font-semibold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer active:scale-95 transition"
                   >
-                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>Unlock PIN to Restore Backup</span>
                   </button>
                 ) : (
-                  <label className="inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] justify-center inline-flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-xl border border-slate-700 cursor-pointer active:scale-95 transition">
+                    <Upload className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>Choose Backup File (.json)</span>
                     <input
                       type="file"

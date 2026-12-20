@@ -16,6 +16,7 @@ import {
 import {
   LineChart,
   Line,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -172,9 +173,9 @@ export function GameStandings({
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Game Selector Tabs & Add Game Button (Seamless single row) */}
-      <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 max-w-full no-scrollbar touch-scroll-x pr-2">
-        <div className="flex items-center space-x-2 shrink-0">
+      {/* Game Selector Tabs + Pinned Add Game Button */}
+      <div className="flex items-center gap-2 max-w-full">
+        <div className="flex-1 min-w-0 flex items-center space-x-2 overflow-x-auto pb-0.5 no-scrollbar touch-scroll-x pr-3 [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:[mask-image:none]">
           {activeGames.map((game) => {
             const isSelected = game.id === currentGame.id;
             return (
@@ -182,7 +183,7 @@ export function GameStandings({
                 key={game.id}
                 onClick={() => setSelectedGameId(game.id)}
                 className={cn(
-                  "flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer active:scale-95 shrink-0 min-h-[38px]",
+                  "flex items-center space-x-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer active:scale-95 shrink-0 min-h-[40px]",
                   isSelected
                     ? "bg-slate-900 text-white dark:bg-slate-800 dark:text-white shadow-md ring-1"
                     : "bg-white text-slate-700 hover:text-slate-900 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800/80 shadow-2xs"
@@ -199,7 +200,7 @@ export function GameStandings({
           })}
         </div>
 
-        {/* Sleek inline + Add Game pill */}
+        {/* Always-accessible + Add Game button */}
         <button
           onClick={() => {
             if (onRequireAdmin) {
@@ -208,16 +209,18 @@ export function GameStandings({
               setIsAddGameOpen(true);
             }
           }}
-          className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center space-x-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[38px] shadow-2xs"
+          className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl flex items-center space-x-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[40px] shadow-2xs"
+          title="Add New Card Game"
         >
           <Plus className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
-          <span>Add Game</span>
+          <span className="hidden min-[390px]:inline sm:inline">Add Game</span>
+          <span className="min-[390px]:hidden sm:hidden">Add</span>
         </button>
       </div>
 
       {/* Hero Card for Selected Game */}
       <div
-        className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border relative overflow-hidden backdrop-blur-xl shadow-lg bg-white/95 dark:bg-slate-900/90 transition-colors"
+        className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border relative overflow-hidden backdrop-blur-xl fh-surface bg-white/90 dark:bg-slate-900/80 transition-colors"
         style={{
           borderColor: `${currentGame.accentColor}40`,
         }}
@@ -329,56 +332,78 @@ export function GameStandings({
       </div>
 
       {/* Mini Points Over Time Trend Chart */}
-      {chartData.length > 1 && chartPlayers.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/60 backdrop-blur-md space-y-3 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">
-                Points Race Progression (Top Competitors)
-              </h4>
-            </div>
-            <span className="text-[11px] text-slate-500">Last {chartData.length} matches</span>
-          </div>
+      {chartData.length > 1 && chartPlayers.length > 0 && (() => {
+        const colors = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4"];
+        const allSame =
+          chartPlayers.length > 1 &&
+          chartPlayers.every((p) => p.player.color?.toLowerCase() === chartPlayers[0].player.color?.toLowerCase());
+        const getPlayerStroke = (cp: (typeof chartPlayers)[number], idx: number) =>
+          allSame ? colors[idx % colors.length] : cp.player.color || colors[idx % colors.length];
 
-          <div className="h-40 sm:h-48 w-full">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                <XAxis dataKey="match" stroke="#64748b" fontSize={10} tickLine={false} />
-                <YAxis stroke="#64748b" fontSize={10} tickLine={false} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#0f172a",
-                    border: "1px solid #334155",
-                    borderRadius: "12px",
-                    fontSize: "11px",
-                  }}
-                />
-                {chartPlayers.map((cp, idx) => {
-                  const colors = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4"];
-                  const allSame = chartPlayers.length > 1 && chartPlayers.every(p => p.player.color?.toLowerCase() === chartPlayers[0].player.color?.toLowerCase());
-                  const strokeColor = allSame ? colors[idx % colors.length] : (cp.player.color || colors[idx % colors.length]);
-                  return (
+        return (
+          <div className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl space-y-3 fh-surface">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center space-x-2 min-w-0">
+                <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300 truncate">
+                  <span className="sm:hidden">Points Race</span>
+                  <span className="hidden sm:inline">Points Race Progression (Top Competitors)</span>
+                </h4>
+              </div>
+              <span className="text-[11px] text-slate-500 shrink-0 tabular-nums">
+                Last {chartData.length} matches
+              </span>
+            </div>
+
+            <div className="h-44 sm:h-48 w-full">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <LineChart data={chartData} margin={{ top: 6, right: 8, left: -10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b8" strokeOpacity={0.14} />
+                  <XAxis dataKey="match" stroke="#64748b" fontSize={10} tickLine={false} />
+                  <YAxis width={34} stroke="#64748b" fontSize={10} tickLine={false} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#0f172a",
+                      border: "1px solid #334155",
+                      borderRadius: "12px",
+                      fontSize: "11px",
+                      color: "#f8fafc",
+                    }}
+                  />
+                  {chartPlayers.map((cp, idx) => (
                     <Line
                       key={cp.player.id}
                       type="monotone"
                       dataKey={cp.player.name}
-                      stroke={strokeColor}
+                      stroke={getPlayerStroke(cp, idx)}
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                       activeDot={{ r: 5 }}
                       isAnimationActive={false}
                     />
-                  );
-                })}
-              </LineChart>
-            </ResponsiveContainer>
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Mobile & Desktop Competitor Color Legend */}
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pt-2 border-t border-slate-200/80 dark:border-slate-800/60">
+              {chartPlayers.map((cp, idx) => (
+                <div key={cp.player.id} className="flex items-center space-x-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: getPlayerStroke(cp, idx) }}
+                  />
+                  <span className="truncate max-w-[90px] sm:max-w-none">{cp.player.name}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Game Standings Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/70 backdrop-blur-md shadow-xl transition-colors">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl fh-surface transition-colors">
         <div className="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <h3 className="font-display font-bold text-sm text-slate-900 dark:text-slate-200 flex items-center gap-2">
@@ -402,16 +427,16 @@ export function GameStandings({
           <table className="w-full text-left border-collapse table-auto">
             <thead className="bg-slate-50 dark:bg-slate-950/90 text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800/80 select-none">
               <tr>
-                <th className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
-                <th className="py-2.5 sm:py-3 px-2 sm:px-4 text-left">Player</th>
+                <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center w-8 sm:w-10 whitespace-nowrap">Pos</th>
+                <th className="py-2.5 sm:py-3 px-1.5 min-[390px]:px-2 sm:px-4 text-left">Player</th>
                 <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-7 sm:w-10 whitespace-nowrap" title="Matches Played">MP</th>
-                <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-7 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
+                <th className="py-2.5 sm:py-3 px-1 sm:px-2 text-center w-6 min-[390px]:w-7 sm:w-9 whitespace-nowrap" title="Matches Won">W</th>
                 <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="2nd Place Finishes">2ND</th>
                 <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-10 whitespace-nowrap" title="3rd Place Finishes">3RD</th>
                 <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-9 whitespace-nowrap" title="Losses">L</th>
                 <th className="py-2.5 sm:py-3 px-1 sm:px-3 text-center text-slate-900 dark:text-white font-black w-8 sm:w-14 whitespace-nowrap" title="Total Points">Pts</th>
                 <th className="hidden sm:table-cell py-3 px-1.5 sm:px-2 text-center sm:w-14 whitespace-nowrap" title="Win Rate %">Win %</th>
-                <th className="py-2.5 sm:py-3 px-2 sm:px-3 text-center w-14 sm:w-20 whitespace-nowrap" title="Active Winning Streak">Streak</th>
+                <th className="py-2.5 sm:py-3 px-1.5 min-[390px]:px-2 sm:px-3 text-center w-12 min-[390px]:w-14 sm:w-20 whitespace-nowrap" title="Active Winning Streak">Streak</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs sm:text-sm">
@@ -556,7 +581,7 @@ export function GameStandings({
                   placeholder="e.g. Spades, Hearts, Bridge"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 text-base sm:text-sm focus:outline-none focus:ring-1 focus:ring-amber-500"
                 />
               </div>
 
