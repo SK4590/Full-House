@@ -178,6 +178,12 @@ export function GameStandings({
         <div className="flex-1 min-w-0 flex items-center space-x-2 overflow-x-auto pb-0.5 no-scrollbar touch-scroll-x pr-3 [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:[mask-image:none]">
           {activeGames.map((game) => {
             const isSelected = game.id === currentGame.id;
+            const gameTint =
+              game.accentColor?.toLowerCase() === "#ff0000"
+                ? "#d94854"
+                : game.accentColor?.toLowerCase() === "#0000ff"
+                ? "#3b6fd8"
+                : game.accentColor;
             return (
               <button
                 key={game.id}
@@ -185,12 +191,12 @@ export function GameStandings({
                 className={cn(
                   "flex items-center space-x-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer active:scale-95 shrink-0 min-h-[40px]",
                   isSelected
-                    ? "bg-slate-900 text-white dark:bg-slate-800 dark:text-white shadow-md ring-1"
-                    : "bg-white text-slate-700 hover:text-slate-900 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800/80 shadow-2xs"
+                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm ring-1 font-bold"
+                    : "bg-slate-50 text-slate-700 hover:text-slate-900 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800/80 shadow-2xs"
                 )}
                 style={{
-                  borderColor: isSelected ? game.accentColor : undefined,
-                  boxShadow: isSelected ? `0 0 16px -4px ${game.accentColor}50` : undefined,
+                  borderColor: isSelected ? gameTint : undefined,
+                  boxShadow: isSelected ? `0 0 14px -5px ${gameTint}45` : undefined,
                 }}
               >
                 <span className="text-base">{game.icon}</span>

@@ -376,7 +376,7 @@ export function SettingsModal({
                     className={cn(
                       "p-3 rounded-xl border flex items-center justify-between transition cursor-pointer text-left",
                       theme === "dark"
-                        ? "bg-slate-800/80 border-slate-500/80 text-white shadow-xs"
+                        ? "bg-white dark:bg-slate-800/80 border-slate-400 dark:border-slate-500/80 text-white shadow-xs"
                         : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                     )}
                   >
@@ -409,7 +409,7 @@ export function SettingsModal({
                     className={cn(
                       "p-3 rounded-xl border flex items-center justify-between transition cursor-pointer text-left",
                       theme === "light"
-                        ? "bg-slate-800/80 border-slate-500/80 text-slate-100 font-bold shadow-xs"
+                        ? "bg-white dark:bg-slate-800/80 border-slate-400 dark:border-slate-500/80 text-slate-100 font-bold shadow-xs"
                         : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                     )}
                   >

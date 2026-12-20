@@ -63,7 +63,7 @@ export async function seedDemoData() {
     {
       name: "Texas Hold'em Poker",
       icon: "♠️",
-      description: "No-Limit Texas Hold'em with chip buy-ins and deep stacks",
+      description: "Texas Hold'em with chip buy-ins and deep stacks",
       accentColor: "#059669",
       scoringRule: JSON.stringify({
         pointsByPosition: { "1": 5, "2": 3, "3": 1 },

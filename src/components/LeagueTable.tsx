@@ -11,7 +11,6 @@ import {
   Globe,
 } from "lucide-react";
 import { PlayerStanding } from "@/lib/standings";
-import { SparklesText } from "@/components/SparklesText";
 import { cn, formatWinRate } from "@/lib/utils";
 
 interface LeagueTableProps {
@@ -375,25 +374,16 @@ export function LeagueTable({
                           </div>
                           <div className="flex flex-col min-w-0 flex-1">
                             <div className="flex items-center space-x-1.5 min-w-0">
-                              {item.rank === 1 ? (
-                                <SparklesText
-                                  isChampion={isChampionRow}
-                                  className="font-bold font-display text-xs sm:text-sm"
-                                >
-                                  {item.player.name}
-                                </SparklesText>
-                              ) : (
-                                <span
-                                  className={cn(
-                                    "font-bold font-display text-xs sm:text-sm transition-colors truncate",
-                                    isChampionRow
-                                      ? "text-white group-hover:text-amber-200"
-                                      : "text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400"
-                                  )}
-                                >
-                                  {item.player.name}
-                                </span>
-                              )}
+                              <span
+                                className={cn(
+                                  "font-bold font-display text-xs sm:text-sm transition-colors truncate",
+                                  isChampionRow
+                                    ? "text-white group-hover:text-amber-200"
+                                    : "text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                                )}
+                              >
+                                {item.player.name}
+                              </span>
                               {item.currentStreak >= 2 && (
                                 <span className="inline-flex items-center text-[9px] sm:text-[10px] text-amber-800 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.5 rounded-full font-bold shrink-0">
                                   <Flame className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-0.5 fill-amber-500 dark:fill-amber-400" />

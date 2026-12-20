@@ -128,7 +128,7 @@ export default function HomePage() {
     return { standings: computedStandings, badges: computedBadges };
   }, [players, gameTypes, sessions, seasons, config?.activeSeasonId, selectedSeasonId, dateFilter]);
 
-  // Theme toggle (Dark Mode vs Light Mode)
+  // Theme toggle (Dark Mode vs Light Mode) with synchronized single-frame transition
   const handleToggleTheme = () => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
@@ -136,11 +136,17 @@ export default function HomePage() {
         try {
           localStorage.setItem("fullhouse_theme", next);
         } catch {}
-        document.documentElement.classList.toggle("light", next === "light");
-        document.documentElement.classList.toggle("dark", next === "dark");
+        const root = document.documentElement;
+        root.classList.add("theme-switching");
+        root.classList.toggle("light", next === "light");
+        root.classList.toggle("dark", next === "dark");
         document
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute("content", next === "light" ? "#e9e3d8" : "#070a13");
+        void root.offsetHeight;
+        requestAnimationFrame(() => {
+          root.classList.remove("theme-switching");
+        });
       }
       return next;
     });

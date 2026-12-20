@@ -44,6 +44,14 @@ html.light {
   color-scheme: light;
 }
 
+/* Prevent mismatched half-faded colors when switching themes */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 /* Touch-friendly smooth scrolling for mobile pills and filters */
 .touch-scroll-x {
   overflow-x: auto;
@@ -148,69 +156,6 @@ html.light .fh-surface {
     animation: none;
     transform: translateY(0);
   }
-  .fh-leader-shimmer,
-  .fh-champion-shimmer {
-    animation: none !important;
-    background-position: 0% 50% !important;
-  }
-}
-
-@keyframes fh-text-shimmer {
-  0%,
-  18% {
-    background-position: 100% 50%;
-  }
-  55%,
-  100% {
-    background-position: -100% 50%;
-  }
-}
-
-.fh-leader-shimmer {
-  background-image: linear-gradient(
-    110deg,
-    #f8fafc 36%,
-    #fde68a 47%,
-    #f59e0b 52%,
-    #f8fafc 64%
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: fh-text-shimmer 4.5s ease-in-out infinite;
-}
-
-.fh-champion-shimmer {
-  background-image: linear-gradient(
-    110deg,
-    #ffffff 36%,
-    #fef3c7 47%,
-    #fbbf24 52%,
-    #ffffff 64%
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: fh-text-shimmer 4.5s ease-in-out infinite;
-}
-
-html.light .fh-leader-shimmer {
-  background-image: linear-gradient(
-    110deg,
-    #24211c 36%,
-    #a15e0b 47%,
-    #c97a16 52%,
-    #24211c 64%
-  ) !important;
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
 }
 
 /* =========================================================
@@ -489,12 +434,26 @@ html.light .from-blue-600 * {
   color: #f9f6f0 !important;
 }
 
-/* Protect Champion Row dark-gold banner text in Light mode */
+/* Protect Champion Row dark-gold banner text in Light mode without blanking 1/P/W/L badges */
 html.light tr[class*="via-[#"] {
   background-image: linear-gradient(to right, #231b12, #4a2a0b, #78420c) !important;
 }
-html.light tr[class*="via-[#"] * {
+html.light tr[class*="via-[#"] > td > div .text-white,
+html.light tr[class*="via-[#"] .text-amber-50,
+html.light tr[class*="via-[#"] .text-amber-100,
+html.light tr[class*="via-[#"] .text-amber-200\/90,
+html.light tr[class*="via-[#"] td.text-white {
   color: #f9f6f0 !important;
+}
+html.light tr[class*="via-[#"] .bg-amber-400 {
+  background-color: #eab308 !important;
+  color: #1c1813 !important;
+  border-color: #fde047 !important;
+}
+html.light tr[class*="via-[#"] .bg-white\/90 {
+  background-color: #f5f1e9 !important;
+  color: #24211c !important;
+  border-color: #d6cec0 !important;
 }
 
 /* Light Mode Form Elements */
@@ -533,7 +492,6 @@ html.light .fixed.inset-0.bg-slate-950\/70 {
 /* Player Avatar Rings in Light Mode */
 html.light .rounded-full[style*="background-color"],
 html.light .rounded-2xl[style*="background-color"] {
-  border: 1.5px solid rgba(36, 33, 28, 0.14) !important;
   box-shadow: 0 1px 3px 0 rgba(42, 34, 24, 0.08) !important;
 }
 
@@ -592,6 +550,10 @@ html.light tbody tr:not([class*="via-[#"]):hover {
   background-color: #eee8dc !important;
 }
 
+html.light tbody tr:not([class*="via-[#"]) td.bg-slate-100\/60 {
+  background-color: #eee8dc !important;
+}
+
 html.light tbody td {
   border-bottom-color: #e4ddd0 !important;
 }
@@ -611,6 +573,18 @@ html.light [class*="bg-amber-950"] {
   background-color: #efe3c8 !important;
   border-color: #d6b67c !important;
   color: #784407 !important;
+}
+
+/* Bronze / 3rd Place Badges */
+html.light .bg-orange-100,
+html.light .bg-orange-50\/60 {
+  background-color: #f0e1cf !important;
+  border-color: #d4ad82 !important;
+  color: #7c4412 !important;
+}
+html.light .text-orange-700,
+html.light .text-orange-900 {
+  color: #7c4412 !important;
 }
 
 /* Emerald Badges */

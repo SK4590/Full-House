@@ -75,7 +75,7 @@ const PRESET_GAMES = [
     name: "Texas Hold'em Poker",
     icon: "♠️",
     accentColor: "#059669",
-    description: "No-Limit Texas Hold'em with chip buy-ins",
+    description: "Texas Hold'em with chip buy-ins",
     scoringRule: JSON.stringify({
       pointsByPosition: { "1": 5, "2": 3, "3": 1 },
       isWinLossOnly: false,

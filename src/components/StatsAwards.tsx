@@ -56,6 +56,18 @@ const CHART_COLORS = [
   "#64748b", // slate
 ];
 
+/**
+ * Tones down raw neon RGB hex values (like #ff0000 / #0000ff) so charts stay cohesive across themes.
+ */
+function softenGameColor(hex?: string): string {
+  if (!hex) return "#3b82f6";
+  const normalized = hex.trim().toLowerCase();
+  if (normalized === "#ff0000") return "#d94854";
+  if (normalized === "#0000ff") return "#3b6fd8";
+  if (normalized === "#00ff00") return "#16a34a";
+  return hex;
+}
+
 export function StatsAwards({
   standings,
   gameTypes,
@@ -171,7 +183,7 @@ export function StatsAwards({
       fullName: g.name,
       sessions: sessions.filter((s) => s.gameTypeId === g.id).length,
       icon: g.icon,
-      fill: g.accentColor || "#3b82f6",
+      fill: softenGameColor(g.accentColor),
     }))
     .filter((g) => g.sessions > 0)
     .sort((a, b) => b.sessions - a.sessions);
